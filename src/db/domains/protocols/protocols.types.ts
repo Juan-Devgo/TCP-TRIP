@@ -15,6 +15,8 @@ export type ProtocolRow = {
   share_id: string | null;
   created_at: string;
   updated_at: string;
+  /** `EXISTS (...)` from `protocol_copies`: SQLite answers 0 or 1. */
+  is_copy: number;
 };
 
 /**
@@ -28,6 +30,8 @@ export type SavedProtocol = {
   document: ProtocolDocumentShape;
   /** `null` until the protocol has been shared. */
   shareId: string | null;
+  /** Made by «Añadir a mis protocolos» from somebody else's share link. */
+  copied: boolean;
   /** ISO-8601 UTC. */
   createdAt: string;
   updatedAt: string;

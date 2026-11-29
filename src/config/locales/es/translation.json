@@ -631,6 +631,15 @@
       "error": {
         "title": "No se pudo cargar el protocolo",
         "description": "Vuelve a intentarlo con el enlace en un momento."
+      },
+      "copy": {
+        "button": "Añadir a mis protocolos",
+        "busy": "Añadiendo…",
+        "signIn": "Inicia sesión para añadirlo a tus protocolos",
+        "copied": "Listo: «{{name}}» está en tus protocolos. Es una copia: si el autor lo cambia, tu copia no cambia. Úsala desde el Codificador o el Decodificador de cabeceras.",
+        "existing": "Ya habías añadido «{{name}}» a tus protocolos.",
+        "own": "Este protocolo ya es tuyo: está en tus protocolos.",
+        "error": "No se pudo añadir el protocolo. Vuelve a intentarlo en un momento."
       }
     }
   },

@@ -8,7 +8,9 @@ import type { WriteResult } from "@/db/core/types";
 import {
   DELETE_PROTOCOL,
   INSERT_PROTOCOL,
+  INSERT_PROTOCOL_COPY,
   SELECT_PROTOCOL,
+  SELECT_COPY_OF_SHARE,
   SELECT_PROTOCOL_BY_SHARE_ID,
   SELECT_PROTOCOLS_BY_USER,
   SET_SHARE_ID,
@@ -58,5 +60,18 @@ export class ProtocolsDao extends BaseDao<ProtocolRow> {
 
   findByShareId(shareId: string): ProtocolRow | null {
     return this.one(SELECT_PROTOCOL_BY_SHARE_ID, { shareId });
+  }
+
+  insertCopy(values: {
+    protocolId: string;
+    userId: string;
+    sourceShareId: string;
+    copiedAt: string;
+  }): WriteResult {
+    return this.write(INSERT_PROTOCOL_COPY, { ...values });
+  }
+
+  findCopyOfShare(userId: string, sourceShareId: string): ProtocolRow | null {
+    return this.one(SELECT_COPY_OF_SHARE, { userId, sourceShareId });
   }
 }

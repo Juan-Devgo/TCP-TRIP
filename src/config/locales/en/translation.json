@@ -631,6 +631,15 @@
       "error": {
         "title": "The protocol could not be loaded",
         "description": "Try the link again in a moment."
+      },
+      "copy": {
+        "button": "Add to my protocols",
+        "busy": "Adding…",
+        "signIn": "Sign in to add it to your protocols",
+        "copied": "Done: “{{name}}” is in your protocols. It is a copy: if the author changes it, your copy stays as it is. Use it from the Header Encoder or the Header Decoder.",
+        "existing": "You had already added “{{name}}” to your protocols.",
+        "own": "This protocol is already yours: it is in your protocols.",
+        "error": "The protocol could not be added. Try again in a moment."
       }
     }
   },

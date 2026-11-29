@@ -173,3 +173,71 @@ describe("share", () => {
     expect(protocols.findByShareId("deadbeef")).toBeNull();
   });
 });
+
+describe("copyShared", () => {
+  function sharedByAna() {
+    const ana = protocols.save(ANA, document())!;
+    return { ana, shareId: protocols.share(ANA, ana.id)! };
+  }
+
+  test("copies a shared protocol into the caller's library, marked as a copy", () => {
+    const { ana, shareId } = sharedByAna();
+
+    const result = protocols.copyShared(BRUNO, shareId);
+
+    expect(result?.kind).toBe("copied");
+    expect(result?.protocol.id).not.toBe(ana.id);
+    expect(result?.protocol.copied).toBe(true);
+    expect(result?.protocol.shareId).toBeNull();
+    expect(result?.protocol.document).toEqual(document());
+    expect(protocols.listForUser(BRUNO).map((protocol) => protocol.id)).toEqual([
+      result!.protocol.id,
+    ]);
+    expect(protocols.findForUser(ANA, ana.id)?.copied).toBe(false);
+  });
+
+  test("the copy does not follow the author's later edits", () => {
+    const { ana, shareId } = sharedByAna();
+    const copy = protocols.copyShared(BRUNO, shareId)!.protocol;
+
+    protocols.save(ANA, document({ name: "Revisado" }), ana.id);
+
+    expect(protocols.findForUser(BRUNO, copy.id)?.name).toBe("Encabezado UDP");
+  });
+
+  test("copying the same link twice hands back the first copy", () => {
+    const { shareId } = sharedByAna();
+    const first = protocols.copyShared(BRUNO, shareId)!;
+
+    const second = protocols.copyShared(BRUNO, shareId)!;
+
+    expect(second.kind).toBe("existing");
+    expect(second.protocol.id).toBe(first.protocol.id);
+    expect(protocols.listForUser(BRUNO)).toHaveLength(1);
+  });
+
+  test("a deleted copy can be made again", () => {
+    const { shareId } = sharedByAna();
+    const first = protocols.copyShared(BRUNO, shareId)!;
+    protocols.remove(BRUNO, first.protocol.id);
+
+    const again = protocols.copyShared(BRUNO, shareId)!;
+
+    expect(again.kind).toBe("copied");
+    expect(again.protocol.id).not.toBe(first.protocol.id);
+  });
+
+  test("a link to the caller's own protocol copies nothing", () => {
+    const { ana, shareId } = sharedByAna();
+
+    const result = protocols.copyShared(ANA, shareId)!;
+
+    expect(result.kind).toBe("own");
+    expect(result.protocol.id).toBe(ana.id);
+    expect(protocols.listForUser(ANA)).toHaveLength(1);
+  });
+
+  test("an unknown link copies nothing", () => {
+    expect(protocols.copyShared(BRUNO, "deadbeef")).toBeNull();
+  });
+});

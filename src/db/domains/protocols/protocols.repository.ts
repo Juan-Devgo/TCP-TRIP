@@ -20,6 +20,15 @@ import {
   type ProtocolDocumentShape,
 } from "@/lib/protocols/contract";
 
+/**
+ * What «Añadir a mis protocolos» did: made a new copy, found the one the
+ * caller already had, or noticed the link is the caller's own protocol.
+ */
+export type CopyOutcome = {
+  kind: "copied" | "existing" | "own";
+  protocol: SavedProtocol;
+};
+
 /** Share ids are random; a collision is retried, never handed to the user. */
 const SHARE_ATTEMPTS = 5;
 
@@ -57,6 +66,7 @@ export class ProtocolsRepository extends BaseRepository<ProtocolRow, SavedProtoc
       // The single place the stored JSON becomes an object again.
       document: JSON.parse(row.document) as ProtocolDocumentShape,
       shareId: row.share_id,
+      copied: row.is_copy === 1,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     };
@@ -146,5 +156,44 @@ export class ProtocolsRepository extends BaseRepository<ProtocolRow, SavedProtoc
   /** The public read behind a share link. No owner: that is the point of it. */
   findByShareId(shareId: string): SavedProtocol | null {
     return this.toEntityOrNull(this.dao.findByShareId(shareId));
+  }
+
+  /**
+   * Copies the protocol behind a share link into the caller's library, as an
+   * ordinary row of theirs: the author's later edits never reach it. Copying
+   * the same link again hands back the copy already made, and a link to the
+   * caller's own protocol copies nothing. `null` when the link resolves to
+   * nothing.
+   */
+  copyShared(userId: string, shareId: string): CopyOutcome | null {
+    const write = this.transaction((): CopyOutcome | null => {
+      const source = this.dao.findByShareId(shareId);
+      if (!source) return null;
+
+      if (source.user_id === userId) {
+        return { kind: "own", protocol: this.toEntity(source) };
+      }
+
+      const existing = this.dao.findCopyOfShare(userId, shareId);
+      if (existing) return { kind: "existing", protocol: this.toEntity(existing) };
+
+      const now = new Date().toISOString();
+      const id = crypto.randomUUID();
+      this.dao.insert({
+        id,
+        userId,
+        name: source.name,
+        schemaVersion: source.schema_version,
+        document: source.document,
+        createdAt: now,
+        updatedAt: now,
+      });
+      this.dao.insertCopy({ protocolId: id, userId, sourceShareId: shareId, copiedAt: now });
+
+      const copy = this.dao.findById(userId, id);
+      return copy ? { kind: "copied", protocol: this.toEntity(copy) } : null;
+    });
+
+    return write();
   }
 }
