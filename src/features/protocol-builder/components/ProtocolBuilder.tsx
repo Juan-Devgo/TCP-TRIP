@@ -39,7 +39,7 @@ import {
 import {
   buildExampleProtocol,
   PROTOCOL_EXAMPLES,
-} from "@/features/protocol-builder/lib/examples";
+} from "@/lib/protocols/examples";
 import {
   addGroup,
   addGroupChild,

@@ -11,8 +11,8 @@
  * and `['protocols', id]`.
  */
 
-// Type-only, so the feature's barrel can point back here without a cycle.
-import type { ProtocolDocument } from "@/features/protocol-builder";
+// Type-only: the document format is shared by every protocol tool.
+import type { ProtocolDocument } from "@/lib/protocols/document";
 import { SHARED_PROTOCOL_PREFIX } from "@/lib/protocols/contract";
 
 /** The store is real now: a save survives a reload. */

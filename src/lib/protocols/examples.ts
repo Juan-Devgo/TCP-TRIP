@@ -5,7 +5,7 @@
  * language the app is in.
  */
 
-import type { Protocol, ProtocolField, ProtocolNode, RulerWidth } from "./protocol";
+import type { Protocol, ProtocolField, ProtocolNode, RulerWidth } from "@/lib/protocols/model";
 
 type ExampleLeaf = {
   /** Suffix of the id and of the meaning's locale key. */

@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { findFieldType } from "@/features/protocol-builder/lib/fieldTypes";
+import { findFieldType } from "@/lib/protocols/fieldTypes";
 import {
   isFreeField,
   layoutProtocol,

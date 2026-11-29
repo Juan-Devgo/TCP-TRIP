@@ -32,7 +32,7 @@ import {
   FIELD_TYPES,
   findFieldType,
   type FieldType,
-} from "@/features/protocol-builder/lib/fieldTypes";
+} from "@/lib/protocols/fieldTypes";
 import {
   lengthForType,
   MAX_FIELD_LENGTH,
