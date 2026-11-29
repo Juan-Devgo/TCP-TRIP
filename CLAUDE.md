@@ -156,6 +156,7 @@ Protocols are persisted, so the message composer can consume them. That data is 
 - Cross-tab sharing comes free: the builder tab invalidates `['protocols']` after a mutation and the composer tab, reading the same key, refetches. No store, no message passing between tabs.
 - **Draft is local, saved is server.** A protocol under construction stays in component state until it is POSTed.
 - Server side: a route module under `src/api/` mounted in `src/api/routes.ts`, every handler a plain `BunRequest` function answering through `ok`/`fail` (a throw is the server's `onError`, not the handler's problem). The route calls a **repository** from `src/db/domains/<domain>` — it never writes SQL. Ownership is scoped by the Clerk user id **verified server-side**, never taken from the client.
+- **Consumers read only the caller's library.** Every tool that consumes a protocol (encoder, decoder, future ones) lists only the caller's own rows. A protocol shared by someone else is used after `Añadir a mis protocolos` copies it into that library as an independent row, so the original author's later edits never change it.
 - The worked example is `src/api/protocols.ts` → `src/db/domains/protocols/`, with `src/services/protocols.ts` as the client. The query cache is not wired yet: the service is plain `fetch`, and TanStack Query goes on top of it when `Mis Protocolos` lands.
 
 Revisit a store library only for global client state that is not derivable from the URL, the server, or Clerk — presentation mode is the one plausible candidate, and a Context handles it today.
