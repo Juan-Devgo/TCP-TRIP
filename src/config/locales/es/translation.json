@@ -608,6 +608,15 @@
           "description": "Diseña uno en el Constructor y guárdalo. Para usar un protocolo que otra persona compartió, abre su enlace y pulsa «Añadir a mis protocolos».",
           "action": "Ir al Constructor"
         }
+      },
+      "errors": {
+        "invalidChar": "El carácter «{{char}}» en la posición {{position}} no es un dígito hexadecimal (0–9, a–f).",
+        "oddDigits": "La secuencia tiene {{digits}} dígitos: le falta medio byte. Cada byte son dos dígitos hexadecimales.",
+        "short": "Faltan {{missing}} bits: el campo «{{field}}» necesita {{needed}} bits y solo llegaron {{received}}.",
+        "enumUndefined": "El campo «{{field}}» trae el código {{value}}, que no está entre los definidos en el esquema ({{codes}})."
+      },
+      "warnings": {
+        "reservedNotZero": "El campo reservado «{{field}}» vale {{value}}: un campo reservado debería valer 0."
       }
     },
     "headerDecoder": {
@@ -625,14 +634,7 @@
       "valid": "La secuencia es válida para «{{name}}»",
       "invalid": "La secuencia no es válida para «{{name}}»",
       "warningsTitle": "Avisos",
-      "errors": {
-        "invalidChar": "El carácter «{{char}}» en la posición {{position}} no es un dígito hexadecimal (0–9, a–f).",
-        "oddDigits": "La secuencia tiene {{digits}} dígitos: le falta medio byte. Cada byte son dos dígitos hexadecimales.",
-        "short": "Faltan {{missing}} bits: el campo «{{field}}» necesita {{needed}} bits y solo llegaron {{received}}.",
-        "enumUndefined": "El campo «{{field}}» trae el código {{value}}, que no está entre los definidos en el esquema ({{codes}})."
-      },
       "warnings": {
-        "reservedNotZero": "El campo reservado «{{field}}» vale {{value}}: un campo reservado debería valer 0.",
         "paddingNotZero_one": "El bit de relleno vale {{value}}: debería valer 0.",
         "paddingNotZero_other": "Los {{count}} bits de relleno valen {{value}}: deberían valer 0."
       },
@@ -662,6 +664,40 @@
         "title_one": "Carga útil · {{count}} byte",
         "title_other": "Carga útil · {{count}} bytes",
         "hint": "Los bytes que siguen a la cabecera no son parte de ella: son los datos que transporta."
+      },
+      "actions": {
+        "example": "Cargar ejemplo",
+        "clear": "Limpiar"
+      }
+    },
+    "headerEncoder": {
+      "title": "Codificador de cabeceras",
+      "subtitle": "Escribe una cabecera campo por campo y obtén su secuencia hexadecimal",
+      "intro": "Elige un protocolo y llena su diagrama: cada campo acepta la notación de su tipo y la secuencia se reescribe al instante. También puedes pegar una secuencia para llenar el formulario. Los bits se escriben en orden de red, el más significativo primero (RFC 791, Apéndice B).",
+      "noProtocol": "Elige un protocolo para empezar.",
+      "diagramLabel": "Formulario de {{name}}",
+      "warningsTitle": "Avisos",
+      "sequence": {
+        "label_one": "Secuencia hexadecimal · {{count}} byte",
+        "label_other": "Secuencia hexadecimal · {{count}} bytes",
+        "placeholder": "Llena el formulario, o pega aquí una secuencia",
+        "hint": "Se reescribe con cada campo. Pegar una secuencia con los bytes exactos de la cabecera llena el formulario.",
+        "outdated": "Desactualizada: corrige los campos marcados para volver a generarla."
+      },
+      "flag": {
+        "on": "{{field}}: activa",
+        "off": "{{field}}: inactiva"
+      },
+      "errors": {
+        "empty": "«{{field}}» está vacío.",
+        "notInteger": "«{{field}}» debe ser un entero: en decimal, o con prefijo 0x (hexadecimal) o 0b (binario).",
+        "outOfRange": "«{{field}}» mide {{bits}} bits según el esquema: admite de 0 a {{max}}.",
+        "ipv4Malformed": "«{{field}}» no es una dirección IPv4: mide 32 bits (RFC 791, §3.1) y se escribe como cuatro octetos de 0 a 255 separados por puntos, p. ej. 192.168.0.1.",
+        "portRange": "«{{field}}» no es un puerto: un puerto es un entero de 16 bits, de 0 a 65535 (RFC 9293, §3.1).",
+        "macMalformed": "«{{field}}» no es una dirección MAC: mide 48 bits (IEEE 802) y se escribe como seis octetos en hexadecimal separados por «:» o «-», p. ej. 0a:1b:2c:3d:4e:5f.",
+        "checksumMalformed": "«{{field}}» se escribe en hexadecimal, con hasta {{digits}} dígitos.",
+        "tooLong_one": "La secuencia trae {{extra}} bytes de más: la cabecera de «{{name}}» mide {{count}} byte. Para leer lo que sigue a la cabecera usa el Decodificador de cabeceras.",
+        "tooLong_other": "La secuencia trae {{extra}} bytes de más: la cabecera de «{{name}}» mide {{count}} bytes. Para leer lo que sigue a la cabecera usa el Decodificador de cabeceras."
       },
       "actions": {
         "example": "Cargar ejemplo",
@@ -764,11 +800,11 @@
     "protocol": {
       "builder": "Crea tu Protocolo",
       "mine": "Mis Protocolos",
-      "messages": "Mensajes",
+      "encoder": "Codificador de cabeceras",
       "decoder": "Decodificador de cabeceras"
     },
     "account": {
-      "hint": "Inicia sesión para guardar tus protocolos y mensajes.",
+      "hint": "Inicia sesión para guardar tus protocolos.",
       "signIn": "Iniciar sesión",
       "signUp": "Registrarse",
       "user": "Usuario"

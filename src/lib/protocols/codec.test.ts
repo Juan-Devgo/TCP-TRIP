@@ -3,9 +3,13 @@ import { describe, expect, test } from "bun:test";
 import {
   bytesToHex,
   decodeHeader,
+  defaultFieldInput,
+  encodeHeader,
+  formatFieldInput,
   formatFieldValue,
   headerSize,
   parseEnumCodes,
+  parseFieldInput,
   parseHexSequence,
   readBits,
   toBinary,
@@ -221,5 +225,73 @@ describe("formatFieldValue", () => {
       kind: "port",
       text: "80",
     });
+  });
+});
+
+describe("encodeHeader", () => {
+  test("writes every field back where decodeHeader reads it", () => {
+    const protocol = example("ipv4");
+    const decoded = decodeHeader(protocol, bytes(IPV4));
+    const values = new Map(
+      decoded.fields.map((field) => [field.entry.field.id, field.value ?? 0n]),
+    );
+    expect(bytesToHex(encodeHeader(protocol, values))).toBe(IPV4);
+  });
+
+  test("leaves the padding at zero", () => {
+    const twenty: Protocol = {
+      name: "Veinte",
+      rulerWidth: 32,
+      nodes: [{ kind: "single", id: "a", field: field({ id: "a", length: 20 }) }],
+    };
+    expect(bytesToHex(encodeHeader(twenty, new Map([["a", 0xfffffn]])))).toBe("ff ff f0");
+  });
+});
+
+describe("parseFieldInput", () => {
+  test("a whole number must fit the schema's width", () => {
+    const nibble = field({ length: 4 });
+    expect(parseFieldInput(nibble, "15")).toEqual({ ok: true, value: 15n });
+    expect(parseFieldInput(nibble, "0xf")).toEqual({ ok: true, value: 15n });
+    expect(parseFieldInput(nibble, "16")).toEqual({
+      ok: false,
+      issue: { code: "outOfRange", bits: 4, max: 15n },
+    });
+    expect(parseFieldInput(nibble, "1.5")).toEqual({ ok: false, issue: { code: "notInteger" } });
+    expect(parseFieldInput(nibble, " ")).toEqual({ ok: false, issue: { code: "empty" } });
+  });
+
+  test("each typed notation is read and checked against its standard", () => {
+    const ipv4 = field({ typeId: "ipv4", length: 32 });
+    expect(parseFieldInput(ipv4, "172.16.10.99")).toEqual({ ok: true, value: 0xac100a63n });
+    expect(parseFieldInput(ipv4, "256.0.0.1")).toEqual({ ok: false, issue: { code: "ipv4Malformed" } });
+
+    const port = field({ typeId: "port", length: 16 });
+    expect(parseFieldInput(port, "65536")).toEqual({ ok: false, issue: { code: "portRange" } });
+
+    const mac = field({ typeId: "mac", length: 48 });
+    expect(parseFieldInput(mac, "0A-1B-2C-3D-4E-5F")).toEqual({ ok: true, value: 0x0a1b2c3d4e5fn });
+    expect(parseFieldInput(mac, "0a:1b:2c-3d:4e:5f")).toEqual({ ok: false, issue: { code: "macMalformed" } });
+
+    const checksum = field({ typeId: "checksum", length: 16 });
+    expect(parseFieldInput(checksum, "b1e6")).toEqual({ ok: true, value: 0xb1e6n });
+    expect(parseFieldInput(checksum, "b1e60")).toEqual({
+      ok: false,
+      issue: { code: "checksumMalformed", digits: 4 },
+    });
+  });
+
+  test("formatFieldInput writes what parseFieldInput reads", () => {
+    const decoded = decodeHeader(example("ipv4"), bytes(IPV4));
+    for (const { entry, value } of decoded.fields) {
+      const text = formatFieldInput(entry.field, value ?? 0n);
+      expect(parseFieldInput(entry.field, text)).toEqual({ ok: true, value: value ?? 0n });
+    }
+  });
+
+  test("defaults: zero, or an enumeration's first code", () => {
+    expect(defaultFieldInput(field({ typeId: "ipv4", length: 32 }))).toBe("0.0.0.0");
+    expect(defaultFieldInput(field({ typeId: "checksum", length: 16 }))).toBe("0000");
+    expect(defaultFieldInput(field({ typeId: "enum", options: { values: "6 = TCP\n17 = UDP" } }))).toBe("6");
   });
 });

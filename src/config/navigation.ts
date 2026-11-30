@@ -1,12 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeftRight,
+  Binary,
   Calculator,
   FolderOpen,
   GraduationCap,
   Hammer,
   ListTree,
-  MessagesSquare,
   MonitorPlay,
   NotebookPen,
   Presentation,
@@ -233,9 +233,9 @@ export const NAVIGATION = [
         page: true,
       },
       {
-        segment: "messages",
-        titleKey: "sidebar.protocol.messages",
-        icon: MessagesSquare,
+        segment: "encoder",
+        titleKey: "sidebar.protocol.encoder",
+        icon: Binary,
         page: true,
       },
       {

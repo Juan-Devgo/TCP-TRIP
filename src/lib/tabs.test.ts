@@ -8,7 +8,7 @@ import {
 } from "@/lib/tabs";
 
 const CONVERTER = "/tools/converters/number-bases";
-const MESSAGES = "/generic-protocol/messages";
+const ENCODER = "/generic-protocol/encoder";
 const BUILDER = "/generic-protocol/new";
 
 type Session = { state: TabsState; pathname: string };
@@ -83,22 +83,22 @@ describe("opening pages", () => {
   });
 
   test("reopening a page focuses its tab instead of duplicating it", () => {
-    const opened = go(go(HOME, CONVERTER), MESSAGES);
+    const opened = go(go(HOME, CONVERTER), ENCODER);
     const session = go(opened, CONVERTER);
 
-    expect(titles(session)).toEqual([CONVERTER, MESSAGES]);
+    expect(titles(session)).toEqual([CONVERTER, ENCODER]);
     expect(activePath(session)).toBe(CONVERTER);
   });
 
   test("focusing a tab restores the path it had navigated to", () => {
-    let session = go(HOME, MESSAGES);
-    session = go(session, "/generic-protocol/messages/42"); // in-tab navigation
+    let session = go(HOME, ENCODER);
+    session = go(session, "/generic-protocol/encoder/42"); // in-tab navigation
     session = go(session, BUILDER);
 
-    session = go(session, MESSAGES); // sidebar click on an open page
+    session = go(session, ENCODER); // sidebar click on an open page
 
-    expect(titles(session)).toEqual([MESSAGES, BUILDER]);
-    expect(session.pathname).toBe("/generic-protocol/messages/42");
+    expect(titles(session)).toEqual([ENCODER, BUILDER]);
+    expect(session.pathname).toBe("/generic-protocol/encoder/42");
   });
 
   test("home keeps the tabs open with none active", () => {
@@ -122,32 +122,32 @@ describe("links never bounce the URL", () => {
   });
 
   test("a sidebar link to another page while a tab is open", () => {
-    const session = go(go(HOME, CONVERTER), MESSAGES);
+    const session = go(go(HOME, CONVERTER), ENCODER);
 
-    expect(session.pathname).toBe(MESSAGES);
-    expect(activePath(session)).toBe(MESSAGES);
+    expect(session.pathname).toBe(ENCODER);
+    expect(activePath(session)).toBe(ENCODER);
   });
 
   test("a breadcrumb link to the root of the tab on screen", () => {
-    let session = go(go(HOME, MESSAGES), "/generic-protocol/messages/42");
-    session = go(session, MESSAGES);
+    let session = go(go(HOME, ENCODER), "/generic-protocol/encoder/42");
+    session = go(session, ENCODER);
 
     // Navigation inside the tab, not a refocus: the URL lands on the root and
     // the page it came from is one step back.
-    expect(session.pathname).toBe(MESSAGES);
+    expect(session.pathname).toBe(ENCODER);
     expect(session.state.tabs).toHaveLength(1);
     expect(session.state.tabs[0]?.history.back).toEqual([
-      MESSAGES,
-      "/generic-protocol/messages/42",
+      ENCODER,
+      "/generic-protocol/encoder/42",
     ]);
   });
 
   test("a link to an open page from another tab still keeps its place", () => {
-    let session = go(go(HOME, MESSAGES), "/generic-protocol/messages/42");
+    let session = go(go(HOME, ENCODER), "/generic-protocol/encoder/42");
     session = go(session, BUILDER);
-    session = go(session, MESSAGES);
+    session = go(session, ENCODER);
 
-    expect(session.pathname).toBe("/generic-protocol/messages/42");
+    expect(session.pathname).toBe("/generic-protocol/encoder/42");
     expect(session.state.tabs).toHaveLength(2);
   });
 
@@ -162,48 +162,48 @@ describe("links never bounce the URL", () => {
 
 describe("navigating inside a tab", () => {
   test("an unregistered path lands on the active tab's history", () => {
-    const session = go(go(HOME, MESSAGES), "/generic-protocol/messages/42");
+    const session = go(go(HOME, ENCODER), "/generic-protocol/encoder/42");
     const tab = session.state.tabs[0];
 
     expect(session.state.tabs).toHaveLength(1);
     expect(tab?.history).toEqual({
-      back: [MESSAGES],
-      current: "/generic-protocol/messages/42",
+      back: [ENCODER],
+      current: "/generic-protocol/encoder/42",
       forward: [],
     });
   });
 
   test("back and forward move the tab and the URL together", () => {
-    let session = go(go(HOME, MESSAGES), "/generic-protocol/messages/42");
+    let session = go(go(HOME, ENCODER), "/generic-protocol/encoder/42");
 
     session = act(session, { type: "back" });
-    expect(session.pathname).toBe(MESSAGES);
+    expect(session.pathname).toBe(ENCODER);
 
     session = act(session, { type: "forward" });
-    expect(session.pathname).toBe("/generic-protocol/messages/42");
+    expect(session.pathname).toBe("/generic-protocol/encoder/42");
   });
 
   test("each tab keeps its own history", () => {
-    let session = go(go(HOME, MESSAGES), "/generic-protocol/messages/42");
+    let session = go(go(HOME, ENCODER), "/generic-protocol/encoder/42");
     session = go(session, BUILDER);
 
     // The builder tab has nowhere to go back to...
     session = act(session, { type: "back" });
     expect(session.pathname).toBe(BUILDER);
 
-    // ...while the messages tab still remembers its own trail.
-    session = go(session, MESSAGES);
+    // ...while the encoder tab still remembers its own trail.
+    session = go(session, ENCODER);
     session = act(session, { type: "back" });
-    expect(session.pathname).toBe(MESSAGES);
+    expect(session.pathname).toBe(ENCODER);
     expect(findTab(session.state, session.state.activeTabId)?.history.forward).toEqual(
-      ["/generic-protocol/messages/42"],
+      ["/generic-protocol/encoder/42"],
     );
   });
 });
 
 describe("closing tabs", () => {
   function threeTabs(): Session {
-    return go(go(go(HOME, CONVERTER), MESSAGES), BUILDER);
+    return go(go(go(HOME, CONVERTER), ENCODER), BUILDER);
   }
 
   test("closing the active tab focuses its right neighbour", () => {
@@ -223,7 +223,7 @@ describe("closing tabs", () => {
 
     const closed = act(session, { type: "close", id: last?.id ?? "" });
 
-    expect(activePath(closed)).toBe(MESSAGES);
+    expect(activePath(closed)).toBe(ENCODER);
   });
 
   test("closing a background tab leaves the active one alone", () => {
@@ -232,7 +232,7 @@ describe("closing tabs", () => {
 
     const closed = act(session, { type: "close", id: first?.id ?? "" });
 
-    expect(titles(closed)).toEqual([MESSAGES, BUILDER]);
+    expect(titles(closed)).toEqual([ENCODER, BUILDER]);
     expect(activePath(closed)).toBe(BUILDER);
   });
 
@@ -248,15 +248,15 @@ describe("closing tabs", () => {
   });
 
   test("a closed tab loses its history — reopening starts fresh", () => {
-    let session = go(go(HOME, MESSAGES), "/generic-protocol/messages/42");
+    let session = go(go(HOME, ENCODER), "/generic-protocol/encoder/42");
     const tab = session.state.tabs[0];
 
     session = act(session, { type: "close", id: tab?.id ?? "" });
-    session = go(session, MESSAGES);
+    session = go(session, ENCODER);
 
     expect(session.state.tabs[0]?.history).toEqual({
       back: [],
-      current: MESSAGES,
+      current: ENCODER,
       forward: [],
     });
   });
@@ -264,11 +264,11 @@ describe("closing tabs", () => {
 
 describe("reordering tabs", () => {
   test("moving a tab changes only the order", () => {
-    const session = go(go(go(HOME, CONVERTER), MESSAGES), BUILDER);
+    const session = go(go(go(HOME, CONVERTER), ENCODER), BUILDER);
 
     const moved = act(session, { type: "move", from: 2, to: 0 });
 
-    expect(titles(moved)).toEqual([BUILDER, CONVERTER, MESSAGES]);
+    expect(titles(moved)).toEqual([BUILDER, CONVERTER, ENCODER]);
     expect(activePath(moved)).toBe(BUILDER);
     expect(moved.pathname).toBe(BUILDER);
   });
@@ -283,31 +283,31 @@ describe("reordering tabs", () => {
 
 describe("deep links", () => {
   test("a path under a page opens that page's tab, with the page one step back", () => {
-    const session = go(HOME, "/generic-protocol/messages/42");
+    const session = go(HOME, "/generic-protocol/encoder/42");
 
-    expect(titles(session)).toEqual([MESSAGES]);
-    expect(session.pathname).toBe("/generic-protocol/messages/42");
+    expect(titles(session)).toEqual([ENCODER]);
+    expect(session.pathname).toBe("/generic-protocol/encoder/42");
     expect(session.state.tabs[0]?.history).toEqual({
-      back: [MESSAGES],
-      current: "/generic-protocol/messages/42",
+      back: [ENCODER],
+      current: "/generic-protocol/encoder/42",
       forward: [],
     });
   });
 
   test("a path under a page goes to that page's tab from any other tab", () => {
-    let session = go(go(HOME, MESSAGES), BUILDER);
-    session = go(session, "/generic-protocol/messages/42");
+    let session = go(go(HOME, ENCODER), BUILDER);
+    session = go(session, "/generic-protocol/encoder/42");
 
-    expect(titles(session)).toEqual([MESSAGES, BUILDER]);
-    expect(activePath(session)).toBe(MESSAGES);
-    expect(session.pathname).toBe("/generic-protocol/messages/42");
+    expect(titles(session)).toEqual([ENCODER, BUILDER]);
+    expect(activePath(session)).toBe(ENCODER);
+    expect(session.pathname).toBe("/generic-protocol/encoder/42");
   });
 
   test("a path under a page opens its tab when another tab is on screen", () => {
-    const session = go(go(HOME, BUILDER), "/generic-protocol/messages/42");
+    const session = go(go(HOME, BUILDER), "/generic-protocol/encoder/42");
 
-    expect(titles(session)).toEqual([BUILDER, MESSAGES]);
-    expect(activePath(session)).toBe(MESSAGES);
+    expect(titles(session)).toEqual([BUILDER, ENCODER]);
+    expect(activePath(session)).toBe(ENCODER);
   });
 
   test("an unknown path with nothing open still gets a tab", () => {

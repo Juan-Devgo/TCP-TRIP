@@ -5,6 +5,15 @@ import { Check, CircleCheck, CircleX, Copy, Info, TriangleAlert } from "lucide-r
 import { BackToTopButton } from "@/components/common/BackToTopButton";
 import { ProtocolGrid, type CellTone } from "@/components/common/ProtocolGrid";
 import {
+  cellValue,
+  enumUndefinedMessage,
+  groupedBinary,
+  hexIssueMessage,
+  reservedMessage,
+  shortMessage,
+  type TFunction,
+} from "@/components/common/protocolMessages";
+import {
   ProtocolPicker,
   useChosenProtocol,
   type ProtocolChoice,
@@ -45,12 +54,9 @@ import {
   type DecodeResult,
   type DecodedField,
   type FormattedValue,
-  type HexIssue,
 } from "@/lib/protocols/codec";
 import type { Protocol } from "@/lib/protocols/model";
 import { cn } from "@/lib/utils";
-
-type TFunction = ReturnType<typeof useTranslation>["t"];
 
 /** `(entero) 16`, `(bandera) activa`, `(enum) 2 = SYN`… */
 function formatValue(t: TFunction, value: FormattedValue): string {
@@ -67,45 +73,12 @@ function formatValue(t: TFunction, value: FormattedValue): string {
   }
 }
 
-/**
- * What a diagram cell prints. A field under four bits has no room for `0x…`
- * — and its bits are the clearer reading anyway.
- */
-function cellValue(value: bigint, bits: number): string {
-  return bits < 4 ? toBinary(value, bits) : `0x${toHex(value, bits)}`;
-}
-
-/** `0000 0000 0011 1100`: bits in nibbles, counted from the right. */
-function groupedBinary(value: bigint, bits: number): string {
-  const digits = toBinary(value, bits);
-  const head = digits.length % 4;
-  const groups = head > 0 ? [digits.slice(0, head)] : [];
-  for (let index = head; index < digits.length; index += 4) {
-    groups.push(digits.slice(index, index + 4));
-  }
-  return groups.join(" ");
-}
-
-function hexIssueMessage(t: TFunction, issue: HexIssue): string {
-  return issue.code === "invalidChar"
-    ? t("tools.headerDecoder.errors.invalidChar", { char: issue.char, position: issue.position })
-    : t("tools.headerDecoder.errors.oddDigits", { digits: issue.digits });
-}
-
 function issueMessage(t: TFunction, decoded: DecodedField): string | null {
   const { issue, entry, value } = decoded;
   if (!issue || value === null) return null;
-  if (issue.code === "reservedNotZero") {
-    return t("tools.headerDecoder.warnings.reservedNotZero", {
-      field: entry.field.name,
-      value: value.toString(),
-    });
-  }
-  return t("tools.headerDecoder.errors.enumUndefined", {
-    field: entry.field.name,
-    value: value.toString(),
-    codes: issue.codes.map((code) => `${code.raw} = ${code.label}`).join(", "),
-  });
+  return issue.code === "reservedNotZero"
+    ? reservedMessage(t, entry.field, value)
+    : enumUndefinedMessage(t, entry.field, value, issue.codes);
 }
 
 function toneOf(result: DecodeResult | null, fieldId: string): CellTone {
@@ -285,14 +258,7 @@ function Verdict({ protocol, result }: { protocol: Protocol; result: DecodeResul
 
   const errors: string[] = [];
   if (result.short) {
-    errors.push(
-      t("tools.headerDecoder.errors.short", {
-        missing: result.short.missingBits,
-        field: result.short.field.name,
-        needed: result.short.needed,
-        received: result.short.received,
-      }),
-    );
+    errors.push(shortMessage(t, result.short));
   }
   const warnings: string[] = [];
   for (const decoded of result.fields) {

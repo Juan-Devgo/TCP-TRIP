@@ -347,3 +347,136 @@ export function formatFieldValue(field: ProtocolField, value: bigint): Formatted
       return { kind: "integer", text: value.toString() };
   }
 }
+
+// --- encoding ---------------------------------------------------------------
+
+/** Writes `length` bits of `value` at bit `offset`, most significant first. */
+export function writeBits(bytes: Uint8Array, offset: number, length: number, value: bigint): void {
+  for (let index = 0; index < length; index += 1) {
+    const bit = offset + index;
+    const set = (value >> BigInt(length - 1 - index)) & 1n;
+    const mask = 1 << (7 - (bit & 7));
+    const byte = bytes[bit >> 3] ?? 0;
+    bytes[bit >> 3] = set === 1n ? byte | mask : byte & ~mask;
+  }
+}
+
+/**
+ * The header as bytes, every field at its offset and the padding left at
+ * zero. A field missing from `values` is written as zero.
+ */
+export function encodeHeader(protocol: Protocol, values: ReadonlyMap<string, bigint>): Uint8Array {
+  const { headerBytes } = headerSize(protocol);
+  const bytes = new Uint8Array(headerBytes);
+  let offset = 0;
+  for (const { field } of listFields(protocol)) {
+    writeBits(bytes, offset, field.length, values.get(field.id) ?? 0n);
+    offset += field.length;
+  }
+  return bytes;
+}
+
+/** The largest value `bits` bits hold: 2ⁿ − 1. */
+export function maxValue(bits: number): bigint {
+  return (1n << BigInt(bits)) - 1n;
+}
+
+export type InputIssue =
+  | { code: "empty" }
+  /** Not a whole number (decimal, or `0x…` / `0b…`). */
+  | { code: "notInteger" }
+  /** Does not fit the width the schema gave the field. */
+  | { code: "outOfRange"; bits: number; max: bigint }
+  /** Four octets 0–255 separated by dots (RFC 791, §3.1). */
+  | { code: "ipv4Malformed" }
+  /** 0–65535 (RFC 9293, §3.1). */
+  | { code: "portRange" }
+  /** Six octets in hex separated by `:` or `-` (IEEE 802). */
+  | { code: "macMalformed" }
+  /** Hex digits only, at most the field's width. */
+  | { code: "checksumMalformed"; digits: number };
+
+export type InputParse = { ok: true; value: bigint } | { ok: false; issue: InputIssue };
+
+const INTEGER = /^(?:0x[0-9a-f]+|0b[01]+|\d+)$/i;
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+const MAC = /^[0-9a-f]{2}([:-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}$/i;
+
+function fits(value: bigint, bits: number): InputParse {
+  return value <= maxValue(bits)
+    ? { ok: true, value }
+    : { ok: false, issue: { code: "outOfRange", bits, max: maxValue(bits) } };
+}
+
+/**
+ * Reads what a student typed into a field, in the notation its type uses:
+ * a dotted address for IPv4, `aa:bb:…` for a MAC, hex for a checksum, a
+ * whole number for everything else.
+ */
+export function parseFieldInput(field: ProtocolField, text: string): InputParse {
+  const input = text.trim();
+  if (input === "") return { ok: false, issue: { code: "empty" } };
+
+  switch (findFieldType(field.typeId)?.id) {
+    case "ipv4": {
+      const match = IPV4.exec(input);
+      const octets = match ? match.slice(1).map(Number) : [];
+      if (octets.length !== 4 || octets.some((octet) => octet > 255)) {
+        return { ok: false, issue: { code: "ipv4Malformed" } };
+      }
+      return fits(octets.reduce((value, octet) => (value << 8n) | BigInt(octet), 0n), field.length);
+    }
+    case "mac": {
+      if (!MAC.test(input)) return { ok: false, issue: { code: "macMalformed" } };
+      return fits(BigInt(`0x${input.replace(/[:-]/g, "")}`), field.length);
+    }
+    case "checksum": {
+      const digits = input.replace(/^0x/i, "");
+      const width = Math.ceil(field.length / 4);
+      if (!/^[0-9a-f]+$/i.test(digits) || digits.length > width) {
+        return { ok: false, issue: { code: "checksumMalformed", digits: width } };
+      }
+      return fits(BigInt(`0x${digits}`), field.length);
+    }
+    case "port": {
+      if (!INTEGER.test(input)) return { ok: false, issue: { code: "notInteger" } };
+      const value = BigInt(input.toLowerCase());
+      if (value > 65535n) return { ok: false, issue: { code: "portRange" } };
+      return fits(value, field.length);
+    }
+    default: {
+      if (!INTEGER.test(input)) return { ok: false, issue: { code: "notInteger" } };
+      return fits(BigInt(input.toLowerCase()), field.length);
+    }
+  }
+}
+
+/**
+ * A value written the way the field's control expects it back — the reverse
+ * of `parseFieldInput`, used to fill the form from a pasted sequence.
+ */
+export function formatFieldInput(field: ProtocolField, value: bigint): string {
+  switch (findFieldType(field.typeId)?.id) {
+    case "flag":
+      return value === 0n ? "0" : "1";
+    case "enum": {
+      const match = enumCodesOf(field).find((code) => code.value === value);
+      return match ? match.raw : value.toString();
+    }
+    case "checksum":
+      return toHex(value, field.length);
+    case "mac":
+    case "ipv4": {
+      const formatted = formatFieldValue(field, value);
+      return "text" in formatted ? formatted.text : value.toString();
+    }
+    default:
+      return value.toString();
+  }
+}
+
+/** What a field shows before the student touches it. */
+export function defaultFieldInput(field: ProtocolField): string {
+  const first = enumCodesOf(field)[0];
+  return first ? first.raw : formatFieldInput(field, 0n);
+}

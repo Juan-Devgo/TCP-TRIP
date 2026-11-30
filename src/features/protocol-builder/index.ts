@@ -3,7 +3,7 @@
  * imports from here — `components/` and `lib/` are internals of the feature.
  *
  * The document helpers are part of the surface because the saved schema is
- * what `Mis Protocolos` lists and what the message composer will read back.
+ * what `Mis Protocolos` lists and what the header encoder and decoder read back.
  */
 export { ProtocolBuilder } from "./components/ProtocolBuilder";
 /** Read-only render of a saved protocol, for the public share link. */

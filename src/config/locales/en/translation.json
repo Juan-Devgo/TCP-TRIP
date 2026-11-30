@@ -608,6 +608,15 @@
           "description": "Design one in the Builder and save it. To use a protocol someone else shared, open its link and press “Add to my protocols”.",
           "action": "Go to the Builder"
         }
+      },
+      "errors": {
+        "invalidChar": "The character “{{char}}” at position {{position}} is not a hexadecimal digit (0–9, a–f).",
+        "oddDigits": "The sequence has {{digits}} digits: half a byte is missing. Each byte is two hexadecimal digits.",
+        "short": "{{missing}} bits are missing: the field “{{field}}” needs {{needed}} bits and only {{received}} arrived.",
+        "enumUndefined": "The field “{{field}}” carries code {{value}}, which is not among the codes the schema defines ({{codes}})."
+      },
+      "warnings": {
+        "reservedNotZero": "The reserved field “{{field}}” is {{value}}: a reserved field should be 0."
       }
     },
     "headerDecoder": {
@@ -625,14 +634,7 @@
       "valid": "The sequence is valid for “{{name}}”",
       "invalid": "The sequence is not valid for “{{name}}”",
       "warningsTitle": "Warnings",
-      "errors": {
-        "invalidChar": "The character “{{char}}” at position {{position}} is not a hexadecimal digit (0–9, a–f).",
-        "oddDigits": "The sequence has {{digits}} digits: half a byte is missing. Each byte is two hexadecimal digits.",
-        "short": "{{missing}} bits are missing: the field “{{field}}” needs {{needed}} bits and only {{received}} arrived.",
-        "enumUndefined": "The field “{{field}}” carries code {{value}}, which is not among the codes the schema defines ({{codes}})."
-      },
       "warnings": {
-        "reservedNotZero": "The reserved field “{{field}}” is {{value}}: a reserved field should be 0.",
         "paddingNotZero_one": "The padding bit is {{value}}: it should be 0.",
         "paddingNotZero_other": "The {{count}} padding bits are {{value}}: they should be 0."
       },
@@ -662,6 +664,40 @@
         "title_one": "Payload · {{count}} byte",
         "title_other": "Payload · {{count}} bytes",
         "hint": "The bytes after the header are not part of it: they are the data it carries."
+      },
+      "actions": {
+        "example": "Load example",
+        "clear": "Clear"
+      }
+    },
+    "headerEncoder": {
+      "title": "Header Encoder",
+      "subtitle": "Write a header field by field and get its hexadecimal sequence",
+      "intro": "Choose a protocol and fill in its diagram: each field takes its type's notation and the sequence is rewritten as you type. You can also paste a sequence to fill the form. Bits are written in network order, most significant first (RFC 791, Appendix B).",
+      "noProtocol": "Choose a protocol to start.",
+      "diagramLabel": "Form for {{name}}",
+      "warningsTitle": "Warnings",
+      "sequence": {
+        "label_one": "Hexadecimal sequence · {{count}} byte",
+        "label_other": "Hexadecimal sequence · {{count}} bytes",
+        "placeholder": "Fill in the form, or paste a sequence here",
+        "hint": "Rewritten with every field. Pasting a sequence with exactly the header's bytes fills the form.",
+        "outdated": "Out of date: fix the marked fields to generate it again."
+      },
+      "flag": {
+        "on": "{{field}}: set",
+        "off": "{{field}}: clear"
+      },
+      "errors": {
+        "empty": "“{{field}}” is empty.",
+        "notInteger": "“{{field}}” must be a whole number: decimal, or prefixed with 0x (hexadecimal) or 0b (binary).",
+        "outOfRange": "“{{field}}” is {{bits}} bits wide according to the schema: it takes 0 to {{max}}.",
+        "ipv4Malformed": "“{{field}}” is not an IPv4 address: it is 32 bits (RFC 791, §3.1), written as four octets 0–255 separated by dots, e.g. 192.168.0.1.",
+        "portRange": "“{{field}}” is not a port: a port is a 16-bit whole number, 0 to 65535 (RFC 9293, §3.1).",
+        "macMalformed": "“{{field}}” is not a MAC address: it is 48 bits (IEEE 802), written as six hex octets separated by “:” or “-”, e.g. 0a:1b:2c:3d:4e:5f.",
+        "checksumMalformed": "“{{field}}” is written in hexadecimal, up to {{digits}} digits.",
+        "tooLong_one": "The sequence has {{extra}} bytes too many: the “{{name}}” header is {{count}} byte. To read what follows the header, use the Header Decoder.",
+        "tooLong_other": "The sequence has {{extra}} bytes too many: the “{{name}}” header is {{count}} bytes. To read what follows the header, use the Header Decoder."
       },
       "actions": {
         "example": "Load example",
@@ -764,11 +800,11 @@
     "protocol": {
       "builder": "Build your Protocol",
       "mine": "My Protocols",
-      "messages": "Messages",
+      "encoder": "Header Encoder",
       "decoder": "Header Decoder"
     },
     "account": {
-      "hint": "Sign in to save your protocols and messages.",
+      "hint": "Sign in to save your protocols.",
       "signIn": "Sign in",
       "signUp": "Sign up",
       "user": "User"
