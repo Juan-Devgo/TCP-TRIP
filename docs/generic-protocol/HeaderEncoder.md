@@ -1,7 +1,7 @@
 # US-### — Codificador de cabeceras
 
-**Componente:** `src/features/header-encoder/components/HeaderEncoder.tsx` (propuesto)
-**Ruta:** `/generic-protocol/encoder` (propuesta; reemplaza `/generic-protocol/messages`)
+**Componente:** `src/features/header-encoder/components/HeaderEncoder.tsx`
+**Ruta:** `/generic-protocol/encoder` (reemplaza `/generic-protocol/messages`)
 **Depende de:** el mismo diagrama compartido y el mismo selector de protocolos que el Decodificador de cabeceras (ver su CA-1 a CA-3).
 
 ---
@@ -13,7 +13,7 @@
 - **Para** comprobar por mi cuenta cómo cada valor se convierte en bits dentro de su campo y cómo esos bits forman los bytes, sin pedirle al docente que revise mi codificación a mano.
 
 **Prioridad:** Must
-**Estado:** Por hacer
+**Estado:** Hecho
 
 ---
 

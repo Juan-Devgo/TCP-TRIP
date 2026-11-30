@@ -1,8 +1,8 @@
 # US-### — Decodificador de cabeceras
 
-**Componente:** `src/features/header-decoder/components/HeaderDecoder.tsx` (propuesto)
-**Ruta:** `/generic-protocol/decoder` (propuesta)
-**Depende de:** el diagrama del constructor (`ProtocolDiagram`), que debe subir a `src/components/common/` porque una feature no importa otra; la acción «Añadir a mis protocolos» toca la vista compartida (`SharedProtocolView`).
+**Componente:** `src/features/header-decoder/components/HeaderDecoder.tsx`
+**Ruta:** `/generic-protocol/decoder`
+**Depende de:** el diagrama de solo lectura `src/components/common/ProtocolGrid.tsx` (mismo trazado que el del constructor, en `common/` porque una feature no importa otra); la acción «Añadir a mis protocolos» toca la vista compartida (`SharedProtocolView`).
 
 ---
 
@@ -13,7 +13,7 @@
 - **Para** comprobar por mi cuenta cómo se reparten los bits entre los campos y qué significa cada valor, sin pedirle al docente que «lea» la cabecera conmigo.
 
 **Prioridad:** Must
-**Estado:** Por hacer
+**Estado:** Hecho
 
 ---
 
