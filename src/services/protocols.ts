@@ -11,6 +11,8 @@
  * and `['protocols', id]`.
  */
 
+import { useQuery } from "@tanstack/react-query";
+
 // Type-only: the document format is shared by every protocol tool.
 import type { ProtocolDocument } from "@/lib/protocols/document";
 import { SHARED_PROTOCOL_PREFIX } from "@/lib/protocols/contract";
@@ -111,6 +113,15 @@ export async function saveProtocol(
 /** What `Mis Protocolos` lists, most recently touched first. */
 export async function listProtocols(): Promise<StoredProtocol[]> {
   return request<StoredProtocol[]>("/api/protocols");
+}
+
+/**
+ * The caller's library through the query cache — what the encoder and the
+ * decoder pick from. `enabled` is false while signed out: there is no library
+ * to ask for, and a 401 is not worth a request.
+ */
+export function useProtocols(enabled: boolean) {
+  return useQuery({ queryKey: protocolKeys.all, queryFn: listProtocols, enabled });
 }
 
 export async function getProtocol(id: string): Promise<StoredProtocol | null> {

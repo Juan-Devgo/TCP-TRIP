@@ -10,6 +10,7 @@ import {
   MonitorPlay,
   NotebookPen,
   Presentation,
+  ScanSearch,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -235,6 +236,12 @@ export const NAVIGATION = [
         segment: "messages",
         titleKey: "sidebar.protocol.messages",
         icon: MessagesSquare,
+        page: true,
+      },
+      {
+        segment: "decoder",
+        titleKey: "sidebar.protocol.decoder",
+        icon: ScanSearch,
         page: true,
       },
     ],

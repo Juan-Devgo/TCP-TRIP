@@ -36,6 +36,7 @@ export const PAGE_LAYOUT: Record<PagePath, string> = {
   "/generic-protocol/new": "max-w-none px-4",
   "/generic-protocol/mine": "max-w-[42em] px-6",
   "/generic-protocol/messages": "max-w-[42em] px-6",
+  "/generic-protocol/decoder": "max-w-6xl px-6",
 };
 
 /** The not-found page and any path that is not a registered page. */

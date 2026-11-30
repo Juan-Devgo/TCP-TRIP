@@ -4,6 +4,7 @@ import { tabButtonId, tabPanelId } from "@/components/layouts/TabBar";
 import { TabScopeProvider, useTabs } from "@/context/TabsProvider";
 import { AsciiConverter } from "@/features/ascii-converter";
 import { AssignExercise, MyCourses } from "@/features/classroom";
+import { HeaderDecoder } from "@/features/header-decoder";
 import { IPv4Calculator } from "@/features/ipv4-calculator";
 import { IPv4Checksum } from "@/features/ipv4-checksum";
 import { IPv4Fragmentation } from "@/features/ipv4-fragmentation";
@@ -35,6 +36,7 @@ const PAGE_COMPONENTS: Partial<Record<PagePath, ComponentType>> = {
   "/tools/calculators/fragmentation": IPv4Fragmentation,
   "/tools/calculators/checksum": IPv4Checksum,
   "/generic-protocol/new": ProtocolBuilder,
+  "/generic-protocol/decoder": HeaderDecoder,
   "/theory/presentations": TheoryPresentationPage,
   "/teacher/presentations/new": NewPresentation,
   "/teacher/presentations/mine": MyPresentations,

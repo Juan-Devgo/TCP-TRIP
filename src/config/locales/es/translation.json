@@ -586,6 +586,87 @@
         "delete": "Supr",
         "backspace": "Backspace"
       }
+    },
+    "protocolTools": {
+      "padding": "Relleno",
+      "summary": "Cabecera de {{bits}} bits ({{bytes}} bytes).",
+      "paddingNote_one": "Incluye {{count}} bit de relleno para completar el último byte.",
+      "paddingNote_other": "Incluye {{count}} bits de relleno para completar el último byte.",
+      "picker": {
+        "label": "Protocolo",
+        "placeholder": "Elige un protocolo",
+        "example": "Ejemplo: {{name}}",
+        "copy": "Copia",
+        "error": "No se pudieron cargar tus protocolos. Vuelve a intentarlo en un momento.",
+        "signedOut": {
+          "title": "Inicia sesión para usar tus protocolos",
+          "description": "Esta herramienta trabaja con los protocolos guardados en tu cuenta. Mientras tanto, «Cargar ejemplo» abre uno de los protocolos de ejemplo.",
+          "action": "Iniciar sesión"
+        },
+        "empty": {
+          "title": "Aún no tienes protocolos",
+          "description": "Diseña uno en el Constructor y guárdalo. Para usar un protocolo que otra persona compartió, abre su enlace y pulsa «Añadir a mis protocolos».",
+          "action": "Ir al Constructor"
+        }
+      }
+    },
+    "headerDecoder": {
+      "title": "Decodificador de cabeceras",
+      "subtitle": "Lee una secuencia hexadecimal con el esquema de un protocolo",
+      "intro": "Elige un protocolo y pega una secuencia en hexadecimal: cada campo del diagrama muestra el valor que le corresponde, o dónde y por qué la secuencia no encaja. Los bits se leen en orden de red, el más significativo primero (RFC 791, Apéndice B).",
+      "noProtocol": "Elige un protocolo para empezar.",
+      "empty": "Pega una secuencia para ver el valor de cada campo.",
+      "diagramLabel": "Diagrama de {{name}}",
+      "sequence": {
+        "label": "Secuencia hexadecimal",
+        "placeholder": "45 00 00 3c 1c 46 40 00 …",
+        "hint": "Los espacios, saltos de línea, «:» y los prefijos 0x se ignoran. Cada byte son dos dígitos."
+      },
+      "valid": "La secuencia es válida para «{{name}}»",
+      "invalid": "La secuencia no es válida para «{{name}}»",
+      "warningsTitle": "Avisos",
+      "errors": {
+        "invalidChar": "El carácter «{{char}}» en la posición {{position}} no es un dígito hexadecimal (0–9, a–f).",
+        "oddDigits": "La secuencia tiene {{digits}} dígitos: le falta medio byte. Cada byte son dos dígitos hexadecimales.",
+        "short": "Faltan {{missing}} bits: el campo «{{field}}» necesita {{needed}} bits y solo llegaron {{received}}.",
+        "enumUndefined": "El campo «{{field}}» trae el código {{value}}, que no está entre los definidos en el esquema ({{codes}})."
+      },
+      "warnings": {
+        "reservedNotZero": "El campo reservado «{{field}}» vale {{value}}: un campo reservado debería valer 0.",
+        "paddingNotZero_one": "El bit de relleno vale {{value}}: debería valer 0.",
+        "paddingNotZero_other": "Los {{count}} bits de relleno valen {{value}}: deberían valer 0."
+      },
+      "table": {
+        "field": "Campo",
+        "bits": "Bits",
+        "hex": "Hexadecimal",
+        "binary": "Binario",
+        "value": "Valor",
+        "partial": "Solo llegaron {{received}} de {{needed}} bits",
+        "missing": "Sin datos",
+        "paddingValue": "(relleno) completa el último byte"
+      },
+      "format": {
+        "integer": "(entero)",
+        "flag": "(bandera)",
+        "on": "activa",
+        "off": "inactiva",
+        "enum": "(enum)",
+        "reserved": "(reservado)",
+        "checksum": "(checksum)",
+        "mac": "(MAC)",
+        "ipv4": "(IPv4)",
+        "port": "(puerto)"
+      },
+      "payload": {
+        "title_one": "Carga útil · {{count}} byte",
+        "title_other": "Carga útil · {{count}} bytes",
+        "hint": "Los bytes que siguen a la cabecera no son parte de ella: son los datos que transporta."
+      },
+      "actions": {
+        "example": "Cargar ejemplo",
+        "clear": "Limpiar"
+      }
     }
   },
   "tabs": {
@@ -683,7 +764,8 @@
     "protocol": {
       "builder": "Crea tu Protocolo",
       "mine": "Mis Protocolos",
-      "messages": "Mensajes"
+      "messages": "Mensajes",
+      "decoder": "Decodificador de cabeceras"
     },
     "account": {
       "hint": "Inicia sesión para guardar tus protocolos y mensajes.",

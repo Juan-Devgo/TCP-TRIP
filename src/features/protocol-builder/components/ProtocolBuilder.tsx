@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { Info, Redo2, Undo2 } from "lucide-react";
 
 import { shortcutKeys } from "@/context/ToolActionsProvider";
@@ -85,6 +86,7 @@ import {
   protocolShareUrl,
   saveProtocol,
   shareProtocol,
+  protocolKeys,
   type StoredProtocol,
 } from "@/services/protocols";
 
@@ -106,6 +108,7 @@ function isSignedOut(error: unknown): boolean {
  */
 export function ProtocolBuilder() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const nameId = useId();
   const rulerId = useId();
   const exampleIndex = useRef(0);
@@ -248,6 +251,8 @@ export function ProtocolBuilder() {
         saved = await saveProtocol(document);
       }
       setSavedId(saved.id);
+      // The encoder and decoder tabs pick from the same library.
+      void queryClient.invalidateQueries({ queryKey: protocolKeys.all });
       toast.add({
         title,
         type: "success",
