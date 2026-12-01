@@ -550,8 +550,7 @@
           "fields": {
             "version": "IP protocol version; 4 in IPv4.",
             "ihl": "Header length, in 32-bit words.",
-            "dscp": "DiffServ code point: class of service requested for the packet (RFC 2474).",
-            "ecn": "Explicit congestion notification (RFC 3168).",
+            "diffServ": "Differentiated services: the old Type of Service of RFC 791, now 6 bits of DSCP (RFC 2474) and 2 of ECN (RFC 3168).",
             "totalLength": "Total packet length in bytes, header included.",
             "identification": "Identifier grouping the fragments of one packet.",
             "reservedFlag": "Reserved bit; always 0.",

@@ -550,8 +550,7 @@
           "fields": {
             "version": "Versión del protocolo IP; vale 4 en IPv4.",
             "ihl": "Longitud del encabezado en palabras de 32 bits.",
-            "dscp": "Punto de código DiffServ: clase de servicio solicitada para el paquete (RFC 2474).",
-            "ecn": "Notificación explícita de congestión (RFC 3168).",
+            "diffServ": "Servicios diferenciados: el antiguo Type of Service del RFC 791, hoy 6 bits de DSCP (RFC 2474) y 2 de ECN (RFC 3168).",
             "totalLength": "Longitud total del paquete en bytes, encabezado incluido.",
             "identification": "Identificador que agrupa los fragmentos de un mismo paquete.",
             "reservedFlag": "Bit reservado; siempre vale 0.",
