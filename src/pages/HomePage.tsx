@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Binary,
   CaseSensitive,
+  Fingerprint,
   Hammer,
   Network,
   Puzzle,
@@ -66,6 +67,12 @@ const FEATURED: readonly {
     icon: Sigma,
     categoryKey: "sidebar.tools.calculators",
     descriptionKey: "home.featured.checksum",
+  },
+  {
+    path: "/tools/calculators/hash",
+    icon: Fingerprint,
+    categoryKey: "sidebar.tools.calculators",
+    descriptionKey: "home.featured.hash",
   },
   {
     path: "/generic-protocol/new",

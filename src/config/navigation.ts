@@ -106,6 +106,11 @@ export const NAVIGATION = [
             titleKey: "sidebar.calculators.checksum",
             page: true,
           },
+          {
+            segment: "hash",
+            titleKey: "sidebar.calculators.hash",
+            page: true,
+          },
         ],
       },
     ],

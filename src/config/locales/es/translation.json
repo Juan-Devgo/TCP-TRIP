@@ -29,6 +29,35 @@
         "prompt": "Convierte {{value}} de {{from}} a {{to}}."
       }
     },
+    "hashCalculator": {
+      "title": "Calculadora de Hash",
+      "subtitle": "Texto → SHA-1 · SHA-256 · SHA-384 · SHA-512",
+      "intro": "Un resumen (hash) es una huella de longitud fija de los bytes UTF-8 exactos del texto: el mismo texto da siempre el mismo resumen, y un solo carácter distinto lo cambia por completo. La longitud depende solo del algoritmo, no del texto (FIPS 180-4, RFC 6234). Espacios y saltos de línea también cuentan.",
+      "textLabel": "Texto",
+      "textPlaceholder": "Escribe o pega texto…",
+      "characters_one": "{{count}} carácter",
+      "characters_other": "{{count}} caracteres",
+      "upload": "Cargar un archivo .txt",
+      "download": "Descargar resúmenes como .txt",
+      "algorithmsLabel": "Algoritmos",
+      "encodingLabel": "Representación",
+      "encodings": {
+        "hex": "Hex",
+        "base64": "Base64"
+      },
+      "encodingHint": "Hex y Base64 escriben los mismos bytes. Hex usa 2 caracteres por byte; Base64 usa 4 por cada grupo de 3 bytes y rellena con \"=\" el último grupo incompleto (RFC 4648, Sección 4), por eso ocupa menos.",
+      "resultsLabel": "Resultados",
+      "lengths": "{{bits}} bits · {{bytes}} bytes · {{chars}} caracteres",
+      "copyDigest": "Copiar resumen {{algorithm}}",
+      "deprecated": "obsoleto",
+      "deprecatedHint": "Ya es posible fabricar dos textos con el mismo resumen SHA-1: no lo uses donde importe la resistencia a colisiones, como firmas o certificados (RFC 6194). Aquí se calcula con normalidad para comparar.",
+      "noAlgorithm": "Elige al menos un algoritmo para ver su resumen.",
+      "unavailable": "Este navegador no ofrece Web Crypto en esta página: ábrela por HTTPS o desde localhost para calcular resúmenes.",
+      "actions": {
+        "example": "Ejemplo",
+        "clear": "Limpiar"
+      }
+    },
     "asciiConverter": {
       "title": "Conversor ASCII",
       "subtitle": "Texto ⇄ ASCII - BIN · OCT · DEC · HEX",
@@ -795,6 +824,7 @@
       "ipv4": "Halla la red, el broadcast y los hosts de una dirección, y divide en subredes.",
       "fragmentation": "Parte un datagrama según el MTU y revisa cada fragmento.",
       "checksum": "Calcula y verifica el checksum de una cabecera IPv4 paso a paso.",
+      "hash": "Obtén y compara los resúmenes SHA-1, SHA-256, SHA-384 y SHA-512 de un texto.",
       "protocolBuilder": "Diseña el encabezado de tu propio protocolo campo a campo."
     }
   },
@@ -880,7 +910,8 @@
     "calculators": {
       "ipv4": "Calculadora IPv4",
       "fragmentation": "Fragmentación IPv4",
-      "checksum": "Checksum IPv4"
+      "checksum": "Checksum IPv4",
+      "hash": "Hash SHA"
     },
     "presentations": {
       "mine": "Mis Presentaciones",

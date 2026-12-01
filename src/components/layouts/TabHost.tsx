@@ -5,6 +5,7 @@ import { TabScopeProvider, useTabs } from "@/context/TabsProvider";
 import { AsciiConverter } from "@/features/ascii-converter";
 import { AssignExercise, MyCourses } from "@/features/classroom";
 import { HeaderDecoder } from "@/features/header-decoder";
+import { HashCalculator } from "@/features/hash-calculator";
 import { HeaderEncoder } from "@/features/header-encoder";
 import { IPv4Calculator } from "@/features/ipv4-calculator";
 import { IPv4Checksum } from "@/features/ipv4-checksum";
@@ -36,6 +37,7 @@ const PAGE_COMPONENTS: Partial<Record<PagePath, ComponentType>> = {
   "/tools/calculators/ipv4": IPv4Calculator,
   "/tools/calculators/fragmentation": IPv4Fragmentation,
   "/tools/calculators/checksum": IPv4Checksum,
+  "/tools/calculators/hash": HashCalculator,
   "/generic-protocol/new": ProtocolBuilder,
   "/generic-protocol/mine": MyProtocols,
   "/generic-protocol/encoder": HeaderEncoder,

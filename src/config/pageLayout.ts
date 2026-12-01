@@ -22,6 +22,8 @@ export const PAGE_LAYOUT: Record<PagePath, string> = {
   "/tools/calculators/ipv4": "max-w-[42em] px-6",
   "/tools/calculators/fragmentation": "max-w-6xl px-6",
   "/tools/calculators/checksum": "max-w-6xl px-6",
+  // Wide enough for a SHA-512 hex digest (128 characters) in two lines.
+  "/tools/calculators/hash": "max-w-4xl px-6",
   "/theory/presentations": "max-w-[42em] px-6",
   "/teacher/presentations/new": "max-w-none px-4",
   "/teacher/presentations/mine": "max-w-none px-4",

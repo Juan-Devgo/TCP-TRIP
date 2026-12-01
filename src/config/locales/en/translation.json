@@ -29,6 +29,35 @@
         "prompt": "Convert {{value}} from {{from}} to {{to}}."
       }
     },
+    "hashCalculator": {
+      "title": "Hash Calculator",
+      "subtitle": "Text → SHA-1 · SHA-256 · SHA-384 · SHA-512",
+      "intro": "A digest (hash) is a fixed-length fingerprint of the text's exact UTF-8 bytes: the same text always gives the same digest, and one different character changes it completely. Its length depends only on the algorithm, never on the text (FIPS 180-4, RFC 6234). Spaces and line breaks count too.",
+      "textLabel": "Text",
+      "textPlaceholder": "Write or paste text…",
+      "characters_one": "{{count}} character",
+      "characters_other": "{{count}} characters",
+      "upload": "Load a .txt file",
+      "download": "Download digests as .txt",
+      "algorithmsLabel": "Algorithms",
+      "encodingLabel": "Representation",
+      "encodings": {
+        "hex": "Hex",
+        "base64": "Base64"
+      },
+      "encodingHint": "Hex and Base64 write the same bytes. Hex takes 2 characters per byte; Base64 takes 4 per group of 3 bytes and pads the last incomplete group with \"=\" (RFC 4648, Section 4), which is why it is shorter.",
+      "resultsLabel": "Results",
+      "lengths": "{{bits}} bits · {{bytes}} bytes · {{chars}} characters",
+      "copyDigest": "Copy {{algorithm}} digest",
+      "deprecated": "deprecated",
+      "deprecatedHint": "Two texts with the same SHA-1 digest can now be crafted: do not use it where collision resistance matters, such as signatures or certificates (RFC 6194). It is still computed here for comparison.",
+      "noAlgorithm": "Pick at least one algorithm to see its digest.",
+      "unavailable": "This browser does not offer Web Crypto on this page: open it over HTTPS or from localhost to compute digests.",
+      "actions": {
+        "example": "Example",
+        "clear": "Clear"
+      }
+    },
     "asciiConverter": {
       "title": "ASCII Converter",
       "subtitle": "Text ⇄ ASCII - BIN · OCT · DEC · HEX",
@@ -795,6 +824,7 @@
       "ipv4": "Find an address's network, broadcast and hosts, and split it into subnets.",
       "fragmentation": "Split a datagram by MTU and inspect each fragment.",
       "checksum": "Compute and verify an IPv4 header checksum step by step.",
+      "hash": "Get and compare the SHA-1, SHA-256, SHA-384 and SHA-512 digests of a text.",
       "protocolBuilder": "Design your own protocol header, field by field."
     }
   },
@@ -880,7 +910,8 @@
     "calculators": {
       "ipv4": "IPv4 Calculator",
       "fragmentation": "IPv4 Fragmentation",
-      "checksum": "IPv4 Checksum"
+      "checksum": "IPv4 Checksum",
+      "hash": "SHA Hash"
     },
     "presentations": {
       "mine": "My Presentations",
