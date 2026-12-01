@@ -143,4 +143,25 @@ export const protocolRoutes = {
       return ok({ name: shared.name, document: shared.document });
     },
   },
+
+  /**
+   * «Añadir a mis protocolos»: copies the shared protocol into the caller's
+   * library. 201 for a new copy; 200 when the caller already had one, or the
+   * link is to their own protocol — `outcome` tells the page which to say.
+   * The answer is the caller's row, never the author's.
+   */
+  "/api/shared/protocols/:shareId/copy": {
+    POST: async (req: BunRequest<"/api/shared/protocols/:shareId/copy">) => {
+      const userId = await requireUserId(req);
+      if (!userId) return fail(401, UNAUTHENTICATED);
+
+      const result = repository().copyShared(userId, req.params.shareId);
+      if (!result) return fail(404, NOT_FOUND);
+
+      return ok(
+        { outcome: result.kind, protocol: result.protocol },
+        { status: result.kind === "copied" ? 201 : 200 },
+      );
+    },
+  },
 } as const;

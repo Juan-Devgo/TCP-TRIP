@@ -18,7 +18,7 @@ import {
 import {
   fieldTypesByCategory,
   type FieldType,
-} from "@/features/protocol-builder/lib/fieldTypes";
+} from "@/lib/protocols/fieldTypes";
 import {
   Tooltip,
   TooltipContent,

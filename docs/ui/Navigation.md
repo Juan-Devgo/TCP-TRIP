@@ -113,7 +113,7 @@ Una página listada en el árbol **sin** entrada en `PAGE_COMPONENTS` renderiza 
 
 ```
 src/components/layouts/TabHost.tsx: error TS2322: Type '"/protocol/new"' is not assignable to type
-  '"/generic-protocol/messages" | "/generic-protocol/mine" | "/generic-protocol/new"
+  '"/generic-protocol/decoder" | "/generic-protocol/encoder" | "/generic-protocol/mine" | "/generic-protocol/new"
    | "/tools/calculators/ipv4" | "/tools/converters/ascii" | "/tools/converters/number-bases"'.
 ```
 

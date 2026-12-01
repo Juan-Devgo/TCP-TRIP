@@ -7,6 +7,16 @@
  * forgotten in a branch, because it is the query.
  */
 
+/**
+ * Every read hands back the row plus `is_copy`: whether «Añadir a mis
+ * protocolos» made it from somebody else's share link.
+ */
+const SELECT_WITH_COPY_FLAG = `
+  SELECT p.*,
+         EXISTS (SELECT 1 FROM protocol_copies c WHERE c.protocol_id = p.id) AS is_copy
+    FROM protocols p
+`;
+
 export const INSERT_PROTOCOL = `
   INSERT INTO protocols (
     id, user_id, name, schema_version, document, share_id, created_at, updated_at
@@ -27,15 +37,15 @@ export const UPDATE_PROTOCOL = `
 `;
 
 export const SELECT_PROTOCOL = `
-  SELECT * FROM protocols
-   WHERE id = $id
-     AND user_id = $userId
+  ${SELECT_WITH_COPY_FLAG}
+   WHERE p.id = $id
+     AND p.user_id = $userId
 `;
 
 export const SELECT_PROTOCOLS_BY_USER = `
-  SELECT * FROM protocols
-   WHERE user_id = $userId
-   ORDER BY updated_at DESC
+  ${SELECT_WITH_COPY_FLAG}
+   WHERE p.user_id = $userId
+   ORDER BY p.updated_at DESC
 `;
 
 export const DELETE_PROTOCOL = `
@@ -59,6 +69,21 @@ export const SET_SHARE_ID = `
 
 /** The one query with no owner: a share link is public by definition. */
 export const SELECT_PROTOCOL_BY_SHARE_ID = `
-  SELECT * FROM protocols
-   WHERE share_id = $shareId
+  ${SELECT_WITH_COPY_FLAG}
+   WHERE p.share_id = $shareId
+`;
+
+/** Records that a row is a copy of the protocol behind `sourceShareId`. */
+export const INSERT_PROTOCOL_COPY = `
+  INSERT INTO protocol_copies (protocol_id, user_id, source_share_id, copied_at)
+  VALUES ($protocolId, $userId, $sourceShareId, $copiedAt)
+`;
+
+/** The caller's copy of a share link, if they already made one. */
+export const SELECT_COPY_OF_SHARE = `
+  ${SELECT_WITH_COPY_FLAG}
+    JOIN protocol_copies c2 ON c2.protocol_id = p.id
+   WHERE c2.user_id = $userId
+     AND c2.source_share_id = $sourceShareId
+     AND p.user_id = $userId
 `;

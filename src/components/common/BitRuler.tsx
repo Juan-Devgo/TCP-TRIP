@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { RulerWidth } from "@/features/protocol-builder/lib/protocol";
+import type { RulerWidth } from "@/lib/protocols/model";
 
 /**
  * The bit scale the diagram is drawn against — a number every four bits and a

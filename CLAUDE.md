@@ -12,6 +12,8 @@ The problem it solves: RFCs are dense and hard to read without visual context, a
 
 **Errors cite their standard:** when a tool rejects an input because of a rule set by a standard, the error message cites the RFC (and section) that imposes it, so the student learns where the rule lives instead of asking the teacher.
 
+**Irreversible actions confirm first:** deleting saved work or clearing an unsaved draft asks for confirmation, names the item, and states what else is lost (e.g. a public share link stops working). Reversible actions don't ask.
+
 **Exercise generation is a cross-tool capability:** any tool (current or future) where practice exercises make sense must offer a Generate Exercises action producing a downloadable PDF (difficulty, count, optional answer key at the end) built on the shared institutional template (app author, university, thesis advisor, page numbers). Each tool owns only its exercise-generation logic; dialog, template and PDF pipeline are shared infrastructure.
 
 ## Commands
@@ -95,7 +97,7 @@ src/
 └── types/          ambient .d.ts declarations
 ```
 
-Features so far: `number-base-converter`, `ascii-converter`, `ipv4-calculator`, `ipv4-fragmentation`, `ipv4-checksum`, `protocol-builder`, `presentation-editor` (the teacher's slide/markdown editor), `presentation-review` (the admin's approval queue), `admin-theory` (the admin's builder for the Theory menu) `theory-presentations` (the student's reader, with reading progress — **no index**: the sidebar is the index), `teacher-exercises` (`Crear` / `Mis ejercicios`: multi-tool exercise sets, saved frozen) and `classroom` (Google Classroom: connection, `Asignar`, `Mis cursos`). What the presentation features share sits above them: the slide renderer and the projector player (`src/components/common/PresentationStage.tsx`, `PresentationPlayer.tsx`), the Markdown renderer (`src/components/common/Markdown.tsx` over `markdown-to-jsx`, raw HTML parsing off) and the document contract (`src/lib/presentations/contract.ts`).
+Features so far: `number-base-converter`, `ascii-converter`, `ipv4-calculator`, `ipv4-fragmentation`, `ipv4-checksum`, `protocol-builder`, `header-encoder` and `header-decoder` (a saved protocol's diagram as a form that writes the bytes, and as a reader that splits them; they share the codec in `src/lib/protocols/codec.ts`, the read-only `ProtocolGrid` and the `ProtocolPicker`), `presentation-editor` (the teacher's slide/markdown editor), `presentation-review` (the admin's approval queue), `admin-theory` (the admin's builder for the Theory menu) `theory-presentations` (the student's reader, with reading progress — **no index**: the sidebar is the index), `teacher-exercises` (`Crear` / `Mis ejercicios`: multi-tool exercise sets, saved frozen) and `classroom` (Google Classroom: connection, `Asignar`, `Mis cursos`). What the presentation features share sits above them: the slide renderer and the projector player (`src/components/common/PresentationStage.tsx`, `PresentationPlayer.tsx`), the Markdown renderer (`src/components/common/Markdown.tsx` over `markdown-to-jsx`, raw HTML parsing off) and the document contract (`src/lib/presentations/contract.ts`).
 
 **The presentation editor has two renderers on purpose.** Editing happens on a real `<canvas>` — `konva` + `react-konva`, the one drawing dependency in the project, because a transformer (scale and rotate handles), hit detection and a table drawn as a grid are what a slide editor is made of. Everything a *reader* sees stays DOM (`PresentationStage`), so slide text is selectable, screen-readable and themed by the same CSS variables as the rest of the app. Two consequences to respect:
 
@@ -150,13 +152,14 @@ If per-Context re-renders ever become a real problem, split `TabsContext` into a
 
 ### Server data (protocol persistence — shipped)
 
-Protocols are persisted, so the message composer can consume them. That data is **server state, not client state** — a client store would mean hand-writing fetch dedupe, loading/error, invalidation and optimistic rollback.
+Protocols are persisted, so the header encoder and decoder can consume them. That data is **server state, not client state** — a client store would mean hand-writing fetch dedupe, loading/error, invalidation and optimistic rollback.
 
 - Use a query cache (**TanStack Query**; `@tanstack/react-table` is already a dependency) — not a store, not bare `fetch` in `useEffect`.
-- Cross-tab sharing comes free: the builder tab invalidates `['protocols']` after a mutation and the composer tab, reading the same key, refetches. No store, no message passing between tabs.
+- Cross-tab sharing comes free: the builder tab invalidates `['protocols']` after a mutation and the encoder and decoder tabs, reading the same key through `useProtocols`, refetch. No store, no message passing between tabs.
 - **Draft is local, saved is server.** A protocol under construction stays in component state until it is POSTed.
 - Server side: a route module under `src/api/` mounted in `src/api/routes.ts`, every handler a plain `BunRequest` function answering through `ok`/`fail` (a throw is the server's `onError`, not the handler's problem). The route calls a **repository** from `src/db/domains/<domain>` — it never writes SQL. Ownership is scoped by the Clerk user id **verified server-side**, never taken from the client.
-- The worked example is `src/api/protocols.ts` → `src/db/domains/protocols/`, with `src/services/protocols.ts` as the client. The query cache is not wired yet: the service is plain `fetch`, and TanStack Query goes on top of it when `Mis Protocolos` lands.
+- **Consumers read only the caller's library.** Every tool that consumes a protocol (encoder, decoder, future ones) lists only the caller's own rows. A protocol shared by someone else is used after `Añadir a mis protocolos` copies it into that library as an independent row, so the original author's later edits never change it.
+- The worked example is `src/api/protocols.ts` → `src/db/domains/protocols/`, with `src/services/protocols.ts` as the client. The service functions are plain `fetch`; TanStack Query sits on top of them (`useProtocols`, keyed on `protocolKeys.all`).
 
 Revisit a store library only for global client state that is not derivable from the URL, the server, or Clerk — presentation mode is the one plausible candidate, and a Context handles it today.
 

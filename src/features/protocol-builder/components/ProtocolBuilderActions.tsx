@@ -33,7 +33,8 @@ export function ProtocolBuilderActions({
   onSave: () => void;
   onShare: () => void;
   onExport: () => void;
-  onLoadExample: () => void;
+  /** Left out while editing a saved protocol: an example is a new draft. */
+  onLoadExample?: () => void;
   onClear: () => void;
   saving: boolean;
   /** Nothing to share, export or clear while the canvas is untouched. */
@@ -81,12 +82,16 @@ export function ProtocolBuilderActions({
       disabled: isEmpty,
       onSelect: onExport,
     },
-    {
-      id: "example",
-      label: t("tools.protocolBuilder.actions.example"),
-      icon: <Wand2 />,
-      onSelect: onLoadExample,
-    },
+    ...(onLoadExample
+      ? [
+          {
+            id: "example",
+            label: t("tools.protocolBuilder.actions.example"),
+            icon: <Wand2 />,
+            onSelect: onLoadExample,
+          },
+        ]
+      : []),
     {
       id: "clear",
       label: t("tools.protocolBuilder.actions.clear"),

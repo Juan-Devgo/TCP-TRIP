@@ -384,4 +384,24 @@ export const SCHEMA_STATEMENTS: readonly string[] = [
     user_id TEXT PRIMARY KEY,
     at      TEXT NOT NULL
   );`,
+
+  /**
+   * Marks a protocol row as a **copy** of somebody else's shared protocol, made
+   * by «Añadir a mis protocolos». The copy itself is an ordinary `protocols`
+   * row owned by whoever copied it, so the author's later edits never reach it
+   * (the encoder and decoder read only the caller's own library).
+   *
+   * - `source_share_id` is the link it was copied from. `UNIQUE (user_id,
+   *   source_share_id)` makes copying the same link twice hand back the copy
+   *   already made instead of piling up duplicates.
+   * - `ON DELETE CASCADE`: deleting the copy forgets it was one, so the same
+   *   link can be copied again.
+   */
+  `CREATE TABLE IF NOT EXISTS protocol_copies (
+    protocol_id     TEXT PRIMARY KEY REFERENCES protocols (id) ON DELETE CASCADE,
+    user_id         TEXT NOT NULL,
+    source_share_id TEXT NOT NULL,
+    copied_at       TEXT NOT NULL,
+    UNIQUE (user_id, source_share_id)
+  );`,
 ];

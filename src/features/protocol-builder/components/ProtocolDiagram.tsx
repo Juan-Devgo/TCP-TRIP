@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CornerDownRight, Pencil, Plus, Trash2 } from "lucide-react";
 
-import { BitRuler } from "@/features/protocol-builder/components/BitRuler";
+import { BitRuler } from "@/components/common/BitRuler";
 import {
   ACCENT_CELL,
   FIELD_MOVE_MIME,
@@ -23,7 +23,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { findFieldType, isFieldTypeId } from "@/features/protocol-builder/lib/fieldTypes";
+import { findFieldType, isFieldTypeId } from "@/lib/protocols/fieldTypes";
 import {
   isFreeField,
   layoutProtocol,

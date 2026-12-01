@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   buildExampleProtocol,
   PROTOCOL_EXAMPLES,
-} from "@/features/protocol-builder/lib/examples";
+} from "@/lib/protocols/examples";
 import {
   layoutProtocol,
   totalBits,

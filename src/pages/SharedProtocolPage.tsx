@@ -1,14 +1,24 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { SignInButton, useAuth } from "@clerk/clerk-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { CircleCheck, FolderPlus, Info, TriangleAlert } from "lucide-react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/common/LanguageToggle";
 import { ModeToggle } from "@/components/common/ModeToggle";
 import { HOME_PATH } from "@/config/navigation";
 import { SharedProtocolView } from "@/features/protocol-builder";
 import type { ProtocolDocument } from "@/features/protocol-builder";
 import { SHARED_PROTOCOL_PREFIX } from "@/lib/protocols/contract";
-import { getSharedProtocol } from "@/services/protocols";
+import {
+  copySharedProtocol,
+  getSharedProtocol,
+  protocolKeys,
+  type CopyOutcome,
+} from "@/services/protocols";
 
 type State =
   | { status: "loading" }
@@ -63,7 +73,12 @@ export function SharedProtocolPage({ shareId }: { shareId: string }) {
           <p className="text-muted-foreground">{t("page.shared.loading")}</p>
         )}
 
-        {state.status === "found" && <SharedProtocolView document={state.document} />}
+        {state.status === "found" && (
+          <div className="flex flex-col gap-6">
+            <AddToLibrary shareId={shareId} />
+            <SharedProtocolView document={state.document} />
+          </div>
+        )}
 
         {state.status !== "loading" && state.status !== "found" && (
           <div className="flex flex-col gap-2">
@@ -87,6 +102,80 @@ export function SharedProtocolPage({ shareId }: { shareId: string }) {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+type CopyState =
+  | { status: "idle" }
+  | { status: "busy" }
+  | { status: "done"; outcome: CopyOutcome; name: string }
+  | { status: "error" };
+
+/**
+ * «Añadir a mis protocolos»: the only way a protocol somebody else made gets
+ * into the encoder and the decoder, which read the caller's library alone. It
+ * saves an independent copy, so the author's later edits never change it.
+ */
+function AddToLibrary({ shareId }: { shareId: string }) {
+  const { t } = useTranslation();
+  const { isLoaded, isSignedIn } = useAuth();
+  const queryClient = useQueryClient();
+  const [copy, setCopy] = useState<CopyState>({ status: "idle" });
+
+  if (!isLoaded) return null;
+
+  if (!isSignedIn) {
+    return (
+      <SignInButton mode="modal">
+        <Button variant="outline" className="self-start">
+          <FolderPlus />
+          {t("page.shared.copy.signIn")}
+        </Button>
+      </SignInButton>
+    );
+  }
+
+  async function add() {
+    setCopy({ status: "busy" });
+    try {
+      const { outcome, protocol } = await copySharedProtocol(shareId);
+      setCopy({ status: "done", outcome, name: protocol.document.name });
+      await queryClient.invalidateQueries({ queryKey: protocolKeys.all });
+    } catch (error) {
+      console.error("Could not copy the shared protocol", error);
+      setCopy({ status: "error" });
+    }
+  }
+
+  if (copy.status === "done") {
+    const Icon = copy.outcome === "copied" ? CircleCheck : Info;
+    return (
+      <Alert variant={copy.outcome === "copied" ? "success" : "default"} role="status">
+        <Icon />
+        <AlertDescription>
+          {t(`page.shared.copy.${copy.outcome}`, { name: copy.name })}
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Button
+        className="self-start"
+        disabled={copy.status === "busy"}
+        onClick={() => void add()}
+      >
+        <FolderPlus />
+        {t(copy.status === "busy" ? "page.shared.copy.busy" : "page.shared.copy.button")}
+      </Button>
+      {copy.status === "error" && (
+        <Alert variant="destructive">
+          <TriangleAlert />
+          <AlertDescription>{t("page.shared.copy.error")}</AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

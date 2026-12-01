@@ -550,8 +550,7 @@
           "fields": {
             "version": "IP protocol version; 4 in IPv4.",
             "ihl": "Header length, in 32-bit words.",
-            "dscp": "DiffServ code point: class of service requested for the packet (RFC 2474).",
-            "ecn": "Explicit congestion notification (RFC 3168).",
+            "diffServ": "Differentiated services: the old Type of Service of RFC 791, now 6 bits of DSCP (RFC 2474) and 2 of ECN (RFC 3168).",
             "totalLength": "Total packet length in bytes, header included.",
             "identification": "Identifier grouping the fragments of one packet.",
             "reservedFlag": "Reserved bit; always 0.",
@@ -585,6 +584,192 @@
       "keys": {
         "delete": "Del",
         "backspace": "Backspace"
+      }
+    },
+    "myProtocols": {
+      "title": "My protocols",
+      "intro": "The protocols you designed and the ones you copied from a share link, with how long each header is.",
+      "new": "New protocol",
+      "emptyTitle": "You have no protocols yet",
+      "emptyHint": "Your protocols show up here as soon as you save one in the builder or add one from a share link.",
+      "notFound": "That protocol does not exist or is not yours.",
+      "backToList": "Back to the list",
+      "edited": "Edited {{date}}",
+      "size": "{{fields}} · {{bits}} ({{bytes}}\u00a0B)",
+      "fields_one": "{{count}} field",
+      "fields_other": "{{count}} fields",
+      "bits_one": "{{count}} bit",
+      "bits_other": "{{count}} bits",
+      "ruler_one": "{{count}}-bit ruler",
+      "ruler_other": "{{count}}-bit ruler",
+      "shared": "Shared by link",
+      "unsaved": "Unsaved changes",
+      "copyName": "{{name}} (copy)",
+      "origin": {
+        "own": "Own",
+        "copied": "Copied"
+      },
+      "groups": {
+        "own": "Created by me",
+        "copied": "Copied from share links"
+      },
+      "view": {
+        "label": "Sort the protocols",
+        "recent": "Recent",
+        "origin": "By origin"
+      },
+      "menu": {
+        "label": "Actions for “{{name}}”",
+        "encoder": "Use in the encoder",
+        "decoder": "Use in the decoder",
+        "share": "Copy share link",
+        "duplicate": "Duplicate",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete “{{name}}”?",
+        "description": "The protocol is removed from your library and cannot be recovered.",
+        "shared": "Its public link will stop working. Copies other people already added to their library are kept.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      },
+      "toast": {
+        "share": "Share the protocol",
+        "shareDone": "The read-only link was copied to the clipboard.",
+        "shareManual": "Could not copy to the clipboard. Here is the link: {{url}}",
+        "duplicate": "Duplicate the protocol",
+        "duplicateDone": "“{{name}}” was created.",
+        "delete": "Delete the protocol",
+        "deleteDone": "“{{name}}” was deleted."
+      },
+      "errors": {
+        "list": "Your protocols could not be loaded. Reload the page to try again.",
+        "share": "The link could not be created. Try again.",
+        "duplicate": "The protocol could not be duplicated. Try again.",
+        "delete": "The protocol could not be deleted. Try again.",
+        "signedOut": "Your session ended. Sign in again to continue."
+      },
+      "signedOut": {
+        "title": "Sign in to see your protocols",
+        "description": "Protocols are saved to your account, so your library shows up once you sign in.",
+        "action": "Sign in"
+      }
+    },
+    "protocolTools": {
+      "padding": "Padding",
+      "summary": "{{bits}}-bit header ({{bytes}} bytes).",
+      "paddingNote_one": "Includes {{count}} padding bit to complete the last byte.",
+      "paddingNote_other": "Includes {{count}} padding bits to complete the last byte.",
+      "picker": {
+        "label": "Protocol",
+        "placeholder": "Choose a protocol",
+        "example": "Example: {{name}}",
+        "copy": "Copy",
+        "error": "Your protocols could not be loaded. Try again in a moment.",
+        "signedOut": {
+          "title": "Sign in to use your protocols",
+          "description": "This tool works with the protocols saved in your account. Meanwhile, “Load example” opens one of the example protocols.",
+          "action": "Sign in"
+        },
+        "empty": {
+          "title": "You have no protocols yet",
+          "description": "Design one in the Builder and save it. To use a protocol someone else shared, open its link and press “Add to my protocols”.",
+          "action": "Go to the Builder"
+        }
+      },
+      "errors": {
+        "invalidChar": "The character “{{char}}” at position {{position}} is not a hexadecimal digit (0–9, a–f).",
+        "oddDigits": "The sequence has {{digits}} digits: half a byte is missing. Each byte is two hexadecimal digits.",
+        "short": "{{missing}} bits are missing: the field “{{field}}” needs {{needed}} bits and only {{received}} arrived.",
+        "enumUndefined": "The field “{{field}}” carries code {{value}}, which is not among the codes the schema defines ({{codes}})."
+      },
+      "warnings": {
+        "reservedNotZero": "The reserved field “{{field}}” is {{value}}: a reserved field should be 0."
+      }
+    },
+    "headerDecoder": {
+      "title": "Header Decoder",
+      "subtitle": "Read a hexadecimal sequence with a protocol's schema",
+      "intro": "Choose a protocol and paste a hexadecimal sequence: each field of the diagram shows its value, or where and why the sequence does not fit. Bits are read in network order, most significant first (RFC 791, Appendix B).",
+      "noProtocol": "Choose a protocol to start.",
+      "empty": "Paste a sequence to see the value of each field.",
+      "diagramLabel": "Diagram of {{name}}",
+      "sequence": {
+        "label": "Hexadecimal sequence",
+        "placeholder": "45 00 00 3c 1c 46 40 00 …",
+        "hint": "Spaces, line breaks, “:” and 0x prefixes are ignored. Each byte is two digits."
+      },
+      "valid": "The sequence is valid for “{{name}}”",
+      "invalid": "The sequence is not valid for “{{name}}”",
+      "warningsTitle": "Warnings",
+      "warnings": {
+        "paddingNotZero_one": "The padding bit is {{value}}: it should be 0.",
+        "paddingNotZero_other": "The {{count}} padding bits are {{value}}: they should be 0."
+      },
+      "table": {
+        "field": "Field",
+        "bits": "Bits",
+        "hex": "Hexadecimal",
+        "binary": "Binary",
+        "value": "Value",
+        "partial": "Only {{received}} of {{needed}} bits arrived",
+        "missing": "No data",
+        "paddingValue": "(padding) completes the last byte"
+      },
+      "format": {
+        "integer": "(integer)",
+        "flag": "(flag)",
+        "on": "set",
+        "off": "clear",
+        "enum": "(enum)",
+        "reserved": "(reserved)",
+        "checksum": "(checksum)",
+        "mac": "(MAC)",
+        "ipv4": "(IPv4)",
+        "port": "(port)"
+      },
+      "payload": {
+        "title_one": "Payload · {{count}} byte",
+        "title_other": "Payload · {{count}} bytes",
+        "hint": "The bytes after the header are not part of it: they are the data it carries."
+      },
+      "actions": {
+        "example": "Load example",
+        "clear": "Clear"
+      }
+    },
+    "headerEncoder": {
+      "title": "Header Encoder",
+      "subtitle": "Write a header field by field and get its hexadecimal sequence",
+      "intro": "Choose a protocol and fill in its diagram: each field takes its type's notation and the sequence is rewritten as you type. You can also paste a sequence to fill the form. Bits are written in network order, most significant first (RFC 791, Appendix B).",
+      "noProtocol": "Choose a protocol to start.",
+      "diagramLabel": "Form for {{name}}",
+      "warningsTitle": "Warnings",
+      "sequence": {
+        "label_one": "Hexadecimal sequence · {{count}} byte",
+        "label_other": "Hexadecimal sequence · {{count}} bytes",
+        "placeholder": "Fill in the form, or paste a sequence here",
+        "hint": "Rewritten with every field. Pasting a sequence with exactly the header's bytes fills the form.",
+        "outdated": "Out of date: fix the marked fields to generate it again."
+      },
+      "flag": {
+        "on": "{{field}}: set",
+        "off": "{{field}}: clear"
+      },
+      "errors": {
+        "empty": "“{{field}}” is empty.",
+        "notInteger": "“{{field}}” must be a whole number: decimal, or prefixed with 0x (hexadecimal) or 0b (binary).",
+        "outOfRange": "“{{field}}” is {{bits}} bits wide according to the schema: it takes 0 to {{max}}.",
+        "ipv4Malformed": "“{{field}}” is not an IPv4 address: it is 32 bits (RFC 791, §3.1), written as four octets 0–255 separated by dots, e.g. 192.168.0.1.",
+        "portRange": "“{{field}}” is not a port: a port is a 16-bit whole number, 0 to 65535 (RFC 9293, §3.1).",
+        "macMalformed": "“{{field}}” is not a MAC address: it is 48 bits (IEEE 802), written as six hex octets separated by “:” or “-”, e.g. 0a:1b:2c:3d:4e:5f.",
+        "checksumMalformed": "“{{field}}” is written in hexadecimal, up to {{digits}} digits.",
+        "tooLong_one": "The sequence has {{extra}} bytes too many: the “{{name}}” header is {{count}} byte. To read what follows the header, use the Header Decoder.",
+        "tooLong_other": "The sequence has {{extra}} bytes too many: the “{{name}}” header is {{count}} bytes. To read what follows the header, use the Header Decoder."
+      },
+      "actions": {
+        "example": "Load example",
+        "clear": "Clear"
       }
     }
   },
@@ -631,6 +816,15 @@
       "error": {
         "title": "The protocol could not be loaded",
         "description": "Try the link again in a moment."
+      },
+      "copy": {
+        "button": "Add to my protocols",
+        "busy": "Adding…",
+        "signIn": "Sign in to add it to your protocols",
+        "copied": "Done: “{{name}}” is in your protocols. It is a copy: if the author changes it, your copy stays as it is. Use it from the Header Encoder or the Header Decoder.",
+        "existing": "You had already added “{{name}}” to your protocols.",
+        "own": "This protocol is already yours: it is in your protocols.",
+        "error": "The protocol could not be added. Try again in a moment."
       }
     }
   },
@@ -674,10 +868,11 @@
     "protocol": {
       "builder": "Build your Protocol",
       "mine": "My Protocols",
-      "messages": "Messages"
+      "encoder": "Header Encoder",
+      "decoder": "Header Decoder"
     },
     "account": {
-      "hint": "Sign in to save your protocols and messages.",
+      "hint": "Sign in to save your protocols.",
       "signIn": "Sign in",
       "signUp": "Sign up",
       "user": "User"

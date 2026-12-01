@@ -137,8 +137,7 @@ Implementado y cubierto por pruebas: CA-1 a CA-17.
 
 Queda fuera de esta historia, no pendiente de ella:
 
-- **`Mis Protocolos`** sigue siendo un marcador de posición: `listProtocols()` ya existe en el cliente y `GET /api/protocols` responde, pero ninguna pantalla los consume todavía (lo cubre esa historia).
-- **Caché de consultas:** el cliente es `fetch` directo; TanStack Query se monta encima cuando llegue esa pantalla.
+- **`Mis Protocolos`** lista, reabre y gestiona los protocolos guardados (ver `MyProtocols.md`).
 - **Borrado por webhook de Clerk:** al eliminar una cuenta, sus filas siguen ahí; hace falta un webhook que borre por `user_id`.
 
 ---

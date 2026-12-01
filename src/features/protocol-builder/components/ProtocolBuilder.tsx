@@ -1,5 +1,6 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { Info, Redo2, Undo2 } from "lucide-react";
 
 import { shortcutKeys } from "@/context/ToolActionsProvider";
@@ -39,7 +40,7 @@ import {
 import {
   buildExampleProtocol,
   PROTOCOL_EXAMPLES,
-} from "@/features/protocol-builder/lib/examples";
+} from "@/lib/protocols/examples";
 import {
   addGroup,
   addGroupChild,
@@ -70,6 +71,7 @@ import {
   type Protocol,
 } from "@/features/protocol-builder/lib/protocol";
 import {
+  fromProtocolDocument,
   protocolFilename,
   protocolJsonBlob,
   protocolPngBlob,
@@ -85,6 +87,7 @@ import {
   protocolShareUrl,
   saveProtocol,
   shareProtocol,
+  protocolKeys,
   type StoredProtocol,
 } from "@/services/protocols";
 
@@ -96,6 +99,22 @@ function isSignedOut(error: unknown): boolean {
   return error instanceof ProtocolApiError && error.isUnauthenticated;
 }
 
+export type ProtocolBuilderProps = {
+  /**
+   * A saved protocol to edit in place — what `Mis Protocolos` opens. Read once,
+   * on mount: from then on the diagram is this editor's draft, and `Guardar`
+   * updates that same record instead of minting a new one.
+   */
+  initial?: StoredProtocol;
+  /**
+   * Whether this editor publishes its actions to the toolbar. `Mis Protocolos`
+   * keeps every opened editor mounted, so only the one on screen may.
+   */
+  publishActions?: boolean;
+  /** Whether the diagram differs from what was last saved (or loaded). */
+  onDirtyChange?: (dirty: boolean) => void;
+};
+
 /**
  * The protocol builder: an RFC-style diagram the student edits. Fields are
  * added as free cells, given a type by dragging one out of the palette, and
@@ -104,8 +123,13 @@ function isSignedOut(error: unknown): boolean {
  * The protocol under construction is a draft and lives here in component
  * state; only `Guardar` hands it to `src/services/protocols.ts`.
  */
-export function ProtocolBuilder() {
+export function ProtocolBuilder({
+  initial,
+  publishActions = true,
+  onDirtyChange,
+}: ProtocolBuilderProps = {}) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const nameId = useId();
   const rulerId = useId();
   const exampleIndex = useRef(0);
@@ -119,10 +143,25 @@ export function ProtocolBuilder() {
     redo: redoEdit,
     canUndo,
     canRedo,
-  } = useUndoHistory<Protocol>(createProtocol);
+  } = useUndoHistory<Protocol>(() =>
+    initial ? fromProtocolDocument(initial.document) : createProtocol(),
+  );
   const [armedTypeId, setArmedTypeId] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditorTarget | null>(null);
-  const [savedId, setSavedId] = useState<string | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(initial?.id ?? null);
+  // Editing a saved protocol pins the record: this editor *is* that protocol.
+  const editingSaved = initial !== undefined;
+
+  // "Unsaved" is measured on the document a save would send, so an edit undone
+  // back to where it started is not a change.
+  const snapshot = JSON.stringify(toProtocolDocument(protocol));
+  const [baseline, setBaseline] = useState(snapshot);
+  const dirty = snapshot !== baseline;
+  const reportDirty = useRef(onDirtyChange);
+  reportDirty.current = onDirtyChange;
+  useEffect(() => {
+    reportDirty.current?.(dirty);
+  }, [dirty]);
   const [saving, setSaving] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -248,6 +287,9 @@ export function ProtocolBuilder() {
         saved = await saveProtocol(document);
       }
       setSavedId(saved.id);
+      setBaseline(JSON.stringify(document));
+      // The encoder and decoder tabs pick from the same library.
+      void queryClient.invalidateQueries({ queryKey: protocolKeys.all });
       toast.add({
         title,
         type: "success",
@@ -344,7 +386,7 @@ export function ProtocolBuilder() {
 
   function clearAll() {
     editProtocol(createProtocol());
-    setSavedId(null);
+    if (!editingSaved) setSavedId(null);
     setArmedTypeId(null);
     setClearOpen(false);
     exampleIndex.current = 0;
@@ -352,19 +394,21 @@ export function ProtocolBuilder() {
 
   return (
     <div className="flex w-full flex-col gap-4 pt-6 pb-16">
-      <ProtocolBuilderActions
-        onUndo={undoEdit}
-        onRedo={redoEdit}
-        canUndo={canUndo && !dialogOpen}
-        canRedo={canRedo && !dialogOpen}
-        onSave={() => void save()}
-        onShare={() => void share()}
-        onExport={() => setExportOpen(true)}
-        onLoadExample={loadExample}
-        onClear={() => setClearOpen(true)}
-        saving={saving}
-        isEmpty={untouched}
-      />
+      {publishActions && (
+        <ProtocolBuilderActions
+          onUndo={undoEdit}
+          onRedo={redoEdit}
+          canUndo={canUndo && !dialogOpen}
+          canRedo={canRedo && !dialogOpen}
+          onSave={() => void save()}
+          onShare={() => void share()}
+          onExport={() => setExportOpen(true)}
+          {...(editingSaved ? {} : { onLoadExample: loadExample })}
+          onClear={() => setClearOpen(true)}
+          saving={saving}
+          isEmpty={untouched}
+        />
+      )}
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
 

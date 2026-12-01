@@ -7,7 +7,7 @@
  * Routes import repositories; routes never import a DAO or a query string.
  *
  * The split earns its keep in this project: the same `protocols` DAO backs the
- * builder's save, the composer's read and the admin panel's listing, each with
+ * builder's save, the encoder's and decoder's read and the admin panel's listing, each with
  * different ownership rules — those rules live here, the SQL lives once.
  */
 

@@ -5,7 +5,7 @@
  * language the app is in.
  */
 
-import type { Protocol, ProtocolField, ProtocolNode, RulerWidth } from "./protocol";
+import type { Protocol, ProtocolField, ProtocolNode, RulerWidth } from "@/lib/protocols/model";
 
 type ExampleLeaf = {
   /** Suffix of the id and of the meaning's locale key. */
@@ -57,8 +57,7 @@ export const PROTOCOL_EXAMPLES: ProtocolExample[] = [
     nodes: [
       leaf("version", "Version", "uint", 4),
       leaf("ihl", "IHL", "uint", 4),
-      leaf("dscp", "DSCP", "uint", 6),
-      leaf("ecn", "ECN", "uint", 2),
+      leaf("diffServ", "DiffServ", "uint", 8),
       leaf("totalLength", "Total Length", "uint", 16),
       leaf("identification", "Identification", "uint", 16),
       {

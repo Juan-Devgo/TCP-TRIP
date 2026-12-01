@@ -550,8 +550,7 @@
           "fields": {
             "version": "Versión del protocolo IP; vale 4 en IPv4.",
             "ihl": "Longitud del encabezado en palabras de 32 bits.",
-            "dscp": "Punto de código DiffServ: clase de servicio solicitada para el paquete (RFC 2474).",
-            "ecn": "Notificación explícita de congestión (RFC 3168).",
+            "diffServ": "Servicios diferenciados: el antiguo Type of Service del RFC 791, hoy 6 bits de DSCP (RFC 2474) y 2 de ECN (RFC 3168).",
             "totalLength": "Longitud total del paquete en bytes, encabezado incluido.",
             "identification": "Identificador que agrupa los fragmentos de un mismo paquete.",
             "reservedFlag": "Bit reservado; siempre vale 0.",
@@ -585,6 +584,192 @@
       "keys": {
         "delete": "Supr",
         "backspace": "Backspace"
+      }
+    },
+    "myProtocols": {
+      "title": "Mis protocolos",
+      "intro": "Los protocolos que diseñaste y los que copiaste de un enlace compartido, con cuánto mide cada cabecera.",
+      "new": "Nuevo protocolo",
+      "emptyTitle": "Aún no tienes protocolos",
+      "emptyHint": "Tus protocolos aparecerán aquí en cuanto guardes uno en el constructor o añadas uno desde un enlace compartido.",
+      "notFound": "Ese protocolo no existe o no es tuyo.",
+      "backToList": "Volver a la lista",
+      "edited": "Editado {{date}}",
+      "size": "{{fields}} · {{bits}} ({{bytes}}\u00a0B)",
+      "fields_one": "{{count}} campo",
+      "fields_other": "{{count}} campos",
+      "bits_one": "{{count}} bit",
+      "bits_other": "{{count}} bits",
+      "ruler_one": "Regla de {{count}} bit",
+      "ruler_other": "Regla de {{count}} bits",
+      "shared": "Compartido por enlace",
+      "unsaved": "Cambios sin guardar",
+      "copyName": "{{name}} (copia)",
+      "origin": {
+        "own": "Propio",
+        "copied": "Copiado"
+      },
+      "groups": {
+        "own": "Creados por mí",
+        "copied": "Copiados de enlaces compartidos"
+      },
+      "view": {
+        "label": "Ordenar los protocolos",
+        "recent": "Recientes",
+        "origin": "Por origen"
+      },
+      "menu": {
+        "label": "Acciones de «{{name}}»",
+        "encoder": "Usar en el codificador",
+        "decoder": "Usar en el decodificador",
+        "share": "Copiar enlace para compartir",
+        "duplicate": "Duplicar",
+        "delete": "Eliminar"
+      },
+      "delete": {
+        "title": "¿Eliminar «{{name}}»?",
+        "description": "El protocolo se borra de tu biblioteca y no se puede recuperar.",
+        "shared": "Su enlace público dejará de funcionar. Las copias que otras personas ya añadieron a su biblioteca se conservan.",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar"
+      },
+      "toast": {
+        "share": "Compartir el protocolo",
+        "shareDone": "El enlace de solo lectura se copió al portapapeles.",
+        "shareManual": "No se pudo copiar al portapapeles. Este es el enlace: {{url}}",
+        "duplicate": "Duplicar el protocolo",
+        "duplicateDone": "Se creó «{{name}}».",
+        "delete": "Eliminar el protocolo",
+        "deleteDone": "«{{name}}» se eliminó."
+      },
+      "errors": {
+        "list": "No se pudieron cargar tus protocolos. Recarga la página para intentarlo de nuevo.",
+        "share": "No se pudo crear el enlace. Inténtalo de nuevo.",
+        "duplicate": "No se pudo duplicar el protocolo. Inténtalo de nuevo.",
+        "delete": "No se pudo eliminar el protocolo. Inténtalo de nuevo.",
+        "signedOut": "Tu sesión terminó. Inicia sesión de nuevo para continuar."
+      },
+      "signedOut": {
+        "title": "Inicia sesión para ver tus protocolos",
+        "description": "Los protocolos se guardan en tu cuenta, así que tu biblioteca aparece cuando inicias sesión.",
+        "action": "Iniciar sesión"
+      }
+    },
+    "protocolTools": {
+      "padding": "Relleno",
+      "summary": "Cabecera de {{bits}} bits ({{bytes}} bytes).",
+      "paddingNote_one": "Incluye {{count}} bit de relleno para completar el último byte.",
+      "paddingNote_other": "Incluye {{count}} bits de relleno para completar el último byte.",
+      "picker": {
+        "label": "Protocolo",
+        "placeholder": "Elige un protocolo",
+        "example": "Ejemplo: {{name}}",
+        "copy": "Copia",
+        "error": "No se pudieron cargar tus protocolos. Vuelve a intentarlo en un momento.",
+        "signedOut": {
+          "title": "Inicia sesión para usar tus protocolos",
+          "description": "Esta herramienta trabaja con los protocolos guardados en tu cuenta. Mientras tanto, «Cargar ejemplo» abre uno de los protocolos de ejemplo.",
+          "action": "Iniciar sesión"
+        },
+        "empty": {
+          "title": "Aún no tienes protocolos",
+          "description": "Diseña uno en el Constructor y guárdalo. Para usar un protocolo que otra persona compartió, abre su enlace y pulsa «Añadir a mis protocolos».",
+          "action": "Ir al Constructor"
+        }
+      },
+      "errors": {
+        "invalidChar": "El carácter «{{char}}» en la posición {{position}} no es un dígito hexadecimal (0–9, a–f).",
+        "oddDigits": "La secuencia tiene {{digits}} dígitos: le falta medio byte. Cada byte son dos dígitos hexadecimales.",
+        "short": "Faltan {{missing}} bits: el campo «{{field}}» necesita {{needed}} bits y solo llegaron {{received}}.",
+        "enumUndefined": "El campo «{{field}}» trae el código {{value}}, que no está entre los definidos en el esquema ({{codes}})."
+      },
+      "warnings": {
+        "reservedNotZero": "El campo reservado «{{field}}» vale {{value}}: un campo reservado debería valer 0."
+      }
+    },
+    "headerDecoder": {
+      "title": "Decodificador de cabeceras",
+      "subtitle": "Lee una secuencia hexadecimal con el esquema de un protocolo",
+      "intro": "Elige un protocolo y pega una secuencia en hexadecimal: cada campo del diagrama muestra el valor que le corresponde, o dónde y por qué la secuencia no encaja. Los bits se leen en orden de red, el más significativo primero (RFC 791, Apéndice B).",
+      "noProtocol": "Elige un protocolo para empezar.",
+      "empty": "Pega una secuencia para ver el valor de cada campo.",
+      "diagramLabel": "Diagrama de {{name}}",
+      "sequence": {
+        "label": "Secuencia hexadecimal",
+        "placeholder": "45 00 00 3c 1c 46 40 00 …",
+        "hint": "Los espacios, saltos de línea, «:» y los prefijos 0x se ignoran. Cada byte son dos dígitos."
+      },
+      "valid": "La secuencia es válida para «{{name}}»",
+      "invalid": "La secuencia no es válida para «{{name}}»",
+      "warningsTitle": "Avisos",
+      "warnings": {
+        "paddingNotZero_one": "El bit de relleno vale {{value}}: debería valer 0.",
+        "paddingNotZero_other": "Los {{count}} bits de relleno valen {{value}}: deberían valer 0."
+      },
+      "table": {
+        "field": "Campo",
+        "bits": "Bits",
+        "hex": "Hexadecimal",
+        "binary": "Binario",
+        "value": "Valor",
+        "partial": "Solo llegaron {{received}} de {{needed}} bits",
+        "missing": "Sin datos",
+        "paddingValue": "(relleno) completa el último byte"
+      },
+      "format": {
+        "integer": "(entero)",
+        "flag": "(bandera)",
+        "on": "activa",
+        "off": "inactiva",
+        "enum": "(enum)",
+        "reserved": "(reservado)",
+        "checksum": "(checksum)",
+        "mac": "(MAC)",
+        "ipv4": "(IPv4)",
+        "port": "(puerto)"
+      },
+      "payload": {
+        "title_one": "Carga útil · {{count}} byte",
+        "title_other": "Carga útil · {{count}} bytes",
+        "hint": "Los bytes que siguen a la cabecera no son parte de ella: son los datos que transporta."
+      },
+      "actions": {
+        "example": "Cargar ejemplo",
+        "clear": "Limpiar"
+      }
+    },
+    "headerEncoder": {
+      "title": "Codificador de cabeceras",
+      "subtitle": "Escribe una cabecera campo por campo y obtén su secuencia hexadecimal",
+      "intro": "Elige un protocolo y llena su diagrama: cada campo acepta la notación de su tipo y la secuencia se reescribe al instante. También puedes pegar una secuencia para llenar el formulario. Los bits se escriben en orden de red, el más significativo primero (RFC 791, Apéndice B).",
+      "noProtocol": "Elige un protocolo para empezar.",
+      "diagramLabel": "Formulario de {{name}}",
+      "warningsTitle": "Avisos",
+      "sequence": {
+        "label_one": "Secuencia hexadecimal · {{count}} byte",
+        "label_other": "Secuencia hexadecimal · {{count}} bytes",
+        "placeholder": "Llena el formulario, o pega aquí una secuencia",
+        "hint": "Se reescribe con cada campo. Pegar una secuencia con los bytes exactos de la cabecera llena el formulario.",
+        "outdated": "Desactualizada: corrige los campos marcados para volver a generarla."
+      },
+      "flag": {
+        "on": "{{field}}: activa",
+        "off": "{{field}}: inactiva"
+      },
+      "errors": {
+        "empty": "«{{field}}» está vacío.",
+        "notInteger": "«{{field}}» debe ser un entero: en decimal, o con prefijo 0x (hexadecimal) o 0b (binario).",
+        "outOfRange": "«{{field}}» mide {{bits}} bits según el esquema: admite de 0 a {{max}}.",
+        "ipv4Malformed": "«{{field}}» no es una dirección IPv4: mide 32 bits (RFC 791, §3.1) y se escribe como cuatro octetos de 0 a 255 separados por puntos, p. ej. 192.168.0.1.",
+        "portRange": "«{{field}}» no es un puerto: un puerto es un entero de 16 bits, de 0 a 65535 (RFC 9293, §3.1).",
+        "macMalformed": "«{{field}}» no es una dirección MAC: mide 48 bits (IEEE 802) y se escribe como seis octetos en hexadecimal separados por «:» o «-», p. ej. 0a:1b:2c:3d:4e:5f.",
+        "checksumMalformed": "«{{field}}» se escribe en hexadecimal, con hasta {{digits}} dígitos.",
+        "tooLong_one": "La secuencia trae {{extra}} bytes de más: la cabecera de «{{name}}» mide {{count}} byte. Para leer lo que sigue a la cabecera usa el Decodificador de cabeceras.",
+        "tooLong_other": "La secuencia trae {{extra}} bytes de más: la cabecera de «{{name}}» mide {{count}} bytes. Para leer lo que sigue a la cabecera usa el Decodificador de cabeceras."
+      },
+      "actions": {
+        "example": "Cargar ejemplo",
+        "clear": "Limpiar"
       }
     }
   },
@@ -631,6 +816,15 @@
       "error": {
         "title": "No se pudo cargar el protocolo",
         "description": "Vuelve a intentarlo con el enlace en un momento."
+      },
+      "copy": {
+        "button": "Añadir a mis protocolos",
+        "busy": "Añadiendo…",
+        "signIn": "Inicia sesión para añadirlo a tus protocolos",
+        "copied": "Listo: «{{name}}» está en tus protocolos. Es una copia: si el autor lo cambia, tu copia no cambia. Úsala desde el Codificador o el Decodificador de cabeceras.",
+        "existing": "Ya habías añadido «{{name}}» a tus protocolos.",
+        "own": "Este protocolo ya es tuyo: está en tus protocolos.",
+        "error": "No se pudo añadir el protocolo. Vuelve a intentarlo en un momento."
       }
     }
   },
@@ -674,10 +868,11 @@
     "protocol": {
       "builder": "Crea tu Protocolo",
       "mine": "Mis Protocolos",
-      "messages": "Mensajes"
+      "encoder": "Codificador de cabeceras",
+      "decoder": "Decodificador de cabeceras"
     },
     "account": {
-      "hint": "Inicia sesión para guardar tus protocolos y mensajes.",
+      "hint": "Inicia sesión para guardar tus protocolos.",
       "signIn": "Iniciar sesión",
       "signUp": "Registrarse",
       "user": "Usuario"

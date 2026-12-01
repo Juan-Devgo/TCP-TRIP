@@ -1,56 +1,27 @@
 /**
- * What leaves the builder: the schema as JSON — the format `Mis Protocolos`
- * and the message composer will read — and the diagram as a picture, for a
+ * What leaves the builder: the schema as JSON — the format `Mis Protocolos`,
+ * the encoder and the decoder read — and the diagram as a picture, for a
  * report or a slide.
  */
 
-import { PROTOCOL_SCHEMA_VERSION } from "@/lib/protocols/contract";
 import {
-  DEFAULT_RULER_WIDTH,
-  isRulerWidth,
   layoutProtocol,
   listFields,
-  totalBits,
   type Protocol,
 } from "@/features/protocol-builder/lib/protocol";
+import { toProtocolDocument } from "@/lib/protocols/document";
 
 /**
- * The version and the limits are the server's too, so they live in
- * `@/lib/protocols/contract` and are re-exported here: the feature's public
+ * The document format is shared with the encoder and the decoder, so it lives
+ * in `@/lib/protocols/document` and is re-exported here: the feature's public
  * surface does not change, and there is one definition of the format.
  */
-export { PROTOCOL_SCHEMA_VERSION } from "@/lib/protocols/contract";
-
-export type ProtocolDocument = {
-  version: number;
-  name: string;
-  rulerWidth: number;
-  totalBits: number;
-  fieldCount: number;
-  nodes: Protocol["nodes"];
-};
-
-export function toProtocolDocument(protocol: Protocol): ProtocolDocument {
-  return {
-    version: PROTOCOL_SCHEMA_VERSION,
-    name: protocol.name.trim(),
-    rulerWidth: protocol.rulerWidth,
-    totalBits: totalBits(protocol),
-    fieldCount: listFields(protocol).length,
-    nodes: protocol.nodes,
-  };
-}
-
-/** The inverse, so an exported file can come back in later. */
-export function fromProtocolDocument(document: ProtocolDocument): Protocol {
-  return {
-    name: document.name,
-    rulerWidth: isRulerWidth(document.rulerWidth)
-      ? document.rulerWidth
-      : DEFAULT_RULER_WIDTH,
-    nodes: document.nodes,
-  };
-}
+export {
+  fromProtocolDocument,
+  PROTOCOL_SCHEMA_VERSION,
+  toProtocolDocument,
+  type ProtocolDocument,
+} from "@/lib/protocols/document";
 
 export function protocolFilename(protocol: Protocol, extension: string): string {
   const slug =

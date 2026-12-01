@@ -6,14 +6,25 @@
  * Clerk session token and the server resolves the user from it, so this module
  * never sends, and never needs to know, a user id.
  *
- * These functions are the place a query cache (TanStack Query) would call into
- * when `Mis Protocolos` lands — the keys it will invalidate are `['protocols']`
- * and `['protocols', id]`.
+ * TanStack Query sits on top of these functions (`useProtocols`, keyed on
+ * `protocolKeys.all`): the builder, `Mis Protocolos` and the encoder and
+ * decoder all read and invalidate the same library.
  */
 
-// Type-only, so the feature's barrel can point back here without a cycle.
-import type { ProtocolDocument } from "@/features/protocol-builder";
+import { useQuery } from "@tanstack/react-query";
+
+// Type-only: the document format is shared by every protocol tool.
+import type { ProtocolDocument } from "@/lib/protocols/document";
 import { SHARED_PROTOCOL_PREFIX } from "@/lib/protocols/contract";
+
+/**
+ * Query keys of the protocol library. Whatever writes to it (the builder's
+ * save, «Añadir a mis protocolos») invalidates `all`, and every tool reading
+ * the library refetches — across tabs, with no message passing.
+ */
+export const protocolKeys = {
+  all: ["protocols"] as const,
+};
 
 /** The store is real now: a save survives a reload. */
 export const PROTOCOLS_PERSISTED = true;
@@ -26,7 +37,12 @@ export type StoredProtocol = {
   updatedAt: string;
   /** Set once the protocol has been shared; `null` until then. */
   shareId: string | null;
+  /** Made by «Añadir a mis protocolos» from somebody else's share link. */
+  copied: boolean;
 };
+
+/** What «Añadir a mis protocolos» did with a share link. */
+export type CopyOutcome = "copied" | "existing" | "own";
 
 /**
  * Thrown by every call below, carrying the HTTP status so the UI can tell the
@@ -99,6 +115,15 @@ export async function listProtocols(): Promise<StoredProtocol[]> {
   return request<StoredProtocol[]>("/api/protocols");
 }
 
+/**
+ * The caller's library through the query cache — what the encoder and the
+ * decoder pick from. `enabled` is false while signed out: there is no library
+ * to ask for, and a 401 is not worth a request.
+ */
+export function useProtocols(enabled: boolean) {
+  return useQuery({ queryKey: protocolKeys.all, queryFn: listProtocols, enabled });
+}
+
 export async function getProtocol(id: string): Promise<StoredProtocol | null> {
   try {
     return await request<StoredProtocol>(`/api/protocols/${id}`);
@@ -142,4 +167,18 @@ export async function getSharedProtocol(
   }
 
   return (await response.json()) as { name: string; document: ProtocolDocument };
+}
+
+/**
+ * «Añadir a mis protocolos»: copies the protocol behind a share link into the
+ * caller's library. Copying the same link twice returns the first copy, and a
+ * link to the caller's own protocol copies nothing — `outcome` says which.
+ */
+export async function copySharedProtocol(
+  shareId: string,
+): Promise<{ outcome: CopyOutcome; protocol: StoredProtocol }> {
+  return request<{ outcome: CopyOutcome; protocol: StoredProtocol }>(
+    `/api/shared/protocols/${encodeURIComponent(shareId)}/copy`,
+    { method: "POST" },
+  );
 }
