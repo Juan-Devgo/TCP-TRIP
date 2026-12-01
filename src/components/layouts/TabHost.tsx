@@ -12,7 +12,7 @@ import { IPv4Fragmentation } from "@/features/ipv4-fragmentation";
 import { NumberBaseConverter } from "@/features/number-base-converter";
 import { MyPresentations, NewPresentation } from "@/features/presentation-editor";
 import { PresentationReview } from "@/features/presentation-review";
-import { ProtocolBuilder } from "@/features/protocol-builder";
+import { MyProtocols, ProtocolBuilder } from "@/features/protocol-builder";
 import { CreateExercises, MyExercises } from "@/features/teacher-exercises";
 import { TheoryMenuManager } from "@/features/admin-theory";
 import { TheoryPresentationPage } from "@/features/theory-presentations";
@@ -37,6 +37,7 @@ const PAGE_COMPONENTS: Partial<Record<PagePath, ComponentType>> = {
   "/tools/calculators/fragmentation": IPv4Fragmentation,
   "/tools/calculators/checksum": IPv4Checksum,
   "/generic-protocol/new": ProtocolBuilder,
+  "/generic-protocol/mine": MyProtocols,
   "/generic-protocol/encoder": HeaderEncoder,
   "/generic-protocol/decoder": HeaderDecoder,
   "/theory/presentations": TheoryPresentationPage,

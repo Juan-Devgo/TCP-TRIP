@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, Info, TriangleAlert } from "lucide-react";
 
@@ -59,6 +59,7 @@ import {
 } from "@/lib/protocols/codec";
 import { buildExampleProtocol, PROTOCOL_EXAMPLES } from "@/lib/protocols/examples";
 import { listFields, type Protocol, type ProtocolField } from "@/lib/protocols/model";
+import { usePageIntent } from "@/hooks/usePageIntent";
 import { cn } from "@/lib/utils";
 
 /** What each field's control holds, keyed on the field id, as typed. */
@@ -147,6 +148,17 @@ export function HeaderEncoder() {
   const [draft, setDraft] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const sample = useRef(0);
+
+  // `?protocol=<id>` from `Mis Protocolos`: start on that saved protocol.
+  const intent = usePageIntent("protocol");
+  useEffect(() => {
+    if (!intent.value) return;
+    setChoice({ kind: "saved", id: intent.value });
+    setForm(null);
+    setDraft(null);
+    sample.current = 0;
+    intent.consume();
+  }, [intent]);
 
   const protocol = useChosenProtocol(choice);
   const key = choice ? `${choice.kind}:${choice.id}` : "";

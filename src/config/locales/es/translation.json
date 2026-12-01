@@ -587,6 +587,75 @@
         "backspace": "Backspace"
       }
     },
+    "myProtocols": {
+      "title": "Mis protocolos",
+      "intro": "Los protocolos que diseñaste y los que copiaste de un enlace compartido, con cuánto mide cada cabecera.",
+      "new": "Nuevo protocolo",
+      "emptyTitle": "Aún no tienes protocolos",
+      "emptyHint": "Tus protocolos aparecerán aquí en cuanto guardes uno en el constructor o añadas uno desde un enlace compartido.",
+      "notFound": "Ese protocolo no existe o no es tuyo.",
+      "backToList": "Volver a la lista",
+      "edited": "Editado {{date}}",
+      "size": "{{fields}} · {{bits}} ({{bytes}}\u00a0B)",
+      "fields_one": "{{count}} campo",
+      "fields_other": "{{count}} campos",
+      "bits_one": "{{count}} bit",
+      "bits_other": "{{count}} bits",
+      "ruler_one": "Regla de {{count}} bit",
+      "ruler_other": "Regla de {{count}} bits",
+      "shared": "Compartido por enlace",
+      "unsaved": "Cambios sin guardar",
+      "copyName": "{{name}} (copia)",
+      "origin": {
+        "own": "Propio",
+        "copied": "Copiado"
+      },
+      "groups": {
+        "own": "Creados por mí",
+        "copied": "Copiados de enlaces compartidos"
+      },
+      "view": {
+        "label": "Ordenar los protocolos",
+        "recent": "Recientes",
+        "origin": "Por origen"
+      },
+      "menu": {
+        "label": "Acciones de «{{name}}»",
+        "encoder": "Usar en el codificador",
+        "decoder": "Usar en el decodificador",
+        "share": "Copiar enlace para compartir",
+        "duplicate": "Duplicar",
+        "delete": "Eliminar"
+      },
+      "delete": {
+        "title": "¿Eliminar «{{name}}»?",
+        "description": "El protocolo se borra de tu biblioteca y no se puede recuperar.",
+        "shared": "Su enlace público dejará de funcionar. Las copias que otras personas ya añadieron a su biblioteca se conservan.",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar"
+      },
+      "toast": {
+        "share": "Compartir el protocolo",
+        "shareDone": "El enlace de solo lectura se copió al portapapeles.",
+        "shareManual": "No se pudo copiar al portapapeles. Este es el enlace: {{url}}",
+        "duplicate": "Duplicar el protocolo",
+        "duplicateDone": "Se creó «{{name}}».",
+        "delete": "Eliminar el protocolo",
+        "deleteDone": "«{{name}}» se eliminó."
+      },
+      "errors": {
+        "list": "No se pudieron cargar tus protocolos. Recarga la página para intentarlo de nuevo.",
+        "share": "No se pudo crear el enlace. Inténtalo de nuevo.",
+        "duplicate": "No se pudo duplicar el protocolo. Inténtalo de nuevo.",
+        "delete": "No se pudo eliminar el protocolo. Inténtalo de nuevo.",
+        "signedOut": "Tu sesión terminó. Inicia sesión de nuevo para continuar."
+      },
+      "signedOut": {
+        "title": "Inicia sesión para ver tus protocolos",
+        "description": "Los protocolos se guardan en tu cuenta, así que tu biblioteca aparece cuando inicias sesión.",
+        "action": "Iniciar sesión"
+      }
+    },
     "protocolTools": {
       "padding": "Relleno",
       "summary": "Cabecera de {{bits}} bits ({{bytes}} bytes).",

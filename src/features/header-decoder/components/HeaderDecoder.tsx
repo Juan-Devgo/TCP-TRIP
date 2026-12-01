@@ -1,4 +1,4 @@
-import { Fragment, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, CircleCheck, CircleX, Copy, Info, TriangleAlert } from "lucide-react";
 
@@ -56,6 +56,7 @@ import {
   type FormattedValue,
 } from "@/lib/protocols/codec";
 import type { Protocol } from "@/lib/protocols/model";
+import { usePageIntent } from "@/hooks/usePageIntent";
 import { cn } from "@/lib/utils";
 
 /** `(entero) 16`, `(bandera) activa`, `(enum) 2 = SYN`… */
@@ -107,6 +108,15 @@ export function HeaderDecoder() {
   const [choice, setChoice] = useState<ProtocolChoice | null>(null);
   const [text, setText] = useState("");
   const sample = useRef(0);
+
+  // `?protocol=<id>` from `Mis Protocolos`: start on that saved protocol.
+  const intent = usePageIntent("protocol");
+  useEffect(() => {
+    if (!intent.value) return;
+    setChoice({ kind: "saved", id: intent.value });
+    sample.current = 0;
+    intent.consume();
+  }, [intent]);
 
   const protocol = useChosenProtocol(choice);
   const parsed = parseHexSequence(text);

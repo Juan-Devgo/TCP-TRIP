@@ -587,6 +587,75 @@
         "backspace": "Backspace"
       }
     },
+    "myProtocols": {
+      "title": "My protocols",
+      "intro": "The protocols you designed and the ones you copied from a share link, with how long each header is.",
+      "new": "New protocol",
+      "emptyTitle": "You have no protocols yet",
+      "emptyHint": "Your protocols show up here as soon as you save one in the builder or add one from a share link.",
+      "notFound": "That protocol does not exist or is not yours.",
+      "backToList": "Back to the list",
+      "edited": "Edited {{date}}",
+      "size": "{{fields}} · {{bits}} ({{bytes}}\u00a0B)",
+      "fields_one": "{{count}} field",
+      "fields_other": "{{count}} fields",
+      "bits_one": "{{count}} bit",
+      "bits_other": "{{count}} bits",
+      "ruler_one": "{{count}}-bit ruler",
+      "ruler_other": "{{count}}-bit ruler",
+      "shared": "Shared by link",
+      "unsaved": "Unsaved changes",
+      "copyName": "{{name}} (copy)",
+      "origin": {
+        "own": "Own",
+        "copied": "Copied"
+      },
+      "groups": {
+        "own": "Created by me",
+        "copied": "Copied from share links"
+      },
+      "view": {
+        "label": "Sort the protocols",
+        "recent": "Recent",
+        "origin": "By origin"
+      },
+      "menu": {
+        "label": "Actions for “{{name}}”",
+        "encoder": "Use in the encoder",
+        "decoder": "Use in the decoder",
+        "share": "Copy share link",
+        "duplicate": "Duplicate",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete “{{name}}”?",
+        "description": "The protocol is removed from your library and cannot be recovered.",
+        "shared": "Its public link will stop working. Copies other people already added to their library are kept.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      },
+      "toast": {
+        "share": "Share the protocol",
+        "shareDone": "The read-only link was copied to the clipboard.",
+        "shareManual": "Could not copy to the clipboard. Here is the link: {{url}}",
+        "duplicate": "Duplicate the protocol",
+        "duplicateDone": "“{{name}}” was created.",
+        "delete": "Delete the protocol",
+        "deleteDone": "“{{name}}” was deleted."
+      },
+      "errors": {
+        "list": "Your protocols could not be loaded. Reload the page to try again.",
+        "share": "The link could not be created. Try again.",
+        "duplicate": "The protocol could not be duplicated. Try again.",
+        "delete": "The protocol could not be deleted. Try again.",
+        "signedOut": "Your session ended. Sign in again to continue."
+      },
+      "signedOut": {
+        "title": "Sign in to see your protocols",
+        "description": "Protocols are saved to your account, so your library shows up once you sign in.",
+        "action": "Sign in"
+      }
+    },
     "protocolTools": {
       "padding": "Padding",
       "summary": "{{bits}}-bit header ({{bytes}} bytes).",

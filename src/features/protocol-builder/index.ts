@@ -6,6 +6,8 @@
  * what `Mis Protocolos` lists and what the header encoder and decoder read back.
  */
 export { ProtocolBuilder } from "./components/ProtocolBuilder";
+/** `Mis Protocolos`: the caller's library, and the builder for the one open. */
+export { MyProtocols } from "./components/MyProtocols";
 /** Read-only render of a saved protocol, for the public share link. */
 export { SharedProtocolView } from "./components/SharedProtocolView";
 export {

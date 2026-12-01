@@ -6,9 +6,9 @@
  * Clerk session token and the server resolves the user from it, so this module
  * never sends, and never needs to know, a user id.
  *
- * These functions are the place a query cache (TanStack Query) would call into
- * when `Mis Protocolos` lands — the keys it will invalidate are `['protocols']`
- * and `['protocols', id]`.
+ * TanStack Query sits on top of these functions (`useProtocols`, keyed on
+ * `protocolKeys.all`): the builder, `Mis Protocolos` and the encoder and
+ * decoder all read and invalidate the same library.
  */
 
 import { useQuery } from "@tanstack/react-query";

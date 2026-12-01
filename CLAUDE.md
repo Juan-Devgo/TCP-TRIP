@@ -12,6 +12,8 @@ The problem it solves: RFCs are dense and hard to read without visual context, a
 
 **Errors cite their standard:** when a tool rejects an input because of a rule set by a standard, the error message cites the RFC (and section) that imposes it, so the student learns where the rule lives instead of asking the teacher.
 
+**Irreversible actions confirm first:** deleting saved work or clearing an unsaved draft asks for confirmation, names the item, and states what else is lost (e.g. a public share link stops working). Reversible actions don't ask.
+
 **Exercise generation is a cross-tool capability:** any tool (current or future) where practice exercises make sense must offer a Generate Exercises action producing a downloadable PDF (difficulty, count, optional answer key at the end) built on the shared institutional template (app author, university, thesis advisor, page numbers). Each tool owns only its exercise-generation logic; dialog, template and PDF pipeline are shared infrastructure.
 
 ## Commands
