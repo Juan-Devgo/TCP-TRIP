@@ -12,6 +12,10 @@ The problem it solves: RFCs are dense and hard to read without visual context, a
 
 **Errors cite their standard:** when a tool rejects an input because of a rule set by a standard, the error message cites the RFC (and section) that imposes it, so the student learns where the rule lives instead of asking the teacher.
 
+**Every tool shows its theoretical foundation:** any tool (current or future) renders a "Fundamentación teórica" section below itself: one card per topic, a brief explanation a student can follow without the teacher, and links to the RFC **and its exact section** (or the other standard) where the rule lives. The actions toolbar (top right) shows a `Fundamentación` button that scrolls to it. Each tool owns only its content (`src/features/<tool>/foundation.ts` + the copy in both locale files); section, button and link building are shared infrastructure (see *Theoretical foundation* below). Its US doc carries a `Fundamentación teórica` CA.
+
+**Never write the section sign.** Not in UI copy, docs, seeds, comments or tests: write `sección 3.1` (es) / `section 3.1` (en), e.g. `RFC 791, sección 3.1`. A first-year student does not read the sign fluently; `src/lib/foundations/contract.test.ts` fails if it reaches a locale file.
+
 **Irreversible actions confirm first:** deleting saved work or clearing an unsaved draft asks for confirmation, names the item, and states what else is lost (e.g. a public share link stops working). Reversible actions don't ask.
 
 **Exercise generation is a cross-tool capability:** any tool (current or future) where practice exercises make sense must offer a Generate Exercises action producing a downloadable PDF (difficulty, count, optional answer key at the end) built on the shared institutional template (app author, university, thesis advisor, page numbers). Each tool owns only its exercise-generation logic; dialog, template and PDF pipeline are shared infrastructure.
@@ -56,6 +60,7 @@ Single Bun process serves both the API and the SPA — there is no separate fron
 - `src/components/layouts/MainLayout.tsx` — page shell: `SidebarProvider` + `AppSidebar` + `AppHeader` + `ContentToolbar`, content scoped with `typeset typeset-docs`; its width and padding are per page (see `PAGE_LAYOUT` below). `AppHeader` holds the `SidebarTrigger`, the `TabBar`, and `ModeToggle`/`LanguageToggle`; `ContentToolbar` holds the per-tab back/forward buttons, the `AppBreadcrumb` and the active tool's actions. Breadcrumb segment labels reuse the `sidebar.*` i18n keys.
 - **Tab system** (spec: `docs/ui/Tab.md`, state machine: `src/lib/tabs.ts` + `src/lib/tabHistory.ts`): every sidebar page opens as a browser-like tab that keeps its state in memory while open — one tab per page, focus the existing tab instead of duplicating, no persistence across reloads. New tools must work mounted inside this tab system, not as routes that unmount on navigation. **Inactive tabs stay mounted**, so anything global inside a tool (a `document` listener, a timer) must be gated on `useIsTabActive()`.
   - The URL and the tab set are kept in step by two effects that run in the *same* commit, so the second one cannot see what the first just dispatched. `TabsState.syncedPath` records which pathname the state has been reconciled with, and `urlRealignTarget()` refuses to move the URL until it matches. Removing that guard makes every link ping-pong between the old and new page forever. Any new reducer case must carry `syncedPath` through (`...state`), never rebuild the state object from scratch.
+- **Theoretical foundation** (`src/lib/foundations/` + `src/components/common/ToolFoundation.tsx`): a tool renders `<ToolFoundation foundation={…} />` last in its page, and that alone registers the toolbar's `Fundamentación` button for its tab (`useRegisterFoundation`/`useTabHasFoundation` in `ToolActionsProvider`) — there is no action to declare. The content is data: `{ topics: [{ key, references }] }`, where `key` is the i18n prefix of `<key>.title` and `<key>.body` (markdown, rendered by `Markdown`) and references are built with `rfc(number, title, { section | appendix, page? })` or `documentRef(title, url)`; the documents cited by more than one tool live in `src/lib/foundations/references.ts` (`RFC.ip({ section: "3.1" })`). Links go to `https://www.rfc-editor.org/rfc/rfcN#section-X`; old plain-text RFCs have no anchor for deep subsections and appendices (RFC 1122 3.2.1.3, RFC 791 appendix B), so those pass `page` and link to `#page-N` where the section starts — check the anchor exists before citing. Topics the protocol tools share are in `src/lib/protocols/foundation.ts`. Every `foundation.ts` has a `foundation.test.ts` calling `expectFoundationComplete` (`src/lib/foundations/testing.ts`): both locales carry every title and body, without the section sign.
 - **Tool actions**: each tool exposes its actions (e.g. Generate Exercises) through `useToolActions()`, rendered at the top-right of the content — a button for one action, a dropdown menu for several. Actions are defined in a small tool-owned component (e.g. `src/features/number-base-converter/components/NumberBaseConverterActions.tsx`) that renders `null`, never inside the layout.
 - **Page chrome**: a path reached by navigation inside a tab is not a nav node, so only the page knows how to label it: `useCrumbLabel(path, label)` names its breadcrumb segment (a draft's title, not its id) (`src/context/PageChromeProvider.tsx`). Such a page reads the path it is on with `useTabPath()`, **never `useLocation()`**: the address bar belongs to the tab on screen, and a hidden tab reading it renders another tab's path. A pasted or reloaded path under a page (`/teacher/presentations/mine/<id>`) opens that page's tab, with the page one step back.
 - **Presentable pages**: a page whose content can be projected opts in through the presentable registry (like tool actions); only then does the header show the presentation-mode button. Every presentable page opens the shared `PresentationPlayer` with the same action set (Export, Ask, Report, Board) and the same role rules (student progress bar, author-only notes) — a page owns only what it projects. Spec: `docs/ui/PresentationMode.md`.
@@ -70,7 +75,7 @@ src/
 ├── assets/         static assets (images, icons) — fonts come from npm
 ├── components/
 │   ├── common/     app-wide components (AppSidebar, AppBreadcrumb,
-│   │               ExerciseGeneratorDialog, ModeToggle, LanguageToggle,
+│   │               ExerciseGeneratorDialog, ToolFoundation, ModeToggle, LanguageToggle,
 │   │               PresentationStage, PresentationPlayer, Markdown,
 │   │               TheoryIcon)
 │   ├── layouts/    the shell (MainLayout, AppHeader, ContentToolbar,
@@ -84,7 +89,7 @@ src/
 ├── features/       one folder per tool — see below
 ├── hooks/          shared hooks
 ├── lib/            cross-cutting pure logic: tabs.ts, tabHistory.ts,
-│                   utils.ts (cn), pdf/, exercises/types.ts,
+│                   utils.ts (cn), pdf/, exercises/types.ts, foundations/,
 │                   auth/roles.ts, highlight/ (highlight.js core
 │                   + curated languages, as a span tree — never
 │                   innerHTML), and the contracts shared by
@@ -97,7 +102,7 @@ src/
 └── types/          ambient .d.ts declarations
 ```
 
-Features so far: `number-base-converter`, `ascii-converter`, `ipv4-calculator`, `ipv4-fragmentation`, `ipv4-checksum`, `hash-calculator`, `protocol-builder`, `header-encoder` and `header-decoder` (a saved protocol's diagram as a form that writes the bytes, and as a reader that splits them; they share the codec in `src/lib/protocols/codec.ts`, the read-only `ProtocolGrid` and the `ProtocolPicker`), `presentation-editor` (the teacher's slide/markdown editor), `presentation-review` (the admin's approval queue), `admin-theory` (the admin's builder for the Theory menu) `theory-presentations` (the student's reader, with reading progress — **no index**: the sidebar is the index), `teacher-exercises` (`Crear` / `Mis ejercicios`: multi-tool exercise sets, saved frozen) and `classroom` (Google Classroom: connection, `Asignar`, `Mis cursos`). What the presentation features share sits above them: the slide renderer and the projector player (`src/components/common/PresentationStage.tsx`, `PresentationPlayer.tsx`), the Markdown renderer (`src/components/common/Markdown.tsx` over `markdown-to-jsx`, raw HTML parsing off) and the document contract (`src/lib/presentations/contract.ts`).
+Features so far: `number-base-converter`, `ascii-converter`, `base64-converter`, `ipv4-calculator`, `ipv4-fragmentation`, `ipv4-checksum`, `hash-calculator`, `protocol-builder`, `header-encoder` and `header-decoder` (a saved protocol's diagram as a form that writes the bytes, and as a reader that splits them; they share the codec in `src/lib/protocols/codec.ts`, the read-only `ProtocolGrid` and the `ProtocolPicker`), `presentation-editor` (the teacher's slide/markdown editor), `presentation-review` (the admin's approval queue), `admin-theory` (the admin's builder for the Theory menu) `theory-presentations` (the student's reader, with reading progress — **no index**: the sidebar is the index), `teacher-exercises` (`Crear` / `Mis ejercicios`: multi-tool exercise sets, saved frozen) and `classroom` (Google Classroom: connection, `Asignar`, `Mis cursos`). What the presentation features share sits above them: the slide renderer and the projector player (`src/components/common/PresentationStage.tsx`, `PresentationPlayer.tsx`), the Markdown renderer (`src/components/common/Markdown.tsx` over `markdown-to-jsx`, raw HTML parsing off) and the document contract (`src/lib/presentations/contract.ts`).
 
 **The presentation editor has two renderers on purpose.** Editing happens on a real `<canvas>` — `konva` + `react-konva`, the one drawing dependency in the project, because a transformer (scale and rotate handles), hit detection and a table drawn as a grid are what a slide editor is made of. Everything a *reader* sees stays DOM (`PresentationStage`), so slide text is selectable, screen-readable and themed by the same CSS variables as the rest of the app. Two consequences to respect:
 
@@ -111,6 +116,7 @@ src/features/number-base-converter/
 ├── components/   NumberBaseConverter.tsx, NumberBaseConverterActions.tsx
 ├── lib/          numberBase.ts + numberBase.test.ts   (domain logic)
 ├── exercises/    numberBaseExercises.ts + .test.ts    (exercise generator)
+├── foundation.ts + foundation.test.ts                 (theoretical foundation)
 └── index.ts      the public surface — the only file others import
 ```
 
@@ -118,7 +124,7 @@ Rules:
 
 - **Import a feature through its barrel** (`@/features/ipv4-calculator`), never reach into its `components/`, `lib/` or `exercises/` from outside. `TabHost` maps a page path to the component it gets from the barrel.
 - **A feature never imports another feature.** Anything two tools need moves up to `lib/`, `components/common/` or `hooks/`.
-- Shared exercise infrastructure stays out of the features: the `Exercise`/`Difficulty` contract is `src/lib/exercises/types.ts`, the PDF pipeline is `src/lib/pdf/`, and the dialog is `src/components/common/ExerciseGeneratorDialog.tsx`. A feature only owns its generator.
+- Shared exercise infrastructure stays out of the features: the `Exercise`/`Difficulty` contract is `src/lib/exercises/types.ts`, the PDF pipeline is `src/lib/pdf/`, and the dialog is `src/components/common/ExerciseGeneratorDialog.tsx`. A feature only owns its generator. The same split holds for the theoretical foundation: a feature owns its `foundation.ts` (topics and references) and nothing else of it.
 - **Every tool with a generator must also be registered in `src/config/exerciseTools.ts`** — that registry is how the teacher panel (`Crear ejercicios`) combines tools without a feature importing another. Its ids are stored in saved sets: never rename one.
 - Tests are colocated with the code they cover (`lib/ipv4.test.ts` next to `lib/ipv4.ts`) — there is no top-level `tests/`.
 - `@/lib/utils` (the `cn` helper) keeps its path because the shadcn CLI writes that import into every generated `ui/` component.

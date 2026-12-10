@@ -60,7 +60,7 @@ THEN todos los campos del formulario se llenan con los valores decodificados; y 
 **CA-7 — Valor fuera de rango**
 GIVEN el usuario escribe un valor que no cabe en el campo
 WHEN termina de escribir
-THEN el campo muestra un error con el rango permitido y el motivo, citando la norma cuando el tipo la impone: entero o enumeración fuera de 0…2ⁿ−1 («el campo «X» mide n bits, según el esquema»); IPv4 mal formada (RFC 791); puerto fuera de 0–65535 (RFC 9293, §3.1); MAC mal formada (IEEE 802); checksum que no sea hexadecimal del ancho del campo.
+THEN el campo muestra un error con el rango permitido y el motivo, citando la norma cuando el tipo la impone: entero o enumeración fuera de 0…2ⁿ−1 («el campo «X» mide n bits, según el esquema»); IPv4 mal formada (RFC 791); puerto fuera de 0–65535 (RFC 9293, sección 3.1); MAC mal formada (IEEE 802); checksum que no sea hexadecimal del ancho del campo.
 
 **CA-8 — Reservado distinto de cero**
 GIVEN el usuario escribe un valor distinto de 0 en un campo reservado
@@ -91,6 +91,11 @@ THEN el formulario vuelve a sus valores por defecto y el protocolo elegido se co
 GIVEN el usuario cambia el idioma entre español e inglés
 WHEN recorre el codificador
 THEN etiquetas, errores, avisos y notas están traducidos en ambos idiomas; los nombres de campos y etiquetas de enumeración se muestran tal como los escribió el autor.
+
+**CA-14 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre cómo un valor se convierte en bits de la cabecera
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: codificar del valor a los bits (RFC 791, apéndice B; RFC 4648, sección 8), cómo se lee un diagrama de cabecera, números, banderas y códigos, y direcciones y puertos (los mismos temas y referencias del Constructor de protocolos); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
 
 ---
 

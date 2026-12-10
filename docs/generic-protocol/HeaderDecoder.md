@@ -107,6 +107,11 @@ GIVEN el usuario cambia el idioma entre español e inglés
 WHEN recorre el decodificador
 THEN etiquetas, formatos de la tabla, errores y avisos están traducidos en ambos idiomas; los nombres de campos y etiquetas de enumeración se muestran tal como los escribió el autor.
 
+**CA-17 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre cómo unos bytes se leen como campos de la cabecera
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: decodificar de los bits a los valores (RFC 791, apéndice B; RFC 4648, sección 8), errores y advertencias con el principio de robustez (RFC 1122, sección 1.2.2; RFC 791, sección 3.1; registro de IANA), cómo se lee un diagrama de cabecera, números, banderas y códigos, y direcciones y puertos (los mismos temas y referencias del Constructor de protocolos); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
+
 ---
 
 ## Fuera de alcance

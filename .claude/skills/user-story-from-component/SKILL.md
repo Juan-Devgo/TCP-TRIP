@@ -48,6 +48,7 @@ Filename = the component name, no extension suffixes.
 - **Estado vocabulary is fixed:** `Por hacer` / `En progreso` / `Hecho` / `Parcialmente implementado`. `Hecho` = implemented on `main` per code exploration. `Parcialmente implementado` = infrastructure or partial logic exists but the full behavior is not operative.
 - **Prioridad vocabulary is fixed:** `Must` / `Should` / `Could`.
 - **The Valor section is mandatory and split in two** — student and teacher. It must land the app's core purpose from `CLAUDE.md`: the student resolves the easy, mechanical doubts alone so the time with the teacher is spent on the complex, conceptual ones. Say *which* mechanical doubts this component absorbs; do not paste the generic sentence.
+- **A tool always carries a `Fundamentación teórica` CA.** Every tool (converter, calculator, protocol tool) must have a theoretical foundation section below it, reached also from the `Fundamentación` button of the actions toolbar (top right). Its CA lists the topics it explains — brief, written so a student understands them without the teacher — and the RFC sections (or other standards) each one links to. Cite them as `RFC 791, sección 3.1`: never write the section sign.
 - **Not too long.** Specific over verbose: a reader should understand how it works and why it matters, without a manual.
 
 ## Template

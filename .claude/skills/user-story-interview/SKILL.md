@@ -57,6 +57,7 @@ Never add a rule that only restates something already in `CLAUDE.md`, and never 
 - **Do not name the story.** The heading stays `US-###`.
 - **Number the CA** `CA-1`, `CA-2`, … in the order a user would meet them.
 - **GIVEN–WHEN–THEN**, one behavior per CA, written so a QA reader can execute it without reading code. No implementation detail (no hook names, no component internals) — CA describe observable behavior.
+- **A tool always carries a `Fundamentación teórica` CA.** Every tool (converter, calculator, protocol tool) must have a theoretical foundation section below it, reached also from the `Fundamentación` button of the actions toolbar (top right). Its CA lists the topics it explains — brief, written so a student understands them without the teacher — and the RFC sections (or other standards) each one links to. Cite them as `RFC 791, sección 3.1`: never write the section sign.
 - **Estado vocabulary is fixed:** `Por hacer` / `En progreso` / `Hecho` / `Parcialmente implementado`. A spec written before the code is `Por hacer`.
 - **Prioridad vocabulary is fixed:** `Must` / `Should` / `Could`.
 - **The Valor section is mandatory and split in two** — student and teacher — and must name the concrete mechanical doubt the student now resolves alone.

@@ -114,6 +114,12 @@ GIVEN el diagrama tiene al menos dos campos
 WHEN el usuario arrastra un campo (o un grupo completo desde su banda de nombre) sobre cualquier otro campo
 THEN el campo de destino se marca con un anillo mientras dura el arrastre —igual que la barra de pestañas— y WHEN el usuario suelta, THEN el campo arrastrado ocupa el lugar que tenía el marcado y los demás se corren una posición, sin perder su longitud ni su definición y sin que el usuario tenga que apuntar a un hueco entre dos campos; y GIVEN el campo es sub-campo de un grupo, THEN solo puede reordenarse dentro de su propio grupo (el grupo permanece contiguo y soltar fuera de él no tiene efecto); y THEN el reordenamiento también es posible por teclado (`Ctrl+←`/`Ctrl+→` con el campo seleccionado), de modo que organizar los campos nunca exige borrarlos y recrearlos.
 
+**CA-18 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre cómo se lee o se diseña un encabezado
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: cómo se lee un diagrama de cabecera (RFC 791, sección 3.1 y apéndice B), números, banderas y códigos (RFC 791, sección 3.1; registro de números de protocolo de IANA; RFC 1071, sección 1), direcciones y puertos (RFC 9542, sección 2.1; RFC 791, sección 3.2; RFC 9293, sección 3.1; RFC 6335, sección 6) y el relleno hasta completar el byte (RFC 791, sección 3.1; RFC 4648, sección 8); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
+Solo el constructor que está a la vista la muestra: en «Mis Protocolos» cada editor abierto sigue montado, pero solo el visible tiene la sección.
+
 ---
 
 ## Fuera de alcance
