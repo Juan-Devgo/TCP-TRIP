@@ -39,6 +39,8 @@ import {
   type HashAlgorithm,
 } from "@/features/hash-calculator/lib/hash";
 import { cn } from "@/lib/utils";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { HASH_FOUNDATION } from "@/features/hash-calculator/foundation";
 
 /**
  * Cycled by the example action. Consecutive entries differ in one character,
@@ -120,169 +122,172 @@ export function HashCalculator() {
   }
 
   return (
-    <Card className="w-full bg-sidebar">
-      <HashCalculatorActions
-        onLoadExample={loadExample}
-        onClear={() => setText("")}
-      />
-      <CardHeader className="text-center">
-        <CardTitle>{t("tools.hashCalculator.title")}</CardTitle>
-        <CardDescription>{t("tools.hashCalculator.subtitle")}</CardDescription>
-        <CardAction>
-          <InfoTip label={t("tools.hashCalculator.intro")} side="right" />
-        </CardAction>
-      </CardHeader>
+    <div className="flex w-full flex-col gap-10">
+      <Card className="w-full bg-sidebar">
+        <HashCalculatorActions
+          onLoadExample={loadExample}
+          onClear={() => setText("")}
+        />
+        <CardHeader className="text-center">
+          <CardTitle>{t("tools.hashCalculator.title")}</CardTitle>
+          <CardDescription>{t("tools.hashCalculator.subtitle")}</CardDescription>
+          <CardAction>
+            <InfoTip label={t("tools.hashCalculator.intro")} side="right" />
+          </CardAction>
+        </CardHeader>
 
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={() => setText("")}
-                  disabled={!text}
-                />
-              }
-            >
-              <Trash2 />
-              {t("tools.hashCalculator.actions.clear")}
-            </TooltipTrigger>
-            <TooltipContent>
-              <Kbd>ESC</Kbd>
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        <Field>
+        <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor={textId}>
-              {t("tools.hashCalculator.textLabel")}
-            </FieldLabel>
-            <IconAction
-              label={t("tools.hashCalculator.upload")}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload />
-            </IconAction>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".txt,text/plain"
-              className="hidden"
-              onChange={() => void loadFile()}
-            />
-          </div>
-          <Textarea
-            id={textId}
-            value={text}
-            placeholder={t("tools.hashCalculator.textPlaceholder")}
-            spellCheck={false}
-            onChange={(event) => setText(event.target.value)}
-            className="h-32 resize-none font-mono text-sm text-tertiary-ink"
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("tools.hashCalculator.characters", {
-              count: Array.from(text).length,
-            })}
-          </p>
-        </Field>
-
-        {/* Representation sits next to the algorithms: both shape the results right below. */}
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <FieldSet className="w-auto">
-            <FieldLegend variant="label">
-              {t("tools.hashCalculator.algorithmsLabel")}
-            </FieldLegend>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              {HASH_ALGORITHMS.map((algorithm) => (
-                <Field key={algorithm} orientation="horizontal" className="w-auto">
-                  <Checkbox
-                    id={`${checkboxId}-${algorithm}`}
-                    checked={selected.includes(algorithm)}
-                    onCheckedChange={(checked) => toggle(algorithm, checked)}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => setText("")}
+                    disabled={!text}
                   />
-                  <FieldLabel
-                    htmlFor={`${checkboxId}-${algorithm}`}
-                    className="font-mono font-normal"
-                  >
-                    {algorithm}
-                  </FieldLabel>
-                </Field>
-              ))}
+                }
+              >
+                <Trash2 />
+                {t("tools.hashCalculator.actions.clear")}
+              </TooltipTrigger>
+              <TooltipContent>
+                <Kbd>ESC</Kbd>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          <Field>
+            <div className="flex items-center justify-between gap-2">
+              <FieldLabel htmlFor={textId}>
+                {t("tools.hashCalculator.textLabel")}
+              </FieldLabel>
+              <IconAction
+                label={t("tools.hashCalculator.upload")}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Upload />
+              </IconAction>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".txt,text/plain"
+                className="hidden"
+                onChange={() => void loadFile()}
+              />
             </div>
-          </FieldSet>
+            <Textarea
+              id={textId}
+              value={text}
+              placeholder={t("tools.hashCalculator.textPlaceholder")}
+              spellCheck={false}
+              onChange={(event) => setText(event.target.value)}
+              className="h-32 resize-none font-mono text-sm text-tertiary-ink"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t("tools.hashCalculator.characters", {
+                count: Array.from(text).length,
+              })}
+            </p>
+          </Field>
 
-          <div className="flex items-center gap-1">
-            <Tabs
-              value={encoding}
-              onValueChange={(value) => {
-                if (isDigestEncoding(value)) setEncoding(value);
-              }}
-            >
-              <TabsList aria-label={t("tools.hashCalculator.encodingLabel")}>
-                {DIGEST_ENCODINGS.map((value) => (
-                  <TabsTrigger
-                    key={value}
-                    value={value}
-                    className={cn(
-                      "border-transparent opacity-50 transition-opacity",
-                      "hover:opacity-100 focus-visible:opacity-100",
-                      "data-active:opacity-100",
-                      "data-active:border-primary! data-active:bg-primary/10!",
-                      "data-active:text-foreground",
-                    )}
-                  >
-                    {t(`tools.hashCalculator.encodings.${value}`)}
-                  </TabsTrigger>
+          {/* Representation sits next to the algorithms: both shape the results right below. */}
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <FieldSet className="w-auto">
+              <FieldLegend variant="label">
+                {t("tools.hashCalculator.algorithmsLabel")}
+              </FieldLegend>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {HASH_ALGORITHMS.map((algorithm) => (
+                  <Field key={algorithm} orientation="horizontal" className="w-auto">
+                    <Checkbox
+                      id={`${checkboxId}-${algorithm}`}
+                      checked={selected.includes(algorithm)}
+                      onCheckedChange={(checked) => toggle(algorithm, checked)}
+                    />
+                    <FieldLabel
+                      htmlFor={`${checkboxId}-${algorithm}`}
+                      className="font-mono font-normal"
+                    >
+                      {algorithm}
+                    </FieldLabel>
+                  </Field>
                 ))}
-              </TabsList>
-            </Tabs>
-            <InfoTip label={t("tools.hashCalculator.encodingHint")} side="top" />
-          </div>
-        </div>
+              </div>
+            </FieldSet>
 
-        <section className="flex flex-col gap-2" aria-labelledby={resultsId}>
-          <div className="flex items-center justify-between gap-2">
-            <h3 id={resultsId} className="m-0 text-sm font-medium">
-              {t("tools.hashCalculator.resultsLabel")}
-            </h3>
-            <IconAction
-              label={t("tools.hashCalculator.download")}
-              onClick={download}
-              disabled={!canExport}
-            >
-              <Download />
-            </IconAction>
+            <div className="flex items-center gap-1">
+              <Tabs
+                value={encoding}
+                onValueChange={(value) => {
+                  if (isDigestEncoding(value)) setEncoding(value);
+                }}
+              >
+                <TabsList aria-label={t("tools.hashCalculator.encodingLabel")}>
+                  {DIGEST_ENCODINGS.map((value) => (
+                    <TabsTrigger
+                      key={value}
+                      value={value}
+                      className={cn(
+                        "border-transparent opacity-50 transition-opacity",
+                        "hover:opacity-100 focus-visible:opacity-100",
+                        "data-active:opacity-100",
+                        "data-active:border-primary! data-active:bg-primary/10!",
+                        "data-active:text-foreground",
+                      )}
+                    >
+                      {t(`tools.hashCalculator.encodings.${value}`)}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+              <InfoTip label={t("tools.hashCalculator.encodingHint")} side="top" />
+            </div>
           </div>
 
-          {!supported || failed ? (
-            <p role="alert" className="text-center text-xs text-destructive">
-              {t("tools.hashCalculator.unavailable")}
-            </p>
-          ) : rows.length === 0 ? (
-            <p
-              role="status"
-              className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground"
-            >
-              {t("tools.hashCalculator.noAlgorithm")}
-            </p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {rows.map((algorithm) => (
-                <DigestRow
-                  key={algorithm}
-                  algorithm={algorithm}
-                  bytes={digests?.[algorithm] ?? null}
-                  encoding={encoding}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-      </CardContent>
-    </Card>
+          <section className="flex flex-col gap-2" aria-labelledby={resultsId}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 id={resultsId} className="m-0 text-sm font-medium">
+                {t("tools.hashCalculator.resultsLabel")}
+              </h3>
+              <IconAction
+                label={t("tools.hashCalculator.download")}
+                onClick={download}
+                disabled={!canExport}
+              >
+                <Download />
+              </IconAction>
+            </div>
+
+            {!supported || failed ? (
+              <p role="alert" className="text-center text-xs text-destructive">
+                {t("tools.hashCalculator.unavailable")}
+              </p>
+            ) : rows.length === 0 ? (
+              <p
+                role="status"
+                className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground"
+              >
+                {t("tools.hashCalculator.noAlgorithm")}
+              </p>
+            ) : (
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {rows.map((algorithm) => (
+                  <DigestRow
+                    key={algorithm}
+                    algorithm={algorithm}
+                    bytes={digests?.[algorithm] ?? null}
+                    encoding={encoding}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        </CardContent>
+      </Card>
+      <ToolFoundation foundation={HASH_FOUNDATION} />
+    </div>
   );
 }
 

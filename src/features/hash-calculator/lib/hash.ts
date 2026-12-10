@@ -5,7 +5,7 @@
  * same module runs in the tool and in its tests with no dependency.
  *
  * The algorithms are the SHA family of FIPS 180-4 (also published as RFC
- * 6234); base64 is the standard alphabet with `=` padding of RFC 4648 §4.
+ * 6234); base64 is the standard alphabet with `=` padding of RFC 4648 section 4.
  */
 
 /** In table order: the order a student meets them, smallest digest first. */
@@ -63,7 +63,7 @@ export function toHex(bytes: Uint8Array): string {
   return out;
 }
 
-/** Standard base64 alphabet with `=` padding (RFC 4648 §4). */
+/** Standard base64 alphabet with `=` padding (RFC 4648 section 4). */
 export function toBase64(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);

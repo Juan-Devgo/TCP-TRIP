@@ -54,7 +54,7 @@ THEN su fila desaparece y las demás no cambian; y WHEN desmarca todas, THEN la 
 **CA-6 — Hexadecimal o base64**
 GIVEN hay resúmenes en pantalla
 WHEN el estudiante cambia el selector entre `Hex` y `Base64`
-THEN todos los resúmenes se reescriben en la nueva representación a partir de los mismos bytes, el hexadecimal en minúscula y el base64 con su relleno `=` según RFC 4648 §4 (uno en SHA-1 y SHA-256, ninguno en SHA-384, dos en SHA-512); y THEN la columna de caracteres se actualiza mientras bits y bytes se mantienen.
+THEN todos los resúmenes se reescriben en la nueva representación a partir de los mismos bytes, el hexadecimal en minúscula y el base64 con su relleno `=` según RFC 4648 sección 4 (uno en SHA-1 y SHA-256, ninguno en SHA-384, dos en SHA-512); y THEN la columna de caracteres se actualiza mientras bits y bytes se mantienen.
 
 **CA-7 — Aviso de SHA-1**
 GIVEN la fila SHA-1 está visible
@@ -94,12 +94,17 @@ THEN ve cuántos caracteres contiene, contando por punto de código y en singula
 **CA-14 — Ayuda en contexto**
 GIVEN el estudiante no conoce algún término
 WHEN pasa el cursor o el foco sobre el botón de información de la tarjeta o de una fila
-THEN aparece la explicación correspondiente: qué es un resumen y por qué su longitud es fija (citando FIPS 180-4 / RFC 6234) en la tarjeta, y en el selector de representación por qué base64 ocupa menos caracteres que hex para los mismos bytes (RFC 4648 §4).
+THEN aparece la explicación correspondiente: qué es un resumen y por qué su longitud es fija (citando FIPS 180-4 / RFC 6234) en la tarjeta, y en el selector de representación por qué base64 ocupa menos caracteres que hex para los mismos bytes (RFC 4648 sección 4).
 
 **CA-15 — Bilingüe y accesible**
 GIVEN el usuario cambia el idioma de la aplicación entre español e inglés
 WHEN recorre la calculadora
 THEN títulos, etiquetas, casillas, encabezados de la tabla, avisos, tooltips y conteos están traducidos en ambos idiomas; y THEN el área de texto tiene su etiqueta asociada, cada casilla su nombre, cada botón de ícono su nombre accesible y el aviso de "ningún algoritmo" se anuncia a lectores de pantalla.
+
+**CA-16 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre qué es un resumen y por qué se ve así
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: qué es un resumen (FIPS 180-4; RFC 6234, sección 1), que se resumen bytes UTF-8 (RFC 3629, sección 3), bloques y longitud fija (RFC 6234, sección 4), hexadecimal y Base64 (RFC 4648, secciones 8 y 4) y por qué SHA-1 ya no es seguro (RFC 6194, sección 3.1); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
 
 ---
 

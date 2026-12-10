@@ -64,7 +64,7 @@ describe("digestAll", () => {
 });
 
 describe("encoding", () => {
-  test("base64 pads with = per RFC 4648 §4", async () => {
+  test("base64 pads with = per RFC 4648 section 4", async () => {
     const digests = await digestAll("");
     expect(toBase64(digests["SHA-1"])).toBe("2jmj7l5rSw0yVb/vlWAYkK/YBwk=");
     expect(toBase64(digests["SHA-256"])).toBe("47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=");
