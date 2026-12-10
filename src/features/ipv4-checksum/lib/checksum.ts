@@ -1,5 +1,5 @@
 /**
- * The IPv4 header checksum, as RFC 791 §3.1 defines it and RFC 1071 explains
+ * The IPv4 header checksum, as RFC 791 section 3.1 defines it and RFC 1071 explains
  * how to compute it: the 16-bit one's complement of the one's complement sum
  * of every 16-bit word of the header.
  *
@@ -20,15 +20,15 @@ export const IPV4_VERSION = 4;
 export const IPV4_IHL = 5;
 
 /**
- * DiffServ (RFC 2474 §3, with ECN per RFC 3168 §5), TTL and Protocol are
- * 8-bit fields (RFC 791 §3.1).
+ * DiffServ (RFC 2474 section 3, with ECN per RFC 3168 section 5), TTL and Protocol are
+ * 8-bit fields (RFC 791 section 3.1).
  */
 export const MAX_BYTE = 255;
-/** Total Length and Identification are 16-bit fields (RFC 791 §3.1). */
+/** Total Length and Identification are 16-bit fields (RFC 791 section 3.1). */
 export const MAX_WORD = 0xffff;
 /** Total Length counts the header itself, so it is at least 20. */
 export const MIN_TOTAL_LENGTH = IPV4_HEADER_BYTES;
-/** Fragment Offset is a 13-bit field (RFC 791 §3.1). */
+/** Fragment Offset is a 13-bit field (RFC 791 section 3.1). */
 export const MAX_FRAGMENT_OFFSET = 0x1fff;
 
 export type ChecksumMode = "calculate" | "verify";

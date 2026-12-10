@@ -111,6 +111,11 @@ GIVEN el usuario cambia el idioma de la aplicación entre español e inglés
 WHEN recorre el conversor
 THEN títulos, pestañas, etiquetas, placeholders, conteos, tooltips y mensajes de error están traducidos en ambos idiomas; y THEN cada área de texto tiene su etiqueta asociada, cada botón de ícono su nombre accesible y el error se anuncia con `role="alert"`.
 
+**CA-16 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre qué código le corresponde a un carácter
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: ASCII como código de 7 bits (RFC 20, secciones 2 y 5.2), los códigos 128–255 como Latin-1 (tabla Latin-1 Supplement de Unicode), UTF-8 de 1 a 4 bytes (RFC 3629, secciones 3 y 4; el estándar Unicode) y por qué la codificación importa en redes (RFC 2277, sección 3.1); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
+
 ---
 
 ## Notas de estado

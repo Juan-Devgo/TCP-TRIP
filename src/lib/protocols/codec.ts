@@ -387,9 +387,9 @@ export type InputIssue =
   | { code: "notInteger" }
   /** Does not fit the width the schema gave the field. */
   | { code: "outOfRange"; bits: number; max: bigint }
-  /** Four octets 0–255 separated by dots (RFC 791, §3.1). */
+  /** Four octets 0–255 separated by dots (RFC 791, section 3.1). */
   | { code: "ipv4Malformed" }
-  /** 0–65535 (RFC 9293, §3.1). */
+  /** 0–65535 (RFC 9293, section 3.1). */
   | { code: "portRange" }
   /** Six octets in hex separated by `:` or `-` (IEEE 802). */
   | { code: "macMalformed" }

@@ -58,6 +58,8 @@ import {
 import type { Protocol } from "@/lib/protocols/model";
 import { usePageIntent } from "@/hooks/usePageIntent";
 import { cn } from "@/lib/utils";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { HEADER_DECODER_FOUNDATION } from "@/features/header-decoder/foundation";
 
 /** `(entero) 16`, `(bandera) activa`, `(enum) 2 = SYN`… */
 function formatValue(t: TFunction, value: FormattedValue): string {
@@ -245,6 +247,8 @@ export function HeaderDecoder() {
           )}
         </CardContent>
       </Card>
+
+      <ToolFoundation foundation={HEADER_DECODER_FOUNDATION} className="mt-4" />
       <BackToTopButton />
     </div>
   );

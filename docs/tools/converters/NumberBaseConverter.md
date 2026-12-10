@@ -86,6 +86,11 @@ GIVEN el estudiante cambia el idioma de la aplicación
 WHEN vuelve al conversor
 THEN títulos, etiquetas, tooltips, `aria-label` y mensajes de error se muestran en el idioma activo (es/en), sin cadenas quemadas en el componente.
 
+**CA-13 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre cómo se pasa de una base a otra
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: notación posicional (RFC 791, apéndice B), hexadecimal como 4 bits por dígito (RFC 4648, sección 8; RFC 9542, sección 1.1), octetos y decimal con puntos (RFC 791, sección 3.2; RFC 4632, sección 3.1) y ancho fijo con ceros a la izquierda (RFC 791, sección 3.1); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
+
 ---
 
 ## Notas de estado

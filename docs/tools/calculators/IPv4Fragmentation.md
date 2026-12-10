@@ -80,7 +80,7 @@ THEN el campo muestra un error, se cita el RFC 791 y no se calcula un resultado 
 **CA-11 — Identificación, TTL, Protocolo o IP inválidos**
 GIVEN el estudiante escribe en «Otros campos» una identificación fuera de 0–65535, un TTL o un Protocolo fuera de 0–255 (campos de 8 bits) o una IP mal formada
 WHEN termina de escribir
-THEN ese campo muestra un error que cita el RFC 791 (§3.1), la sección se despliega sola si estaba plegada para que el error no quede oculto, y no se calcula un resultado nuevo hasta que se corrija o se vacíe (ver CA-12).
+THEN ese campo muestra un error que cita el RFC 791 (sección 3.1), la sección se despliega sola si estaba plegada para que el error no quede oculto, y no se calcula un resultado nuevo hasta que se corrija o se vacíe (ver CA-12).
 
 **CA-12 — Resultado desactualizado**
 GIVEN ya había un resultado en pantalla
@@ -131,6 +131,11 @@ THEN Fácil usa MTU 1500, 2–3 fragmentos y una pregunta puntual; Medio usa MTU
 GIVEN un docente abre «Crear ejercicios»
 WHEN elige las herramientas que combina el conjunto
 THEN Fragmentación IPv4 aparece entre ellas.
+
+**CA-21 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre por qué y cómo se fragmenta un datagrama
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: cuándo se fragmenta y el mínimo de 68 bytes (RFC 791, secciones 2.3 y 3.2), el desplazamiento en bloques de 8 bytes (RFC 791, secciones 3.1 y 3.2), qué cambia en cada fragmento (RFC 791, secciones 3.1 y 3.2) y por qué se evita fragmentar (RFC 1191, sección 2; RFC 8900, sección 3); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
 
 ---
 

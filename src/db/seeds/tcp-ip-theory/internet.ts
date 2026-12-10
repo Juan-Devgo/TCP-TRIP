@@ -87,7 +87,7 @@ Al principio las direcciones se repartían por **clases** (A = /8, B = /16, C = 
 | Bloque | Uso | Referencia |
 | --- | --- | --- |
 | \`10.0.0.0/8\`, \`172.16.0.0/12\`, \`192.168.0.0/16\` | Direcciones privadas: no se enrutan en Internet. | RFC 1918 |
-| \`127.0.0.0/8\` | *Loopback*: el propio equipo. | RFC 1122 §3.2.1.3 |
+| \`127.0.0.0/8\` | *Loopback*: el propio equipo. | RFC 1122 sección 3.2.1.3 |
 | \`169.254.0.0/16\` | Enlace local: autoasignada cuando no hay DHCP. | RFC 3927 |
 | \`100.64.0.0/10\` | Espacio compartido para NAT del operador (CGNAT). | RFC 6598 |
 | \`255.255.255.255\` | Difusión limitada a la red local. | RFC 919 |
@@ -107,7 +107,7 @@ Hay que dividir \`192.168.10.0/24\` en **4 subredes iguales**. Se necesitan 2 bi
 
 Cada enlace tiene una **MTU** (en Ethernet, 1500 bytes). Si un paquete es más grande que la MTU del siguiente enlace, IPv4 lo **fragmenta**: lo divide en paquetes más pequeños que se reensamblan **solo en el destino**.
 
-Reglas (RFC 791 §2.3 y §3.2):
+Reglas (RFC 791 sección 2.3 y sección 3.2):
 
 - Todos los fragmentos llevan la misma **Identificación**.
 - Los datos de cada fragmento (salvo el último) deben ser **múltiplo de 8 bytes**, porque el desplazamiento se mide en bloques de 8.
@@ -127,7 +127,7 @@ Reglas (RFC 791 §2.3 y §3.2):
 
 ## 5. El checksum de cabecera
 
-El checksum es el **complemento a uno de la suma en complemento a uno** de todas las palabras de 16 bits de la cabecera, calculado con el campo checksum en cero (RFC 791 §3.1; algoritmo en RFC 1071).
+El checksum es el **complemento a uno de la suma en complemento a uno** de todas las palabras de 16 bits de la cabecera, calculado con el campo checksum en cero (RFC 791 sección 3.1; algoritmo en RFC 1071).
 
 \`\`\`plaintext
 4500 0073 0000 4000 4011 [0000] c0a8 0001 c0a8 00c7
@@ -226,7 +226,7 @@ export function internetDocument(): PresentationDocument {
     }),
 
     contentSlide(DECK, {
-      title: "La cabecera IPv4 (RFC 791 §3.1)",
+      title: "La cabecera IPv4 (RFC 791 sección 3.1)",
       notes:
         "Ancho a escala: 32 bits por fila. Señalar los campos que cambian en cada salto (TTL y checksum) y los de fragmentación (identificación, flags, desplazamiento).",
       body: (() => {

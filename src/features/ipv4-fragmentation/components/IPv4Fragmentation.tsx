@@ -89,6 +89,8 @@ import {
   type Ipv4Header,
 } from "@/features/ipv4-fragmentation/lib/fragmentation";
 import { cn } from "@/lib/utils";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { FRAGMENTATION_FOUNDATION } from "@/features/ipv4-fragmentation/foundation";
 
 type Example = {
   totalLength: number;
@@ -117,7 +119,7 @@ type FieldKey = keyof Ipv4Header;
 /** One cell of the RFC 791 grid: a field and the bits it takes on its row. */
 type Cell = { field: FieldKey; bits: number };
 
-/** RFC 791 §3.1, figure 4: five rows of 32 bits for a header without options. */
+/** RFC 791 section 3.1, figure 4: five rows of 32 bits for a header without options. */
 const HEADER_LAYOUT: Cell[][] = [
   [
     { field: "version", bits: 4 },
@@ -577,6 +579,8 @@ export function IPv4Fragmentation() {
           </section>
         </CardContent>
       </Card>
+
+      <ToolFoundation foundation={FRAGMENTATION_FOUNDATION} className="mt-4" />
 
       <FloatingControls
         open={formOutOfView}

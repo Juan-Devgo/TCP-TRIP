@@ -61,6 +61,8 @@ import { buildExampleProtocol, PROTOCOL_EXAMPLES } from "@/lib/protocols/example
 import { listFields, type Protocol, type ProtocolField } from "@/lib/protocols/model";
 import { usePageIntent } from "@/hooks/usePageIntent";
 import { cn } from "@/lib/utils";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { HEADER_ENCODER_FOUNDATION } from "@/features/header-encoder/foundation";
 
 /** What each field's control holds, keyed on the field id, as typed. */
 type Inputs = Record<string, string>;
@@ -423,6 +425,8 @@ export function HeaderEncoder() {
           )}
         </CardContent>
       </Card>
+
+      <ToolFoundation foundation={HEADER_ENCODER_FOUNDATION} className="mt-4" />
       <BackToTopButton />
     </div>
   );

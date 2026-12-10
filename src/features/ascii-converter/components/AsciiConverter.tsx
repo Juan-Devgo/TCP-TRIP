@@ -41,6 +41,8 @@ import {
 import { isNumberBase, NUMBER_BASES, type NumberBase } from "@/features/number-base-converter/lib/numberBase";
 import { cn } from "@/lib/utils";
 import { Kbd } from "@/components/ui/kbd";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { ASCII_FOUNDATION } from "@/features/ascii-converter/foundation";
 
 const BASE_LABELS: Record<NumberBase, string> = {
   2: "BIN",
@@ -188,125 +190,128 @@ export function AsciiConverter() {
   }
 
   return (
-    <Card className="w-full bg-sidebar">
-      <AsciiConverterActions
-        onLoadExample={loadExample}
-        onGenerateExercises={() => setExercisesOpen(true)}
-        onClear={clearAll}
-      />
-      <ExerciseGeneratorDialog
-        open={exercisesOpen}
-        onOpenChange={setExercisesOpen}
-        toolTitle={t("tools.asciiConverter.title")}
-        generator={generateAsciiExercises}
-      />
-      <CardHeader className="text-center">
-        <CardTitle>{t("tools.asciiConverter.title")}</CardTitle>
-        <CardDescription>{t("tools.asciiConverter.subtitle")}</CardDescription>
-        <CardAction>
-          <Tooltip>
-            <TooltipTrigger
-              render={
+    <div className="flex w-full flex-col gap-10">
+      <Card className="w-full bg-sidebar">
+        <AsciiConverterActions
+          onLoadExample={loadExample}
+          onGenerateExercises={() => setExercisesOpen(true)}
+          onClear={clearAll}
+        />
+        <ExerciseGeneratorDialog
+          open={exercisesOpen}
+          onOpenChange={setExercisesOpen}
+          toolTitle={t("tools.asciiConverter.title")}
+          generator={generateAsciiExercises}
+        />
+        <CardHeader className="text-center">
+          <CardTitle>{t("tools.asciiConverter.title")}</CardTitle>
+          <CardDescription>{t("tools.asciiConverter.subtitle")}</CardDescription>
+          <CardAction>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("tools.asciiConverter.intro")}
+                  />
+                }
+              >
+                <Info />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs text-left">
+                <p>{t("tools.asciiConverter.intro")}</p>
+              </TooltipContent>
+            </Tooltip>
+          </CardAction>
+        </CardHeader>
+
+        <CardContent className="flex flex-col gap-4">
+          <Tabs value={mode} onValueChange={(value) => changeMode(String(value))}>
+            <TabsList className="w-full">
+              {CHARSET_MODES.map((value) => (
+                <ModeTab key={value} mode={value} />
+              ))}
+            </TabsList>
+          </Tabs>
+
+          <div className="flex items-center justify-between gap-2">
+            <Tooltip>
+              <TooltipTrigger render={
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("tools.asciiConverter.intro")}
-                />
-              }
-            >
-              <Info />
-            </TooltipTrigger>
-            <TooltipContent side="right" className="max-w-xs text-left">
-              <p>{t("tools.asciiConverter.intro")}</p>
-            </TooltipContent>
-          </Tooltip>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-4">
-        <Tabs value={mode} onValueChange={(value) => changeMode(String(value))}>
-          <TabsList className="w-full">
-            {CHARSET_MODES.map((value) => (
-              <ModeTab key={value} mode={value} />
-            ))}
-          </TabsList>
-        </Tabs>
-
-        <div className="flex items-center justify-between gap-2">
-          <Tooltip>
-            <TooltipTrigger render={
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={clearAll}
-                disabled={!text && !codes}
-              >
-                <Trash2 />
-                {t("tools.asciiConverter.actions.clear")}
-              </Button>
-            } />
-          <TooltipContent><Kbd>ESC</Kbd></TooltipContent>
-          </Tooltip>
-
-          <Select
-            items={BASE_ITEMS}
-            value={String(base)}
-            onValueChange={(next) => changeBase(String(next))}
-          >
-            <SelectTrigger id={baseId} className="h-9 w-24 shrink-0 font-mono">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {BASE_ITEMS.map((item) => (
-                <SelectItem
-                  key={item.value}
-                  value={item.value}
-                  className="font-mono"
+                  variant="destructive"
+                  onClick={clearAll}
+                  disabled={!text && !codes}
                 >
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+                  <Trash2 />
+                  {t("tools.asciiConverter.actions.clear")}
+                </Button>
+              } />
+            <TooltipContent><Kbd>ESC</Kbd></TooltipContent>
+            </Tooltip>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <Pane
-            id={textId}
-            label={t("tools.asciiConverter.textLabel")}
-            placeholder={t("tools.asciiConverter.textPlaceholder")}
-            value={text}
-            onValueChange={writeText}
-            downloadName="texto.txt"
-            fileRef={textFileRef}
-            onFilePicked={() => loadFile(textFileRef.current, writeText)}
-            valueClassName="text-tertiary-ink"
-            count={Array.from(text).length}
-          />
-          <Pane
-            id={codesId}
-            label={t("tools.asciiConverter.codesLabel", {
-              base: BASE_LABELS[base],
-            })}
-            placeholder={t(`tools.asciiConverter.codesPlaceholder.${base}`)}
-            value={codes}
-            onValueChange={writeCodes}
-            downloadName="codigos.txt"
-            fileRef={codesFileRef}
-            onFilePicked={() => loadFile(codesFileRef.current, writeCodes)}
-            valueClassName="text-secondary-ink"
-            count={codes.length}
-          />
-        </div>
+            <Select
+              items={BASE_ITEMS}
+              value={String(base)}
+              onValueChange={(next) => changeBase(String(next))}
+            >
+              <SelectTrigger id={baseId} className="h-9 w-24 shrink-0 font-mono">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {BASE_ITEMS.map((item) => (
+                  <SelectItem
+                    key={item.value}
+                    value={item.value}
+                    className="font-mono"
+                  >
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        {error && (
-          <p role="alert" className="text-center text-xs text-destructive">
-            {error}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Pane
+              id={textId}
+              label={t("tools.asciiConverter.textLabel")}
+              placeholder={t("tools.asciiConverter.textPlaceholder")}
+              value={text}
+              onValueChange={writeText}
+              downloadName="texto.txt"
+              fileRef={textFileRef}
+              onFilePicked={() => loadFile(textFileRef.current, writeText)}
+              valueClassName="text-tertiary-ink"
+              count={Array.from(text).length}
+            />
+            <Pane
+              id={codesId}
+              label={t("tools.asciiConverter.codesLabel", {
+                base: BASE_LABELS[base],
+              })}
+              placeholder={t(`tools.asciiConverter.codesPlaceholder.${base}`)}
+              value={codes}
+              onValueChange={writeCodes}
+              downloadName="codigos.txt"
+              fileRef={codesFileRef}
+              onFilePicked={() => loadFile(codesFileRef.current, writeCodes)}
+              valueClassName="text-secondary-ink"
+              count={codes.length}
+            />
+          </div>
+
+          {error && (
+            <p role="alert" className="text-center text-xs text-destructive">
+              {error}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+      <ToolFoundation foundation={ASCII_FOUNDATION} />
+    </div>
   );
 }
 

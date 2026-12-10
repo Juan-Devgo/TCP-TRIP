@@ -44,6 +44,8 @@ import {
   type NumberBase,
 } from "@/features/number-base-converter/lib/numberBase";
 import { cn } from "@/lib/utils";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { NUMBER_BASE_FOUNDATION } from "@/features/number-base-converter/foundation";
 
 const BASE_LABELS: Record<NumberBase, string> = {
   2: "BIN",
@@ -244,103 +246,106 @@ export function NumberBaseConverter() {
   }
 
   return (
-    // `bg-sidebar` = #FAFAFA light / #171717 dark — in dark that is already
-    // what `bg-card` resolves to, so only light mode changes.
-    <Card className="mx-auto w-full max-w-md bg-sidebar">
-      <NumberBaseConverterActions
-        onGenerateExercises={() => setExercisesOpen(true)}
-      />
-      <ExerciseGeneratorDialog
-        open={exercisesOpen}
-        onOpenChange={setExercisesOpen}
-        toolTitle={t("tools.numberBaseConverter.title")}
-        generator={generateNumberBaseExercises}
-      />
-      <CardHeader className="text-center">
-        <CardTitle>{t("tools.numberBaseConverter.title")}</CardTitle>
-        <CardDescription>
-          {t("tools.numberBaseConverter.subtitle")}
-        </CardDescription>
-        <CardAction>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("tools.numberBaseConverter.intro")}
-                />
-              }
-            >
-              <Info />
-            </TooltipTrigger>
-            <TooltipContent side="right" className="max-w-xs text-left">
-              <p>{t("tools.numberBaseConverter.intro")}</p>
-            </TooltipContent>
-          </Tooltip>
-        </CardAction>
-      </CardHeader>
+    <div className="flex w-full flex-col gap-10">
+      {/* `bg-sidebar` = #FAFAFA light / #171717 dark — in dark that is already
+          what `bg-card` resolves to, so only light mode changes. */}
+      <Card className="mx-auto w-full max-w-md bg-sidebar">
+        <NumberBaseConverterActions
+          onGenerateExercises={() => setExercisesOpen(true)}
+        />
+        <ExerciseGeneratorDialog
+          open={exercisesOpen}
+          onOpenChange={setExercisesOpen}
+          toolTitle={t("tools.numberBaseConverter.title")}
+          generator={generateNumberBaseExercises}
+        />
+        <CardHeader className="text-center">
+          <CardTitle>{t("tools.numberBaseConverter.title")}</CardTitle>
+          <CardDescription>
+            {t("tools.numberBaseConverter.subtitle")}
+          </CardDescription>
+          <CardAction>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("tools.numberBaseConverter.intro")}
+                  />
+                }
+              >
+                <Info />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs text-left">
+                <p>{t("tools.numberBaseConverter.intro")}</p>
+              </TooltipContent>
+            </Tooltip>
+          </CardAction>
+        </CardHeader>
 
-      <CardContent>
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <div className="flex flex-col gap-3">
-            <BaseRow
-              id={fromId}
-              label={t("tools.numberBaseConverter.from")}
-              base={String(fromBase)}
-              onBaseChange={changeFromBase}
-              value={operand}
-              placeholder="0"
-              valueClassName=""
-            />
-            <BaseRow
-              id={toId}
-              label={t("tools.numberBaseConverter.to")}
-              base={String(toBase)}
-              onBaseChange={changeToBase}
-              value={result}
-              placeholder="0"
-              valueClassName=""
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-4 gap-2">
-              {KEYPAD_ROWS[0]?.map(renderKey)}
-
-              {/* Fourth cell of the top row, as in the source layout. */}
-              <NumberInput
-                ref={lengthRef}
-                id={lengthId}
-                name="length"
-                min={1}
-                max={MAX_LENGTH}
-                value={length}
-                onValueChange={setLength}
-                aria-label={t("tools.numberBaseConverter.length")}
-                aria-invalid={lengthTooLong}
-                incrementLabel={t("tools.numberBaseConverter.lengthIncrement")}
-                decrementLabel={t("tools.numberBaseConverter.lengthDecrement")}
-                className="h-auto w-full min-w-0 aspect-square"
-                inputClassName="h-full text-center font-mono text-base"
+        <CardContent>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <div className="flex flex-col gap-3">
+              <BaseRow
+                id={fromId}
+                label={t("tools.numberBaseConverter.from")}
+                base={String(fromBase)}
+                onBaseChange={changeFromBase}
+                value={operand}
+                placeholder="0"
+                valueClassName=""
               />
-
-              {KEYPAD_ROWS.slice(1).flat().map(renderKey)}
+              <BaseRow
+                id={toId}
+                label={t("tools.numberBaseConverter.to")}
+                base={String(toBase)}
+                onBaseChange={changeToBase}
+                value={result}
+                placeholder="0"
+                valueClassName=""
+              />
             </div>
 
-            {lengthTooLong && (
-              <FieldError className="text-center">
-                {t("tools.numberBaseConverter.lengthError", { max: MAX_LENGTH })}
-              </FieldError>
-            )}
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-4 gap-2">
+                {KEYPAD_ROWS[0]?.map(renderKey)}
+
+                {/* Fourth cell of the top row, as in the source layout. */}
+                <NumberInput
+                  ref={lengthRef}
+                  id={lengthId}
+                  name="length"
+                  min={1}
+                  max={MAX_LENGTH}
+                  value={length}
+                  onValueChange={setLength}
+                  aria-label={t("tools.numberBaseConverter.length")}
+                  aria-invalid={lengthTooLong}
+                  incrementLabel={t("tools.numberBaseConverter.lengthIncrement")}
+                  decrementLabel={t("tools.numberBaseConverter.lengthDecrement")}
+                  className="h-auto w-full min-w-0 aspect-square"
+                  inputClassName="h-full text-center font-mono text-base"
+                />
+
+                {KEYPAD_ROWS.slice(1).flat().map(renderKey)}
+              </div>
+
+              {lengthTooLong && (
+                <FieldError className="text-center">
+                  {t("tools.numberBaseConverter.lengthError", { max: MAX_LENGTH })}
+                </FieldError>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+      <ToolFoundation foundation={NUMBER_BASE_FOUNDATION} />
+    </div>
   );
 }
 

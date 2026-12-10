@@ -137,6 +137,11 @@ GIVEN el estudiante bajó por los pasos del resultado
 WHEN la página se ha desplazado más allá de las entradas
 THEN aparece un botón flotante en la esquina inferior derecha que lo lleva de vuelta al inicio de la herramienta.
 
+**CA-23 — Fundamentación teórica**
+GIVEN el estudiante tiene una duda de teoría sobre cómo se calcula o verifica el checksum
+WHEN baja hasta el final de la herramienta, o presiona el botón `Fundamentación` de la barra de acciones (arriba a la derecha)
+THEN la vista se desplaza hasta la sección «Fundamentación teórica», debajo de la herramienta, y el foco pasa a su título; y THEN ve una tarjeta por tema con una explicación breve, escrita para que un estudiante la entienda sin el docente: la suma en complemento a uno (RFC 1071, sección 1; RFC 791, sección 3.1), cómo verifica el receptor (RFC 1071, sección 1), sus propiedades (RFC 1071, sección 2), que solo cubre la cabecera (RFC 791, sección 3.1) y el octeto DiffServ (RFC 2474, sección 3; RFC 3168, sección 5); y THEN cada referencia es un enlace que se abre en una pestaña nueva y lleva al RFC en la sección exacta que la respalda (o a la página donde empieza, en los RFC antiguos sin ancla por sección), o al documento correspondiente cuando no es un RFC; y THEN el texto existe en español y en inglés y escribe «sección», nunca el signo de sección.
+
 ---
 
 ## Fuera de alcance

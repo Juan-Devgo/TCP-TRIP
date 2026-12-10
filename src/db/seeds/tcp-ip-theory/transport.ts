@@ -260,7 +260,7 @@ export function transportDocument(): PresentationDocument {
     }),
 
     contentSlide(DECK, {
-      title: "La cabecera TCP (RFC 9293 §3.1)",
+      title: "La cabecera TCP (RFC 9293 sección 3.1)",
       notes:
         "Comparar con UDP: secuencia, confirmación, flags y ventana son lo que hace a TCP fiable. 20 bytes mínimo.",
       body: (() => {

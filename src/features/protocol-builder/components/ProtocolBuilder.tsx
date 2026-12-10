@@ -90,6 +90,8 @@ import {
   protocolKeys,
   type StoredProtocol,
 } from "@/services/protocols";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { PROTOCOL_BUILDER_FOUNDATION } from "@/features/protocol-builder/foundation";
 
 /**
  * A protocol belongs to an account, so the honest answer to a signed-out save
@@ -607,6 +609,12 @@ export function ProtocolBuilder({
         onOpenChange={setClearOpen}
         onConfirm={clearAll}
       />
+
+      {/* `Mis Protocolos` keeps every opened editor mounted: only the one on
+          screen shows the foundation, so its section id stays unique. */}
+      {publishActions && (
+        <ToolFoundation foundation={PROTOCOL_BUILDER_FOUNDATION} className="mt-8" />
+      )}
     </div>
   );
 }

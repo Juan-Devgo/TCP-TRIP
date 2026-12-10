@@ -75,6 +75,8 @@ import {
   type Ipv4Header,
 } from "@/features/ipv4-checksum/lib/checksum";
 import { cn } from "@/lib/utils";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
+import { CHECKSUM_FOUNDATION } from "@/features/ipv4-checksum/foundation";
 
 /** What the student types: strings, so a field can be emptied mid-edit. */
 type FormState = {
@@ -169,7 +171,7 @@ const PROTOCOL_NAMES: Record<number, string> = {
 /** One cell of the RFC 791 grid: a field and the bits it takes on its row. */
 type Cell = { field: HeaderField; bits: number };
 
-/** RFC 791 §3.1, figure 4: five rows of 32 bits for a header without options. */
+/** RFC 791 section 3.1, figure 4: five rows of 32 bits for a header without options. */
 const HEADER_LAYOUT: Cell[][] = [
   [
     { field: "version", bits: 4 },
@@ -598,6 +600,8 @@ export function IPv4Checksum() {
           </section>
         </CardContent>
       </Card>
+
+      <ToolFoundation foundation={CHECKSUM_FOUNDATION} className="mt-4" />
       <BackToTopButton />
     </div>
   );

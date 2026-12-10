@@ -1,5 +1,5 @@
 /**
- * IPv4 datagram fragmentation over a single link, as RFC 791 §3.2 describes
+ * IPv4 datagram fragmentation over a single link, as RFC 791 section 3.2 describes
  * it: the header is copied into every fragment, the data is cut in blocks of
  * 8 bytes, and only Total Length, MF and Fragment Offset change.
  *
@@ -9,19 +9,19 @@
 
 /** IHL 5: a header without options. */
 export const IPV4_HEADER_BYTES = 20;
-/** Fragment Offset counts in units of 8 bytes (RFC 791 §3.1). */
+/** Fragment Offset counts in units of 8 bytes (RFC 791 section 3.1). */
 export const FRAGMENT_BLOCK_BYTES = 8;
 
-/** Every module must forward 68 bytes unfragmented (RFC 791 §3.2). */
+/** Every module must forward 68 bytes unfragmented (RFC 791 section 3.2). */
 export const MIN_MTU = 68;
-/** Total Length is a 16-bit field (RFC 791 §3.1). */
+/** Total Length is a 16-bit field (RFC 791 section 3.1). */
 export const MAX_MTU = 65535;
 /** A header plus at least one byte of data. */
 export const MIN_TOTAL_LENGTH = IPV4_HEADER_BYTES + 1;
 export const MAX_TOTAL_LENGTH = 65535;
 /** Identification is a 16-bit field. */
 export const MAX_IDENTIFICATION = 65535;
-/** TTL and Protocol are 8-bit fields (RFC 791 §3.1). */
+/** TTL and Protocol are 8-bit fields (RFC 791 section 3.1). */
 export const MAX_TTL = 255;
 export const MAX_PROTOCOL = 255;
 
