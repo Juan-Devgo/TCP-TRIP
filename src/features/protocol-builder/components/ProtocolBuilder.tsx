@@ -395,7 +395,7 @@ export function ProtocolBuilder({
   }
 
   return (
-    <div className="flex w-full flex-col gap-4 pt-6 pb-16">
+    <div className="flex w-full flex-col gap-4">
       {publishActions && (
         <ProtocolBuilderActions
           onUndo={undoEdit}

@@ -439,7 +439,7 @@ export function IPv4Checksum() {
     : null;
 
   return (
-    <div className="mx-auto mt-16 mb-40 flex w-full max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <IPv4ChecksumActions
         onLoadExample={loadExample}
         onGenerateExercises={() => setExercisesOpen(true)}

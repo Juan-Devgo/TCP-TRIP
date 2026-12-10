@@ -335,7 +335,7 @@ export function IPv4Fragmentation() {
     !destinationIp;
 
   return (
-    <div className="mx-auto mt-16 mb-40 flex w-full max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <IPv4FragmentationActions
         onLoadExample={loadExample}
         onGenerateExercises={() => setExercisesOpen(true)}

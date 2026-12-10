@@ -23,7 +23,7 @@ export function MainLayout({ className, children }: MainLayoutProps) {
               otherwise put list markers on the sidebar menus. Width and
               padding are per page (`src/config/pageLayout.ts`), set by
               `TabHost` on each tab panel. */}
-          <main className="typeset typeset-docs m-auto w-full">
+          <main className="typeset typeset-docs mx-auto w-full">
             <TooltipProvider>
               {children}
             </TooltipProvider>

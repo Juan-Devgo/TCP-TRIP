@@ -134,7 +134,7 @@ export function HeaderDecoder() {
   }
 
   return (
-    <div className="mx-auto mt-16 mb-40 flex w-full max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <HeaderDecoderActions onLoadExample={loadExample} onClear={() => setText("")} />
 
       <Card className="w-full bg-sidebar">

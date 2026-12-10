@@ -215,7 +215,7 @@ export function IPv4Calculator() {
           };
 
   return (
-    <div className="mt-16 flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <IPv4CalculatorActions
         onLoadExample={loadExample}
         onGenerateExercises={() => setExercisesOpen(true)}

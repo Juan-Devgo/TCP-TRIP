@@ -1,13 +1,10 @@
 import type { PagePath } from "@/config/navigation";
 
 /**
- * Width and padding of each page's column, as Tailwind classes. `TabHost`
- * applies them to the tab panel (which already centers it with `mx-auto
- * w-full`), so this is the one place to tune how much room a page gets and how
- * far it sits from the sidebar and the window edge.
- *
- * Only the horizontal box belongs here (`max-w-*`, `px-*`): the vertical
- * spacing of a page is its own component's business.
+ * The box of each page's column, as Tailwind classes. `TabHost` applies them
+ * to the tab panel (which already centers it with `mx-auto w-full`), so this
+ * is the one place to tune how much room a page gets, how far it sits from the
+ * sidebar and the window edge, and how much air it has above and below.
  *
  * Keyed on `PagePath`, like `PAGE_COMPONENTS`: a new page fails `bun run
  * typecheck` until it declares its layout, and a stale path is an error too.
@@ -16,16 +13,26 @@ import type { PagePath } from "@/config/navigation";
  * scanning the source, so a class built by concatenation would never be
  * generated.
  */
+
+/**
+ * Every tool: wide enough for its theoretical foundation to sit in two
+ * columns, with room above the tool and below the foundation. A tool that
+ * reads better narrower (the number-base keypad) caps its own card; the
+ * column stays wide so the foundation below it does not.
+ */
+const TOOL_LAYOUT = "max-w-7xl px-6 py-8 sm:py-12 lg:px-10";
+
+/** The protocol builder: its diagram takes the whole width. */
+const BUILDER_LAYOUT = "max-w-none px-4 py-6 sm:py-8";
+
 export const PAGE_LAYOUT: Record<PagePath, string> = {
-  "/tools/converters/number-bases": "max-w-[42em] px-6",
-  "/tools/converters/ascii": "max-w-[42em] px-6",
-  // Wide enough for the breakdown table: 24 bits and 4 sextets per row.
-  "/tools/converters/base64": "max-w-4xl px-6",
-  "/tools/calculators/ipv4": "max-w-[42em] px-6",
-  "/tools/calculators/fragmentation": "max-w-6xl px-6",
-  "/tools/calculators/checksum": "max-w-6xl px-6",
-  // Wide enough for a SHA-512 hex digest (128 characters) in two lines.
-  "/tools/calculators/hash": "max-w-4xl px-6",
+  "/tools/converters/number-bases": TOOL_LAYOUT,
+  "/tools/converters/ascii": TOOL_LAYOUT,
+  "/tools/converters/base64": TOOL_LAYOUT,
+  "/tools/calculators/ipv4": TOOL_LAYOUT,
+  "/tools/calculators/fragmentation": TOOL_LAYOUT,
+  "/tools/calculators/checksum": TOOL_LAYOUT,
+  "/tools/calculators/hash": TOOL_LAYOUT,
   "/theory/presentations": "max-w-[42em] px-6",
   "/teacher/presentations/new": "max-w-none px-4",
   "/teacher/presentations/mine": "max-w-none px-4",
@@ -37,10 +44,10 @@ export const PAGE_LAYOUT: Record<PagePath, string> = {
   "/admin/teachers": "max-w-[42em] px-6",
   "/admin/presentations": "max-w-[42em] px-6",
   "/admin/theory": "max-w-[42em] px-6",
-  "/generic-protocol/new": "max-w-none px-4",
+  "/generic-protocol/new": BUILDER_LAYOUT,
   "/generic-protocol/mine": "max-w-none px-4",
-  "/generic-protocol/encoder": "max-w-6xl px-6",
-  "/generic-protocol/decoder": "max-w-6xl px-6",
+  "/generic-protocol/encoder": TOOL_LAYOUT,
+  "/generic-protocol/decoder": TOOL_LAYOUT,
 };
 
 /** The not-found page and any path that is not a registered page. */
