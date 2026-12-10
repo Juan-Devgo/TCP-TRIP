@@ -4,6 +4,7 @@ import {
   calculateIpv4,
   formatIpv4,
   Ipv4Error,
+  isReservedSubnet,
   isValidIpv4,
   isValidSubmask,
   MAX_LISTED_SUBNETS,
@@ -147,5 +148,41 @@ describe("a subnetted network", () => {
     expect(wide.subnets).toHaveLength(MAX_LISTED_SUBNETS);
     expect(wide.subnetsTruncated).toBe(true);
     expect(calculateIpv4("192.168.1.100", 24, 3).subnetsTruncated).toBe(false);
+  });
+});
+
+describe("subnet zero (RFC 1878)", () => {
+  test("is off by default: the classic rule", () => {
+    expect(calculateIpv4("192.168.1.100", 24, 3).totalHosts).toBe(180);
+  });
+
+  test("with subnet zero the range spans every subnet", () => {
+    const result = calculateIpv4("192.168.1.100", 24, 3, { useSubnetZero: true });
+    expect(result.firstHost).toBe("192.168.1.1");
+    expect(result.lastHost).toBe("192.168.1.254");
+    // 30 hosts in each of the 8 subnets.
+    expect(result.totalHosts).toBe(240);
+  });
+
+  test("a single added bit becomes usable", () => {
+    const split = calculateIpv4("192.168.1.100", 24, 1, { useSubnetZero: true });
+    expect(split.totalHosts).toBe(252);
+    expect(split.hasHosts).toBe(true);
+  });
+
+  test("a split into /31s has no host, whatever the range spans", () => {
+    for (const useSubnetZero of [false, true]) {
+      const split = calculateIpv4("192.168.1.0", 24, 7, { useSubnetZero });
+      expect(split.totalHosts).toBe(0);
+      expect(split.hasHosts).toBe(false);
+    }
+  });
+
+  test("only the classic rule reserves the first and the last subnet", () => {
+    expect(isReservedSubnet(0, 8)).toBe(true);
+    expect(isReservedSubnet(7, 8)).toBe(true);
+    expect(isReservedSubnet(3, 8)).toBe(false);
+    expect(isReservedSubnet(0, 8, { useSubnetZero: true })).toBe(false);
+    expect(isReservedSubnet(7, 8, { useSubnetZero: true })).toBe(false);
   });
 });

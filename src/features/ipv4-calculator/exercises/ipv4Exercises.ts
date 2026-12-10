@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 
+import { bitsForHosts, bitsForSubnets } from "@/features/ipv4-calculator/lib/flsm";
 import {
   calculateIpv4,
   formatIpv4,
@@ -7,6 +8,7 @@ import {
   maskFromPrefix,
   type Ipv4Result,
 } from "@/features/ipv4-calculator/lib/ipv4";
+import { allocateVlsm } from "@/features/ipv4-calculator/lib/vlsm";
 import {
   collectDistinct,
   randomInt,
@@ -29,7 +31,20 @@ type Question =
   | "subnetCount"
   | "subnetHosts"
   | "subnetNetwork"
-  | "fullMask";
+  | "fullMask"
+  | "bitsForSubnets"
+  | "bitsForHosts"
+  | "vlsmAllocation";
+
+/**
+ * Statements that are not about one address and its mask but about a
+ * requirement: they build their own network and their own answer.
+ */
+const REQUIREMENT_QUESTIONS = new Set<Question>([
+  "bitsForSubnets",
+  "bitsForHosts",
+  "vlsmAllocation",
+]);
 
 type Level = {
   /** Prefix lengths the level draws from. */
@@ -42,8 +57,9 @@ type Level = {
 /**
  * Difficulty here is how far past the mask the student has to go: an easy
  * sheet stays on classful boundaries where the octets line up, a medium one
- * lands mid-octet, and a hard one adds bits to the mask and asks about the
- * subnets that come out.
+ * lands mid-octet and works the fixed-length bits out of a requirement, and a
+ * hard one adds bits to the mask, asks about the subnets that come out, and
+ * shares a network out with variable-length subnets.
  *
  * No level goes past `/28`, because a smaller block has no address left that
  * is not itself part of the answer — see `randomHost`.
@@ -64,12 +80,20 @@ const LEVELS: Record<Difficulty, Level> = {
       "firstHost",
       "lastHost",
       "hosts",
+      "bitsForSubnets",
+      "bitsForHosts",
     ],
   },
   hard: {
     prefixes: [8, 16, 20, 24],
     added: [2, 3, 4, 5, 6],
-    questions: ["subnetCount", "subnetHosts", "subnetNetwork", "fullMask"],
+    questions: [
+      "subnetCount",
+      "subnetHosts",
+      "subnetNetwork",
+      "fullMask",
+      "vlsmAllocation",
+    ],
   },
 };
 
@@ -118,6 +142,9 @@ export const generateIpv4Exercises: ExerciseGenerator = ({
   const level = LEVELS[difficulty];
 
   return collectDistinct(count, (): Exercise => {
+    const question = randomItem(level.questions);
+    if (REQUIREMENT_QUESTIONS.has(question)) return requirementExercise(question, t);
+
     const mask = randomItem(level.prefixes);
     // Never add so many bits that the subnets have no host part left.
     const candidates = level.added.filter((bits) => bits <= 32 - mask - 2);
@@ -127,7 +154,6 @@ export const generateIpv4Exercises: ExerciseGenerator = ({
     // hand the student a host address that sits inside the block.
     const ip = added > 0 ? randomNetwork(mask) : randomHost(mask);
     const result = calculateIpv4(ip, mask, added || undefined);
-    const question = randomItem(level.questions);
     /** Only read by `subnetNetwork`, but fixed here so prompt and answer agree. */
     const index = randomInt(0, (result.totalSubnets ?? 1) - 1);
 
@@ -185,5 +211,96 @@ function answerFor(
     }
     case "fullMask":
       return result.fullMask ?? result.netMask;
+    // Built with their own statement, never reach here.
+    case "bitsForSubnets":
+    case "bitsForHosts":
+    case "vlsmAllocation":
+      return "";
+  }
+}
+
+/** Networks a requirement statement splits: big enough for every count it asks. */
+const REQUIREMENT_PREFIXES = [16, 20, 22, 24];
+
+/** Host counts a course would hand out: a LAN, a lab, a link. */
+const HOST_COUNTS = [5, 10, 12, 14, 20, 25, 30, 50, 60, 100, 120, 200, 250, 500, 1000];
+
+/** Segment sizes for a variable-length statement, from a link to a floor. */
+const SEGMENT_HOSTS = [2, 2, 5, 10, 12, 20, 25, 28, 40, 50, 60, 100];
+
+/**
+ * A statement built from a requirement. The fixed-length ones follow the
+ * classic rule (subnet zero and all-ones set aside), as the calculator does by
+ * default; the variable-length one uses subnet zero, as VLSM does in practice
+ * (RFC 1878). Each prompt says which, so the answer is never ambiguous.
+ */
+function requirementExercise(question: Question, t: TFunction): Exercise {
+  for (;;) {
+    const mask = randomItem(REQUIREMENT_PREFIXES);
+    const ip = randomNetwork(mask);
+    // Every statement carries the same base fields as an address statement.
+    const base = { ip, mask, prefix: mask, submask: 0, index: 0 };
+
+    try {
+      if (question === "bitsForSubnets") {
+        const needed = randomInt(3, 40);
+        const derived = bitsForSubnets(mask, needed);
+        return {
+          prompt: t("tools.ipv4Calculator.exercises.bitsForSubnets", { ...base, needed }),
+          answer: t("tools.ipv4Calculator.exercises.bitsAnswer", {
+            ...derived,
+            fullMask: formatIpv4(maskFromPrefix(derived.prefix)),
+          }),
+        };
+      }
+
+      if (question === "bitsForHosts") {
+        const needed = randomItem(HOST_COUNTS);
+        const derived = bitsForHosts(mask, needed);
+        return {
+          prompt: t("tools.ipv4Calculator.exercises.bitsForHosts", { ...base, needed }),
+          answer: t("tools.ipv4Calculator.exercises.bitsAnswer", {
+            ...derived,
+            fullMask: formatIpv4(maskFromPrefix(derived.prefix)),
+          }),
+        };
+      }
+
+      // A /24 or smaller keeps the sheet readable: a handful of segments in
+      // one network the student can draw.
+      const vlsmMask = randomItem([23, 24]);
+      const network = randomNetwork(vlsmMask);
+      const requirements = Array.from({ length: randomInt(3, 5) }, (_, index) => ({
+        name: String.fromCharCode(65 + index),
+        hosts: randomItem(SEGMENT_HOSTS),
+      }));
+      const allocation = allocateVlsm(network, vlsmMask, requirements, {
+        useSubnetZero: true,
+      });
+      return {
+        prompt: t("tools.ipv4Calculator.exercises.vlsmAllocation", {
+          ...base,
+          ip: network,
+          mask: vlsmMask,
+          prefix: vlsmMask,
+          segments: requirements
+            .map((requirement) =>
+              t("tools.ipv4Calculator.exercises.vlsmSegment", {
+                name: requirement.name,
+                count: requirement.hosts,
+              }),
+            )
+            .join(", "),
+        }),
+        // In the order the statement lists them, which is how a student
+        // checks an answer sheet.
+        answer: [...allocation.allocations]
+          .sort((a, b) => a.inputIndex - b.inputIndex)
+          .map((a) => `${a.name}: ${a.subnet.networkAddress}/${a.subnet.prefix}`)
+          .join("; "),
+      };
+    } catch {
+      // A requirement this network cannot meet: draw another statement.
+    }
   }
 }

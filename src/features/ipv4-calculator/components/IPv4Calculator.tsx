@@ -1,10 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, CircleCheck, CircleX, Info, Trash2 } from "lucide-react";
-import type { PaginationState } from "@tanstack/react-table";
+import { Info, Trash2 } from "lucide-react";
 
 import { ExerciseGeneratorDialog } from "@/components/common/ExerciseGeneratorDialog";
-import { IPv4CalculatorActions } from "@/features/ipv4-calculator/components/IPv4CalculatorActions";
+import { ToolFoundation } from "@/components/common/ToolFoundation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,168 +14,213 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import { DataTable, dataTableColumns } from "@/components/ui/data-table";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NumberInput } from "@/components/ui/number-input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Kbd } from "@/components/ui/kbd";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DerivationNote,
+  EMPTY_FIXED_LENGTH,
+  FixedLengthInputs,
+  FixedMethodSelect,
+  FixedSubnetsSection,
+  useFixedLength,
+  type FixedLengthState,
+} from "@/features/ipv4-calculator/components/FixedLengthPanel";
+import { IPv4CalculatorActions } from "@/features/ipv4-calculator/components/IPv4CalculatorActions";
+import {
+  CidrGlyph,
+  PrefixField,
+  ResultPanel,
+  SkeletonPanel,
+} from "@/features/ipv4-calculator/components/readout";
+import {
+  emptyVariableLength,
+  hasTypedRequirements,
+  newRequirement,
+  RequirementsEditor,
+  useVariableLength,
+  VariableAllocationSection,
+  VariableMaskField,
+  type VariableLengthState,
+} from "@/features/ipv4-calculator/components/VariableLengthPanel";
 import { generateIpv4Exercises } from "@/features/ipv4-calculator/exercises/ipv4Exercises";
 import {
+  FIXED_EXAMPLES,
+  NETWORK_EXAMPLES,
+  VARIABLE_EXAMPLES,
+} from "@/features/ipv4-calculator/examples";
+import { IPV4_CALCULATOR_FOUNDATION } from "@/features/ipv4-calculator/foundation";
+import type { FixedMethod } from "@/features/ipv4-calculator/lib/flsm";
+import {
   calculateIpv4,
-  IP_CLASS_RANGES,
-  Ipv4Error,
   isValidIpv4,
   isValidMask,
-  isValidSubmask,
   type Ipv4Result,
 } from "@/features/ipv4-calculator/lib/ipv4";
-import { cn } from "@/lib/utils";
-import { Kbd } from "@/components/ui/kbd";
 
-/** Cycled by the example action, so a student always has something to read. */
-const EXAMPLES: { ip: string; mask: number; submask: number }[] = [
-  { ip: "10.25.30.1", mask: 8, submask: 5 },
-  { ip: "172.16.50.10", mask: 16, submask: 4 },
-  { ip: "192.168.1.100", mask: 24, submask: 3 },
-  { ip: "196.18.137.1", mask: 18, submask: 4 },
-  { ip: "224.0.0.5", mask: 27, submask: 3 },
-  { ip: "240.0.0.1", mask: 29, submask: 2 },
-];
+/** Whole network, equal subnets (FLSM), or subnets sized to each need (VLSM). */
+type Mode = "network" | "fixed" | "variable";
 
-/** Powers of two, so the page size reads like the subnetting itself. */
-const SUBNET_PAGE_SIZES = [8, 16, 32];
-const SUBNETS_PER_PAGE = SUBNET_PAGE_SIZES[0]!;
+function fixedValuePatch(method: FixedMethod, value: string): Partial<FixedLengthState> {
+  if (method === "bits") return { submask: value };
+  if (method === "subnets") return { subnets: value };
+  return { hosts: value };
+}
 
 export function IPv4Calculator() {
   const { t } = useTranslation();
   const ipId = useId();
-  const maskId = useId();
-  const submaskId = useId();
-  const subnetModeId = useId();
-  const exampleIndex = useRef(0);
-
-  const [ip, setIp] = useState("");
-  /** The prefix while subnetting is off. */
-  const [mask, setMask] = useState("");
-  /** The prefix while subnetting is on, so toggling never loses either value. */
-  const [dualMask, setDualMask] = useState("");
-  const [submask, setSubmask] = useState("");
-  const [subnetMode, setSubnetMode] = useState(false);
-  const [exercisesOpen, setExercisesOpen] = useState(false);
-  const [page, setPage] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: SUBNETS_PER_PAGE,
+  const networkMaskId = useId();
+  const subnetZeroId = useId();
+  const exampleIndex = useRef<Record<Mode, number>>({
+    network: 0,
+    fixed: 0,
+    variable: 0,
   });
 
-  const effectiveMask = subnetMode ? dualMask : mask;
+  const [mode, setMode] = useState<Mode>("network");
+  const [ip, setIp] = useState("");
+  // One mask per mode, so switching never loses what was typed in another.
+  const [networkMask, setNetworkMask] = useState("");
+  const [fixed, setFixed] = useState<FixedLengthState>(EMPTY_FIXED_LENGTH);
+  const [variable, setVariable] = useState<VariableLengthState>(emptyVariableLength);
+  const [useSubnetZero, setUseSubnetZero] = useState(false);
+  const [exercisesOpen, setExercisesOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
-  const { result, error } = useMemo<{
-    result: Ipv4Result | null;
-    error: string | null;
-  }>(() => {
+  const network = useMemo<{ result: Ipv4Result | null; error: string | null }>(() => {
     // An empty field is not a mistake yet — it is a form still being filled in.
     if (!ip) return { result: null, error: null };
     if (!isValidIpv4(ip)) {
       return { result: null, error: t("tools.ipv4Calculator.errors.invalidIp") };
     }
-    if (!effectiveMask) return { result: null, error: null };
-
-    const prefix = Number(effectiveMask);
+    if (!networkMask) return { result: null, error: null };
+    const prefix = Number(networkMask);
     if (!isValidMask(prefix)) {
-      return {
-        result: null,
-        error: t("tools.ipv4Calculator.errors.invalidMask"),
-      };
+      return { result: null, error: t("tools.ipv4Calculator.errors.invalidMask") };
     }
+    return { result: calculateIpv4(ip, prefix), error: null };
+  }, [ip, networkMask, t]);
 
-    let added: number | undefined;
-    if (subnetMode) {
-      if (!submask) return { result: null, error: null };
-      added = Number(submask);
-      if (!isValidSubmask(added, prefix)) {
-        return {
-          result: null,
-          error: t("tools.ipv4Calculator.errors.invalidSubmask", {
-            max: 32 - prefix,
-          }),
-        };
-      }
+  const fixedOutcome = useFixedLength(ip, fixed, useSubnetZero);
+  const variableOutcome = useVariableLength(ip, variable, useSubnetZero);
+
+  const masks: Record<Mode, string> = {
+    network: networkMask,
+    fixed: fixed.mask,
+    variable: variable.mask,
+  };
+
+  function updateFixed(patch: Partial<FixedLengthState>) {
+    setFixed((current) => ({ ...current, ...patch }));
+  }
+
+  function updateVariable(patch: Partial<VariableLengthState>) {
+    setVariable((current) => ({ ...current, ...patch }));
+  }
+
+  function changeMode(next: Mode) {
+    // Carry the prefix into a mode that has none yet, so the reading stays put.
+    const carried = masks[mode];
+    if (!masks[next] && carried) {
+      if (next === "network") setNetworkMask(carried);
+      else if (next === "fixed") updateFixed({ mask: carried });
+      else updateVariable({ mask: carried });
     }
-
-    try {
-      return { result: calculateIpv4(ip, prefix, added), error: null };
-    } catch (cause) {
-      return {
-        result: null,
-        error:
-          cause instanceof Ipv4Error
-            ? t(`tools.ipv4Calculator.errors.${cause.code}`, {
-                max: cause.detail,
-              })
-            : t("tools.ipv4Calculator.errors.generic"),
-      };
-    }
-  }, [ip, effectiveMask, submask, subnetMode, t]);
-
-  const subnets = result?.subnets ?? null;
-
-  // A new split invalidates the page the reader was on.
-  useEffect(() => {
-    setPage((current) =>
-      current.pageIndex === 0 ? current : { ...current, pageIndex: 0 },
-    );
-  }, [subnets]);
-
-  function toggleSubnetMode(next: boolean) {
-    setSubnetMode(next);
-    // Carry the prefix across so the reading stays put while the split appears.
-    if (next) setDualMask(mask);
-    else setMask(dualMask);
+    setMode(next);
   }
 
   function loadExample() {
-    const example = EXAMPLES[exampleIndex.current % EXAMPLES.length];
-    exampleIndex.current += 1;
-    if (!example) return;
+    const index = exampleIndex.current[mode];
+    exampleIndex.current[mode] = index + 1;
 
-    setIp(example.ip);
-    setDualMask(String(example.mask));
-    setSubmask(subnetMode ? String(example.submask) : "");
-    // Off, the two fields collapse into one prefix — the same network.
-    setMask(String(subnetMode ? example.mask + example.submask : example.mask));
+    if (mode === "network") {
+      const example = NETWORK_EXAMPLES[index % NETWORK_EXAMPLES.length]!;
+      setIp(example.ip);
+      setNetworkMask(String(example.mask));
+    } else if (mode === "fixed") {
+      const example = FIXED_EXAMPLES[index % FIXED_EXAMPLES.length]!;
+      setIp(example.ip);
+      updateFixed({
+        mask: String(example.mask),
+        method: example.method,
+        ...fixedValuePatch(example.method, String(example.value)),
+      });
+    } else {
+      const example = VARIABLE_EXAMPLES[index % VARIABLE_EXAMPLES.length]!;
+      setIp(example.ip);
+      setVariable({
+        mask: String(example.mask),
+        requirements: example.requirements.map((requirement) =>
+          newRequirement(
+            t(`tools.ipv4Calculator.vlsm.sampleNames.${requirement.name}`),
+            String(requirement.hosts),
+          ),
+        ),
+      });
+    }
   }
 
   function clearAll() {
     setIp("");
-    setMask("");
-    setDualMask("");
-    setSubmask("");
-    setSubnetMode(false);
-    exampleIndex.current = 0;
+    setNetworkMask("");
+    setFixed(EMPTY_FIXED_LENGTH);
+    setVariable(emptyVariableLength());
+    setConfirmClear(false);
+    exampleIndex.current = { network: 0, fixed: 0, variable: 0 };
   }
 
+  /** The segment list is a draft the student built row by row: ask first. */
+  function requestClear() {
+    if (hasTypedRequirements(variable)) setConfirmClear(true);
+    else clearAll();
+  }
+
+  const typedSegments = variable.requirements.filter(
+    (row) => row.name.trim() !== "" || row.hosts !== "",
+  ).length;
+  const hasInput =
+    ip !== "" ||
+    networkMask !== "" ||
+    fixed.mask !== "" ||
+    fixed.submask !== "" ||
+    fixed.subnets !== "" ||
+    fixed.hosts !== "" ||
+    variable.mask !== "" ||
+    typedSegments > 0;
+
+  const { result, error } =
+    mode === "network"
+      ? network
+      : mode === "fixed"
+        ? fixedOutcome
+        : {
+            result: variableOutcome.result?.network ?? null,
+            error: variableOutcome.error,
+          };
+
   return (
-    <div className="flex w-full flex-col gap-6 mt-16">
+    <div className="mt-16 flex w-full flex-col gap-6">
       <IPv4CalculatorActions
         onLoadExample={loadExample}
         onGenerateExercises={() => setExercisesOpen(true)}
-        onClear={clearAll}
+        onClear={requestClear}
+        clearPending={confirmClear}
       />
       <ExerciseGeneratorDialog
         open={exercisesOpen}
@@ -184,668 +228,223 @@ export function IPv4Calculator() {
         toolTitle={t("tools.ipv4Calculator.title")}
         generator={generateIpv4Exercises}
       />
+      <ClearDialog
+        open={confirmClear}
+        onOpenChange={setConfirmClear}
+        segments={typedSegments}
+        onConfirm={clearAll}
+      />
 
       <Card className="w-full bg-sidebar">
-      <CardHeader className="text-center">
-        <CardTitle>{t("tools.ipv4Calculator.title")}</CardTitle>
-        <CardDescription>{t("tools.ipv4Calculator.subtitle")}</CardDescription>
-        <CardAction>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("tools.ipv4Calculator.intro")}
-                />
-              }
-            >
-              <Info />
-            </TooltipTrigger>
-            <TooltipContent side="right" className="max-w-xs text-left">
-              <p>{t("tools.ipv4Calculator.intro")}</p>
-            </TooltipContent>
-          </Tooltip>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-6">
-
-        <div className="flex justify-between items-center">
-          <Tooltip>
-            <TooltipTrigger render={
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={clearAll}
-                disabled={!ip && !mask && !submask}
+        <CardHeader className="text-center">
+          <CardTitle>{t("tools.ipv4Calculator.title")}</CardTitle>
+          <CardDescription>{t("tools.ipv4Calculator.subtitle")}</CardDescription>
+          <CardAction>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("tools.ipv4Calculator.intro")}
+                  />
+                }
               >
-                <Trash2 />
-                {t("tools.ipv4Calculator.actions.clear")}
-              </Button>
-            } />
-          <TooltipContent><Kbd>ESC</Kbd></TooltipContent>
-          </Tooltip>
+                <Info />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs text-left">
+                <p>{t("tools.ipv4Calculator.intro")}</p>
+              </TooltipContent>
+            </Tooltip>
+          </CardAction>
+        </CardHeader>
 
-        <div>
-          <Field orientation="horizontal">
-            <FieldLabel htmlFor={subnetModeId}>
-              {t("tools.ipv4Calculator.enableSubnets")}
-            </FieldLabel>
-            <Switch
-              id={subnetModeId}
-              checked={subnetMode}
-              onCheckedChange={toggleSubnetMode}
-            />
-          </Field>
+        <CardContent className="flex flex-col gap-6">
+          <Tabs
+            value={mode}
+            onValueChange={(next) => changeMode(next as Mode)}
+            className="items-center"
+          >
+            <TabsList aria-label={t("tools.ipv4Calculator.modes.label")}>
+              <TabsTrigger value="network">
+                {t("tools.ipv4Calculator.modes.network")}
+              </TabsTrigger>
+              <span
+                aria-hidden
+                className="pr-1 pl-3 text-xs font-medium text-muted-foreground"
+              >
+                {t("tools.ipv4Calculator.modes.subnets")}
+              </span>
+              <TabsTrigger value="fixed">
+                {t("tools.ipv4Calculator.modes.fixed")}
+              </TabsTrigger>
+              <TabsTrigger value="variable">
+                {t("tools.ipv4Calculator.modes.variable")}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <div className="flex items-center justify-between">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={requestClear}
+                    disabled={!hasInput}
+                  >
+                    <Trash2 />
+                    {t("tools.ipv4Calculator.actions.clear")}
+                  </Button>
+                }
+              />
+              <TooltipContent>
+                <Kbd>ESC</Kbd>
+              </TooltipContent>
+            </Tooltip>
+
+            {mode !== "network" && (
+              <Field orientation="horizontal" className="w-auto">
+                <FieldLabel htmlFor={subnetZeroId}>
+                  {t("tools.ipv4Calculator.useSubnetZero")}
+                </FieldLabel>
+                <Switch
+                  id={subnetZeroId}
+                  checked={useSubnetZero}
+                  onCheckedChange={setUseSubnetZero}
+                />
+              </Field>
+            )}
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-end justify-center gap-2">
-          <Field className="w-64">
-            <FieldLabel htmlFor={ipId}>
-              {t("tools.ipv4Calculator.ipAddress")}
-            </FieldLabel>
-            <Input
-              id={ipId}
-              inputMode="numeric"
-              spellCheck={false}
-              autoComplete="off"
-              placeholder={t("tools.ipv4Calculator.ipPlaceholder")}
-              value={ip}
-              onChange={(event) => setIp(event.target.value)}
-              aria-invalid={ip !== "" && !isValidIpv4(ip)}
-              className="h-10 text-center font-mono text-lg text-tertiary-ink"
-            />
-          </Field>
+          {mode === "fixed" && (
+            <div className="flex justify-center">
+              <FixedMethodSelect state={fixed} onChange={updateFixed} />
+            </div>
+          )}
 
-          <Separator>/</Separator>
+          <div className="flex flex-wrap items-end justify-center gap-2">
+            <Field className="w-64">
+              <FieldLabel htmlFor={ipId}>
+                {t("tools.ipv4Calculator.ipAddress")}
+              </FieldLabel>
+              <Input
+                id={ipId}
+                inputMode="numeric"
+                spellCheck={false}
+                autoComplete="off"
+                placeholder={t("tools.ipv4Calculator.ipPlaceholder")}
+                value={ip}
+                onChange={(event) => setIp(event.target.value)}
+                aria-invalid={ip !== "" && !isValidIpv4(ip)}
+                className="h-10 text-center font-mono text-lg text-tertiary-ink"
+              />
+            </Field>
 
-          {subnetMode ? (
-            <>
-              <Separator>(</Separator>
+            <CidrGlyph>/</CidrGlyph>
+
+            {mode === "network" && (
               <PrefixField
-                id={maskId}
+                id={networkMaskId}
                 label={t("tools.ipv4Calculator.mask")}
-                value={dualMask}
-                onValueChange={setDualMask}
+                value={networkMask}
+                onValueChange={setNetworkMask}
                 max={32}
                 inkClassName="text-secondary-ink"
               />
-              <Separator>+</Separator>
-              <PrefixField
-                id={submaskId}
-                label={t("tools.ipv4Calculator.submask")}
-                value={submask}
-                onValueChange={setSubmask}
-                max={Math.max(1, 32 - (Number(dualMask) || 0))}
-                inkClassName="text-quaternary-ink"
+            )}
+            {mode === "fixed" && (
+              <FixedLengthInputs state={fixed} onChange={updateFixed} />
+            )}
+            {mode === "variable" && (
+              <VariableMaskField state={variable} onChange={updateVariable} />
+            )}
+          </div>
+
+          {mode === "fixed" &&
+            fixedOutcome.derivation &&
+            fixed.method !== "bits" && (
+              <DerivationNote
+                derivation={fixedOutcome.derivation}
+                method={fixed.method}
+                needed={fixed.method === "subnets" ? fixed.subnets : fixed.hosts}
+                useSubnetZero={useSubnetZero}
               />
-              <Separator>)</Separator>
-            </>
-          ) : (
-            <PrefixField
-              id={maskId}
-              label={t("tools.ipv4Calculator.mask")}
-              value={mask}
-              onValueChange={setMask}
-              max={32}
-              inkClassName="text-secondary-ink"
-            />
+            )}
+
+          {mode === "variable" && (
+            <RequirementsEditor state={variable} onChange={updateVariable} />
           )}
-        </div>
 
-        {error && (
-          <p role="alert" className="text-center text-xs text-destructive">
-            {error}
-          </p>
-        )}
-
-        <section className="flex flex-col gap-2">
-          <h3 className="text-base font-semibold">
-            {t("tools.ipv4Calculator.results")}
-          </h3>
-          {result ? (
-            <ResultPanel result={result} />
-          ) : (
-            <SkeletonPanel subnetMode={subnetMode} />
+          {error && (
+            <p role="alert" className="text-center text-xs text-destructive">
+              {error}
+            </p>
           )}
-        </section>
 
-      </CardContent>
+          <section className="flex flex-col gap-2">
+            <h3 className="text-base font-semibold">
+              {t("tools.ipv4Calculator.results")}
+            </h3>
+            {result ? (
+              <ResultPanel result={result} />
+            ) : (
+              <SkeletonPanel subnetMode={mode === "fixed"} />
+            )}
+          </section>
+        </CardContent>
       </Card>
 
-      {subnets && subnets.length > 0 && result && (
-        <SubnetsSection
-          result={result}
-          subnets={subnets}
-          page={page}
-          onPageChange={setPage}
+      {mode === "fixed" && fixedOutcome.result?.subnets && (
+        <FixedSubnetsSection
+          result={fixedOutcome.result}
+          useSubnetZero={useSubnetZero}
         />
       )}
+      {mode === "variable" && variableOutcome.result && (
+        <VariableAllocationSection result={variableOutcome.result} />
+      )}
+
+      <ToolFoundation foundation={IPV4_CALCULATOR_FOUNDATION} className="mt-4" />
     </div>
   );
 }
 
-/** The `/`, `(`, `+`, `)` glyphs that make the mask read like CIDR notation. */
-function Separator({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden
-      className="pb-2 font-mono text-2xl font-bold text-muted-foreground select-none"
-    >
-      {children}
-    </span>
-  );
-}
-
-function PrefixField({
-  id,
-  label,
-  value,
-  onValueChange,
-  max,
-  inkClassName,
+/** Clearing throws away the segment list, which took a while to type. */
+function ClearDialog({
+  open,
+  onOpenChange,
+  segments,
+  onConfirm,
 }: {
-  id: string;
-  label: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  max: number;
-  /** Brand ink for the readout, matching the row this field feeds. */
-  inkClassName: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  segments: number;
+  onConfirm: () => void;
 }) {
-  return (
-    <Field className="w-28">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NumberInput
-        id={id}
-        min={0}
-        max={max}
-        value={value}
-        onValueChange={onValueChange}
-        className="h-10"
-        inputClassName={cn("text-center font-mono text-lg", inkClassName)}
-      />
-    </Field>
-  );
-}
-
-/** One label/value line of a readout. */
-type Row = {
-  label: string;
-  value: React.ReactNode;
-  /** Brand ink for the value cell. */
-  ink?: string;
-  /** Long values (reverse DNS, IPv6) that need to shrink rather than overflow. */
-  small?: boolean;
-};
-
-function ReadoutTable({ rows }: { rows: Row[] }) {
-  return (
-    <Table>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.label} className="hover:bg-transparent">
-            <TableCell className="w-1/3 px-3 font-medium text-muted-foreground">
-              {row.label}
-            </TableCell>
-            <TableCell
-              className={cn(
-                "px-3 font-mono whitespace-normal",
-                row.small && "text-xs",
-                row.ink,
-              )}
-            >
-              {row.value}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
-
-/** Why an address is not assignable, shown inline next to the value. */
-function InlineNote({ message }: { message: string }) {
-  return (
-    <span className="ml-2 inline-flex items-center gap-1 text-xs text-destructive italic">
-      <CircleX className="size-3.5 shrink-0" />
-      {message}
-    </span>
-  );
-}
-
-/**
- * The rows shared by the whole-network readout and every subnet card. The two
- * differ only in which addresses are called out as unusable, which is what
- * `firstSubnet`/`lastSubnet` say.
- */
-function useReadoutRows(
-  result: Ipv4Result,
-  { firstSubnet = false, lastSubnet = false } = {},
-): { main: Row[]; details: Row[] } {
-  const { t } = useTranslation();
-  const key = (name: string) => t(`tools.ipv4Calculator.fields.${name}`);
-  const hostInk = result.hasHosts ? "text-tertiary-ink" : "text-destructive";
-
-  const main: Row[] = [];
-  // Only worth a row when it differs from the network address it resolves to.
-  if (result.ipAddress !== result.networkAddress) {
-    main.push({
-      label: key("ipAddress"),
-      value: result.ipAddress,
-      ink: "text-tertiary-ink",
-    });
-  }
-  main.push({
-    label: key("netMask"),
-    value: result.netMask,
-    ink: "text-secondary-ink",
-  });
-  if (result.subMask && result.fullMask) {
-    main.push(
-      {
-        label: key("subMask"),
-        value: result.subMask,
-        ink: "text-quaternary-ink",
-      },
-      {
-        label: key("fullMask"),
-        value: `${result.fullMask} (/${result.prefix})`,
-        ink: "text-quaternary-ink",
-      },
-    );
-  }
-  main.push(
-    {
-      label: key("networkAddress"),
-      value: (
-        <>
-          {result.networkAddress}
-          {firstSubnet && (
-            <InlineNote message={t("tools.ipv4Calculator.firstSubnetReason")} />
-          )}
-        </>
-      ),
-      ink: firstSubnet ? "text-destructive" : "text-primary-ink",
-    },
-    {
-      label: key("broadcastAddress"),
-      value: (
-        <>
-          {result.broadcastAddress}
-          {lastSubnet && (
-            <InlineNote message={t("tools.ipv4Calculator.lastSubnetReason")} />
-          )}
-        </>
-      ),
-      ink: lastSubnet ? "text-destructive" : "text-primary-ink",
-    },
-    {
-      label: key("ipClass"),
-      value: `${result.ipClass} (${IP_CLASS_RANGES[result.ipClass]})`,
-    },
-  );
-  if (result.hasHosts) {
-    main.push({
-      label: key("ipRange"),
-      value: `${result.firstHost} — ${result.lastHost}`,
-      ink: "text-tertiary-ink",
-    });
-  }
-
-  const invalidRange = result.hasHosts ? null : (
-    <InlineNote message={t("tools.ipv4Calculator.invalidHostRange")} />
-  );
-
-  const details: Row[] = [
-    {
-      label: key("firstHost"),
-      value: (
-        <>
-          {result.firstHost}
-          {invalidRange}
-        </>
-      ),
-      ink: hostInk,
-    },
-    {
-      label: key("lastHost"),
-      value: (
-        <>
-          {result.lastHost}
-          {invalidRange}
-        </>
-      ),
-      ink: hostInk,
-    },
-    {
-      label: key("totalHosts"),
-      value: result.totalHosts.toLocaleString(),
-      ink: "text-primary-ink",
-    },
-    {
-      label: key("wildcardMask"),
-      value: result.wildcardMask,
-      ink: "text-secondary-ink",
-    },
-    { label: key("inAddrArpa"), value: result.inAddrArpa, small: true },
-    { label: key("ipv6Mapped"), value: result.ipv6Mapped, small: true },
-  ];
-
-  return { main, details };
-}
-
-function ResultPanel({ result }: { result: Ipv4Result }) {
-  const { t } = useTranslation();
-  const { main, details } = useReadoutRows(result);
-
-  return (
-    <div className="overflow-hidden rounded-lg border bg-background">
-      <ReadoutTable rows={main} />
-      <DetailsCollapsible rows={details} />
-    </div>
-  );
-}
-
-/** The "show details" panel, shared by the network readout and every subnet. */
-function DetailsCollapsible({ rows }: { rows: Row[] }) {
   const { t } = useTranslation();
 
   return (
-    <Collapsible className="border-t">
-      <CollapsibleTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="w-full justify-start rounded-none px-3"
-          >
-            {t("tools.ipv4Calculator.showDetails")}
-            <ChevronDown className="ml-auto transition-transform group-data-panel-open/button:rotate-180" />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("tools.ipv4Calculator.clearDialog.title")}</DialogTitle>
+          <DialogDescription>
+            {t("tools.ipv4Calculator.clearDialog.description", { count: segments })}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" />}>
+            {t("tools.ipv4Calculator.clearDialog.cancel")}
+          </DialogClose>
+          <Button variant="destructive" onClick={onConfirm}>
+            <Trash2 />
+            {t("tools.ipv4Calculator.clearDialog.confirm")}
           </Button>
-        }
-      />
-      <CollapsibleContent>
-        <ReadoutTable rows={rows} />
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
-
-/** The shape of the answer, before there is an answer to put in it. */
-function SkeletonPanel({ subnetMode }: { subnetMode: boolean }) {
-  const { t } = useTranslation();
-  const key = (name: string) => t(`tools.ipv4Calculator.fields.${name}`);
-
-  const rows: Row[] = [
-    { label: key("ipAddress"), value: <Skeleton className="h-4 w-3/4" /> },
-    { label: key("netMask"), value: <Skeleton className="h-4 w-3/4" /> },
-    ...(subnetMode
-      ? [
-          { label: key("subMask"), value: <Skeleton className="h-4 w-3/4" /> },
-          { label: key("fullMask"), value: <Skeleton className="h-4 w-3/4" /> },
-        ]
-      : []),
-    { label: key("networkAddress"), value: <Skeleton className="h-4 w-3/4" /> },
-    {
-      label: key("broadcastAddress"),
-      value: <Skeleton className="h-4 w-3/4" />,
-    },
-    { label: key("ipClass"), value: <Skeleton className="h-4 w-3/4" /> },
-    { label: key("ipRange"), value: <Skeleton className="h-4 w-3/4" /> },
-  ];
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-lg border bg-background">
-        <ReadoutTable rows={rows} />
-      </div>
-      <p className="text-center text-xs text-muted-foreground">
-        {t("tools.ipv4Calculator.noData")}
-      </p>
-    </div>
-  );
-}
-
-/** One row of the subnet summary table. */
-type SubnetRow = {
-  index: number;
-  subnet: Ipv4Result;
-  isFirst: boolean;
-  isLast: boolean;
-  /** Neither subnet zero nor the all-ones subnet, and it has a host range. */
-  usable: boolean;
-};
-
-const subnetColumn = dataTableColumns<SubnetRow>();
-
-function SubnetsSection({
-  result,
-  subnets,
-  page,
-  onPageChange,
-}: {
-  result: Ipv4Result;
-  subnets: Ipv4Result[];
-  page: PaginationState;
-  onPageChange: (pagination: PaginationState) => void;
-}) {
-  const { t } = useTranslation();
-
-  const rows = useMemo<SubnetRow[]>(
-    () =>
-      subnets.map((subnet, index) => {
-        const isFirst = index === 0;
-        const isLast = index === subnets.length - 1;
-        return {
-          index,
-          subnet,
-          isFirst,
-          isLast,
-          usable: !isFirst && !isLast && subnet.hasHosts,
-        };
-      }),
-    [subnets],
-  );
-
-  const columns = useMemo(
-    () =>
-      subnetColumn.columns([
-        subnetColumn.display({
-          id: "index",
-          header: "#",
-          cell: ({ row }) => (
-            <span className="font-mono">{row.original.index}</span>
-          ),
-        }),
-        subnetColumn.display({
-          id: "network",
-          header: t("tools.ipv4Calculator.fields.networkAddress"),
-          cell: ({ row }) => (
-            <span
-              className={cn(
-                "font-mono",
-                row.original.isFirst ? "text-destructive" : "text-primary-ink",
-              )}
-            >
-              {row.original.subnet.networkAddress}
-            </span>
-          ),
-        }),
-        subnetColumn.display({
-          id: "range",
-          header: t("tools.ipv4Calculator.fields.ipRange"),
-          cell: ({ row }) => (
-            <span
-              className={cn(
-                "font-mono text-xs",
-                row.original.usable ? "text-tertiary-ink" : "text-destructive",
-              )}
-            >
-              {row.original.subnet.firstHost} — {row.original.subnet.lastHost}
-            </span>
-          ),
-        }),
-        subnetColumn.display({
-          id: "broadcast",
-          header: t("tools.ipv4Calculator.fields.broadcastAddress"),
-          cell: ({ row }) => (
-            <span
-              className={cn(
-                "font-mono",
-                row.original.isLast ? "text-destructive" : "text-primary-ink",
-              )}
-            >
-              {row.original.subnet.broadcastAddress}
-            </span>
-          ),
-        }),
-        subnetColumn.display({
-          id: "usable",
-          header: t("tools.ipv4Calculator.usable"),
-          cell: ({ row }) => <UsableMark usable={row.original.usable} />,
-        }),
-      ]),
-    [t],
-  );
-
-  return (
-    // Wider than the reading column: the split is a table, not prose. Only
-    // past `xl` is there room to break out without pushing the page sideways.
-    <Card className="w-full bg-sidebar xl:-mx-16 xl:w-[calc(100%+8rem)] mb-16">
-      <CardHeader>
-        <CardTitle>
-          {t("tools.ipv4Calculator.subnetsTitle", {
-            count: result.totalSubnets ?? subnets.length,
-          })}
-        </CardTitle>
-        {result.subnetsTruncated && (
-          <CardDescription>
-            {t("tools.ipv4Calculator.subnetsTruncated", {
-              listed: subnets.length,
-              total: (result.totalSubnets ?? subnets.length).toLocaleString(),
-            })}
-          </CardDescription>
-        )}
-      </CardHeader>
-
-      <CardContent>
-        <DataTable
-          columns={columns}
-          data={rows}
-          className="bg-background"
-          pagination={page}
-          onPaginationChange={onPageChange}
-          pageSizeOptions={SUBNET_PAGE_SIZES}
-          expandedContent={(row) => <SubnetDetails row={row} />}
-        />
-      </CardContent>
-    </Card>
-  );
-}
-
-function UsableMark({ usable }: { usable: boolean }) {
-  const { t } = useTranslation();
-  const label = t(`tools.ipv4Calculator.${usable ? "usableYes" : "usableNo"}`);
-
-  return (
-    <span
-      title={label}
-      className={cn(
-        "inline-flex items-center",
-        usable ? "text-tertiary-ink" : "text-destructive",
-      )}
-    >
-      {usable ? (
-        <CircleCheck className="size-4" />
-      ) : (
-        <CircleX className="size-4" />
-      )}
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
-
-/**
- * What the summary row leaves out, opened underneath it: the mask and class
- * the row is derived from, the host range spelled out end to end, and the
- * notations a student has to hand in (wildcard, reverse DNS, IPv6-mapped).
- */
-function SubnetDetails({ row }: { row: SubnetRow }) {
-  const { t } = useTranslation();
-  const key = (name: string) => t(`tools.ipv4Calculator.fields.${name}`);
-  const { subnet } = row;
-
-  const hostInk = subnet.hasHosts ? "text-tertiary-ink" : "text-destructive";
-  const invalidRange = subnet.hasHosts ? null : (
-    <InlineNote message={t("tools.ipv4Calculator.invalidHostRange")} />
-  );
-  const reason = row.isFirst
-    ? t("tools.ipv4Calculator.firstSubnetReason")
-    : row.isLast
-      ? t("tools.ipv4Calculator.lastSubnetReason")
-      : null;
-
-  const rows: Row[] = [
-    {
-      label: key("netMask"),
-      value: `${subnet.netMask} (/${subnet.prefix})`,
-      ink: "text-secondary-ink",
-    },
-    {
-      label: key("ipClass"),
-      value: `${subnet.ipClass} (${IP_CLASS_RANGES[subnet.ipClass]})`,
-    },
-    {
-      label: key("firstHost"),
-      value: (
-        <>
-          {subnet.firstHost}
-          {invalidRange}
-        </>
-      ),
-      ink: hostInk,
-    },
-    {
-      label: key("lastHost"),
-      value: (
-        <>
-          {subnet.lastHost}
-          {invalidRange}
-        </>
-      ),
-      ink: hostInk,
-    },
-    {
-      label: key("totalHosts"),
-      value: subnet.totalHosts.toLocaleString(),
-      ink: "text-primary-ink",
-    },
-    {
-      label: key("wildcardMask"),
-      value: subnet.wildcardMask,
-      ink: "text-secondary-ink",
-    },
-    { label: key("inAddrArpa"), value: subnet.inAddrArpa, small: true },
-    { label: key("ipv6Mapped"), value: subnet.ipv6Mapped, small: true },
-  ];
-
-  return (
-    <div className="border-t px-3 py-2">
-      <p className="flex flex-wrap items-center gap-2 pb-1">
-        <span className="font-medium">
-          {t("tools.ipv4Calculator.subnetLabel", { index: row.index })}
-        </span>
-        <span className="font-mono text-xs text-muted-foreground">
-          {subnet.networkAddress}/{subnet.prefix}
-        </span>
-        {reason && (
-          <span className="text-xs text-destructive italic">— {reason}</span>
-        )}
-      </p>
-      <ReadoutTable rows={rows} />
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

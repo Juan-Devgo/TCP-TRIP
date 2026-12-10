@@ -2,11 +2,15 @@ import { describe, expect, test } from "bun:test";
 import type { TFunction } from "i18next";
 
 import { generateIpv4Exercises } from "@/features/ipv4-calculator/exercises/ipv4Exercises";
+import { bitsForHosts, bitsForSubnets } from "@/features/ipv4-calculator/lib/flsm";
 import {
   calculateIpv4,
+  formatIpv4,
   isValidIpv4,
+  maskFromPrefix,
   parseIpv4,
 } from "@/features/ipv4-calculator/lib/ipv4";
+import { allocateVlsm } from "@/features/ipv4-calculator/lib/vlsm";
 import { DIFFICULTIES, type Difficulty } from "@/lib/exercises/utils";
 
 /** Serializes key and interpolation values so the test can read them back. */
@@ -20,7 +24,27 @@ type Statement = {
   prefix: number;
   submask: number;
   index: number;
+  /** Requirement statements only. */
+  needed?: number;
+  segments?: string;
 };
+
+const KEY = "tools.ipv4Calculator.exercises";
+
+/** Statements about a requirement, not about one address inside its block. */
+const REQUIREMENT_KEYS = new Set([
+  `${KEY}.bitsForSubnets`,
+  `${KEY}.bitsForHosts`,
+  `${KEY}.vlsmAllocation`,
+]);
+
+/** The segments a VLSM statement lists, read back out of the mock `t`. */
+function readSegments(segments: string): { name: string; hosts: number }[] {
+  return segments.split(", ").map((segment) => {
+    const { name, count } = JSON.parse(segment) as { name: string; count: number };
+    return { name, hosts: count };
+  });
+}
 
 function generate(difficulty: Difficulty, count: number) {
   return generateIpv4Exercises({ difficulty, count, t });
@@ -31,6 +55,14 @@ function readStatement(prompt: string): Statement {
 }
 
 describe("generateIpv4Exercises", () => {
+  test("medium and hard sheets include the requirement statements", () => {
+    const keys = (difficulty: Difficulty) =>
+      new Set(generate(difficulty, 200).map((e) => readStatement(e.prompt).key));
+    expect(keys("medium").has(`${KEY}.bitsForSubnets`)).toBe(true);
+    expect(keys("medium").has(`${KEY}.bitsForHosts`)).toBe(true);
+    expect(keys("hard").has(`${KEY}.vlsmAllocation`)).toBe(true);
+  });
+
   test("returns exactly the requested number of exercises", () => {
     for (const count of [1, 7, 50]) {
       expect(generate("hard", count)).toHaveLength(count);
@@ -56,7 +88,8 @@ describe("generateIpv4Exercises", () => {
       expect(readStatement(exercise.prompt).submask).toBe(0);
     }
     for (const exercise of generate("hard", 40)) {
-      const { mask, submask, prefix } = readStatement(exercise.prompt);
+      const { key, mask, submask, prefix } = readStatement(exercise.prompt);
+      if (REQUIREMENT_KEYS.has(key)) continue;
       expect(submask).toBeGreaterThanOrEqual(2);
       expect(prefix).toBe(mask + submask);
       // Two bits of host left is what keeps a subnet assignable.
@@ -67,7 +100,9 @@ describe("generateIpv4Exercises", () => {
   test("a host statement never hands the student its own answer", () => {
     for (const difficulty of ["easy", "medium"] as const) {
       for (const exercise of generate(difficulty, 60)) {
-        const { ip, mask } = readStatement(exercise.prompt);
+        const { key, ip, mask } = readStatement(exercise.prompt);
+        // A requirement statement names the network on purpose.
+        if (REQUIREMENT_KEYS.has(key)) continue;
         const result = calculateIpv4(ip, mask);
         // Two addresses of clearance at each end: the network, the broadcast
         // and both ends of the usable range must all be worked out, not read
@@ -83,7 +118,13 @@ describe("generateIpv4Exercises", () => {
   });
 
   test("a subnetting statement names a real network address", () => {
-    for (const exercise of generate("hard", 40)) {
+    const requirementStatements = generate("medium", 60)
+      .map((exercise) => exercise.prompt)
+      .filter((prompt) => REQUIREMENT_KEYS.has(readStatement(prompt).key));
+    for (const exercise of [
+      ...generate("hard", 40),
+      ...requirementStatements.map((prompt) => ({ prompt })),
+    ]) {
       const { ip, mask } = readStatement(exercise.prompt);
       expect(calculateIpv4(ip, mask).networkAddress).toBe(ip);
     }
@@ -126,6 +167,39 @@ describe("generateIpv4Exercises", () => {
               `${result.subnets?.[index]?.networkAddress}/${result.prefix}`,
             );
             break;
+          case `${KEY}.bitsForSubnets`:
+          case `${KEY}.bitsForHosts`: {
+            const { needed = 0 } = readStatement(exercise.prompt);
+            const derived =
+              key === `${KEY}.bitsForSubnets`
+                ? bitsForSubnets(mask, needed)
+                : bitsForHosts(mask, needed);
+            expect(JSON.parse(exercise.answer)).toEqual({
+              key: `${KEY}.bitsAnswer`,
+              ...derived,
+              fullMask: formatIpv4(maskFromPrefix(derived.prefix)),
+            });
+            break;
+          }
+          case `${KEY}.vlsmAllocation`: {
+            const { segments = "" } = readStatement(exercise.prompt);
+            const requirements = readSegments(segments);
+            const allocation = allocateVlsm(ip, mask, requirements, {
+              useSubnetZero: true,
+            });
+            // Listed in the statement's order, one `name: network/prefix` each.
+            expect(exercise.answer).toBe(
+              requirements
+                .map((requirement) => {
+                  const block = allocation.allocations.find(
+                    (a) => a.name === requirement.name,
+                  );
+                  return `${requirement.name}: ${block?.subnet.networkAddress}/${block?.subnet.prefix}`;
+                })
+                .join("; "),
+            );
+            break;
+          }
           default:
             expect(exercise.answer.length).toBeGreaterThan(0);
         }

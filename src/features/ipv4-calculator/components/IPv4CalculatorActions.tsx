@@ -11,10 +11,17 @@ export function IPv4CalculatorActions({
   onLoadExample,
   onGenerateExercises,
   onClear,
+  clearPending = false,
 }: {
   onLoadExample: () => void;
   onGenerateExercises: () => void;
   onClear: () => void;
+  /**
+   * While the clear confirmation is open. `ESC` both dismisses that dialog
+   * and is this action's shortcut: without this the same key press would
+   * close the dialog and open it again.
+   */
+  clearPending?: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -36,6 +43,7 @@ export function IPv4CalculatorActions({
       label: t("tools.ipv4Calculator.actions.clear"),
       icon: <Trash2 />,
       destructive: true,
+      disabled: clearPending,
       shortcut: { key: "Escape" },
       onSelect: onClear,
     },

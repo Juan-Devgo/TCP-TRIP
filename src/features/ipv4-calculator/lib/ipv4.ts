@@ -26,20 +26,61 @@ export type Ipv4ErrorCode =
   /** The network mask is not an integer prefix in 0–32. */
   | "invalidMask"
   /** The added bits do not fit in what the network mask leaves free. */
-  | "invalidSubmask";
+  | "invalidSubmask"
+  /** A required number of subnets that is not a positive integer. */
+  | "invalidSubnetCount"
+  /** A required number of hosts that is not a positive integer. */
+  | "invalidHostCount"
+  /** More subnets were asked for than the free bits can make. */
+  | "subnetsDoNotFit"
+  /** More hosts per subnet were asked for than one subnet can hold. */
+  | "hostsDoNotFit"
+  /** A variable-length split with no requirement to allocate. */
+  | "vlsmEmpty"
+  /** One requirement alone needs a block bigger than the network allows. */
+  | "vlsmHostsTooLarge"
+  /** Every requirement fits on its own, but not all of them together. */
+  | "vlsmNoSpace";
 
 /** Carries a code instead of a message: the component owns the translated copy. */
 export class Ipv4Error extends Error {
   readonly code: Ipv4ErrorCode;
   /** The offending value or the bound that was exceeded, for the placeholder. */
   readonly detail: string;
+  /**
+   * Every value the message names, for errors that need more than one
+   * placeholder (the requirement's name, the hosts it asked for, the limit).
+   */
+  readonly params: Readonly<Record<string, string | number>>;
 
-  constructor(code: Ipv4ErrorCode, detail = "") {
+  constructor(
+    code: Ipv4ErrorCode,
+    detail = "",
+    params: Record<string, string | number> = {},
+  ) {
     super(`${code}: ${detail}`);
     this.name = "Ipv4Error";
     this.code = code;
     this.detail = detail;
+    this.params = params;
   }
+}
+
+/**
+ * How a split treats subnet zero (every subnet bit 0) and the all-ones subnet
+ * (every subnet bit 1). RFC 950, section 2.1 sets them aside, which is the
+ * classic rule the course teaches; RFC 1878 and RFC 1812, section 4.2.2.11 allow
+ * them, which is current practice. Off by default: the classic rule.
+ */
+export type SubnetOptions = { useSubnetZero?: boolean };
+
+/** Whether subnet `index` of a split is set aside under the classic rule. */
+export function isReservedSubnet(
+  index: number,
+  totalSubnets: number,
+  { useSubnetZero = false }: SubnetOptions = {},
+): boolean {
+  return !useSubnetZero && (index === 0 || index === totalSubnets - 1);
 }
 
 /**
@@ -68,7 +109,7 @@ export type Ipv4Result = {
   /** First and last assignable address of the usable range. */
   firstHost: string;
   lastHost: string;
-  /** `false` when the prefix leaves no room for two distinct hosts. */
+  /** `false` when not a single address is assignable (`totalHosts` is 0). */
   hasHosts: boolean;
   totalHosts: number;
   totalSubnets: number | null;
@@ -154,6 +195,8 @@ export function ipClassOf(address: number): IpClass {
  * @param submask bits added to the mask, taken from the host part, to make
  *                subnets. Omitted (or `0`) means no subnetting, and `subnets`
  *                comes back `null`.
+ * @param options whether subnet zero and the all-ones subnet are usable; only
+ *                read when subnetting.
  *
  * @throws Ipv4Error `invalidIp` | `invalidMask` | `invalidSubmask`
  */
@@ -161,6 +204,7 @@ export function calculateIpv4(
   ip: string,
   mask: number,
   submask?: number,
+  { useSubnetZero = false }: SubnetOptions = {},
 ): Ipv4Result {
   const address = parseIpv4(ip);
   if (!isValidMask(mask)) throw new Ipv4Error("invalidMask", String(mask));
@@ -182,12 +226,15 @@ export function calculateIpv4(
   const hostsPerBlock = Math.max(0, 2 ** (32 - prefix) - 2);
   const totalSubnets = added === 0 ? null : 2 ** added;
 
-  // Subnet zero and the all-ones subnet are excluded by the classic rule the
-  // course teaches, which is also why a /x + 1 split has no usable range.
-  const totalHosts =
+  // Under the classic rule subnet zero and the all-ones subnet are excluded,
+  // which is also why a /x + 1 split has no usable range.
+  const usableSubnets =
     totalSubnets === null
-      ? hostsPerBlock
-      : hostsPerBlock * Math.max(0, totalSubnets - 2);
+      ? 1
+      : useSubnetZero
+        ? totalSubnets
+        : Math.max(0, totalSubnets - 2);
+  const totalHosts = hostsPerBlock * usableSubnets;
 
   const [firstHost, lastHost] = usableRange({
     address,
@@ -196,6 +243,7 @@ export function calculateIpv4(
     networkAddress,
     broadcastAddress,
     totalSubnets,
+    useSubnetZero,
   });
 
   return {
@@ -210,7 +258,9 @@ export function calculateIpv4(
     prefix,
     firstHost: formatIpv4(firstHost),
     lastHost: formatIpv4(lastHost),
-    hasHosts: firstHost < lastHost,
+    // Not `firstHost < lastHost`: a split into /31s spans a range that looks
+    // valid end to end while each subnet holds no host at all.
+    hasHosts: totalHosts > 0,
     totalHosts,
     totalSubnets,
     inAddrArpa: inAddrArpaOf(ip),
@@ -226,8 +276,9 @@ export function calculateIpv4(
 
 /**
  * The assignable range. Without subnetting it is the block itself; with
- * subnetting it spans the usable subnets, so it starts inside subnet 1 and
- * ends inside the second-to-last one.
+ * subnetting it spans the usable subnets: under the classic rule it starts
+ * inside subnet 1 and ends inside the second-to-last one, with subnet zero
+ * allowed it starts inside subnet 0 and ends inside the last one.
  */
 function usableRange({
   address,
@@ -236,6 +287,7 @@ function usableRange({
   networkAddress,
   broadcastAddress,
   totalSubnets,
+  useSubnetZero,
 }: {
   address: number;
   baseMask: number;
@@ -243,6 +295,7 @@ function usableRange({
   networkAddress: number;
   broadcastAddress: number;
   totalSubnets: number | null;
+  useSubnetZero: boolean;
 }): [first: number, last: number] {
   if (totalSubnets === null) {
     return [networkAddress + 1, broadcastAddress - 1];
@@ -250,6 +303,10 @@ function usableRange({
 
   const parentNetwork = (address & baseMask) >>> 0;
   const blockSize = 2 ** (32 - prefix);
+  if (useSubnetZero) {
+    // Subnet 0's network + 1 … subnet (n-1)'s broadcast - 1.
+    return [parentNetwork + 1, parentNetwork + totalSubnets * blockSize - 2];
+  }
   // Subnet 1's network + 1 … subnet (n-2)'s broadcast - 1. When there are
   // fewer than four subnets these cross over, and `hasHosts` reports false.
   return [
