@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { tabButtonId, tabPanelId } from "@/components/layouts/TabBar";
 import { TabScopeProvider, useTabs } from "@/context/TabsProvider";
 import { AsciiConverter } from "@/features/ascii-converter";
+import { Base64Converter } from "@/features/base64-converter";
 import { AssignExercise, MyCourses } from "@/features/classroom";
 import { HeaderDecoder } from "@/features/header-decoder";
 import { HashCalculator } from "@/features/hash-calculator";
@@ -34,6 +35,7 @@ import { PlaceholderPage } from "@/pages/PlaceholderPage";
 const PAGE_COMPONENTS: Partial<Record<PagePath, ComponentType>> = {
   "/tools/converters/number-bases": NumberBaseConverter,
   "/tools/converters/ascii": AsciiConverter,
+  "/tools/converters/base64": Base64Converter,
   "/tools/calculators/ipv4": IPv4Calculator,
   "/tools/calculators/fragmentation": IPv4Fragmentation,
   "/tools/calculators/checksum": IPv4Checksum,

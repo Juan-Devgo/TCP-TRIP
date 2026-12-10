@@ -84,6 +84,11 @@ export const NAVIGATION = [
             titleKey: "sidebar.converters.ascii",
             page: true,
           },
+          {
+            segment: "base64",
+            titleKey: "sidebar.converters.base64",
+            page: true,
+          },
         ],
       },
       {

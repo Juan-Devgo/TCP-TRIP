@@ -19,6 +19,8 @@ import type { PagePath } from "@/config/navigation";
 export const PAGE_LAYOUT: Record<PagePath, string> = {
   "/tools/converters/number-bases": "max-w-[42em] px-6",
   "/tools/converters/ascii": "max-w-[42em] px-6",
+  // Wide enough for the breakdown table: 24 bits and 4 sextets per row.
+  "/tools/converters/base64": "max-w-4xl px-6",
   "/tools/calculators/ipv4": "max-w-[42em] px-6",
   "/tools/calculators/fragmentation": "max-w-6xl px-6",
   "/tools/calculators/checksum": "max-w-6xl px-6",
