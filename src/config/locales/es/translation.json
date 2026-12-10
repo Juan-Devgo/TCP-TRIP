@@ -1229,9 +1229,9 @@
       "calculators": "Calculadoras"
     },
     "converters": {
-      "numberBases": "Conversor de Bases Numéricas",
-      "ascii": "Conversor ASCII",
-      "base64": "Codificador Base64"
+      "numberBases": "Bases Numéricas",
+      "ascii": "ASCII y Unicode",
+      "base64": "Base64"
     },
     "theory": {
       "presentations": "Presentaciones de Teoría"
@@ -1249,7 +1249,7 @@
       "user": "Usuario"
     },
     "calculators": {
-      "ipv4": "Calculadora IPv4",
+      "ipv4": "IPv4 Redes y Subredes",
       "fragmentation": "Fragmentación IPv4",
       "checksum": "Checksum IPv4",
       "hash": "Hash SHA"
