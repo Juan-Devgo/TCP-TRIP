@@ -45,6 +45,9 @@ export type ToolAction = {
 type ToolActionsStore = {
   actionsByTab: Record<string, ToolAction[]>;
   publish: (tabId: string, actions: ToolAction[] | null) => void;
+  /** Tabs whose tool renders a theoretical foundation section. */
+  foundationTabs: Record<string, true>;
+  setFoundation: (tabId: string, present: boolean) => void;
 };
 
 const ToolActionsContext = createContext<ToolActionsStore | null>(null);
@@ -68,7 +71,22 @@ export function ToolActionsProvider({ children }: { children: React.ReactNode })
     });
   }, []);
 
-  const value = useMemo(() => ({ actionsByTab, publish }), [actionsByTab, publish]);
+  const [foundationTabs, setFoundationTabs] = useState<Record<string, true>>({});
+
+  const setFoundation = useCallback((tabId: string, present: boolean) => {
+    setFoundationTabs((current) => {
+      if (present === tabId in current) return current;
+      const next = { ...current };
+      if (present) next[tabId] = true;
+      else delete next[tabId];
+      return next;
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({ actionsByTab, publish, foundationTabs, setFoundation }),
+    [actionsByTab, publish, foundationTabs, setFoundation],
+  );
 
   return <ToolActionsContext value={value}>{children}</ToolActionsContext>;
 }
@@ -79,6 +97,29 @@ function useStore(): ToolActionsStore {
     throw new Error("Tool actions must be used inside <ToolActionsProvider>");
   }
   return store;
+}
+
+/**
+ * Whether the tab on screen has a theoretical foundation to jump to. Kept
+ * apart from the actions on purpose: the foundation is declared by rendering
+ * `<ToolFoundation>`, so a tool cannot forget its button, and the toolbar
+ * shows it as its own button instead of folding it into the actions menu.
+ */
+export function useTabHasFoundation(tabId: string | null): boolean {
+  const { foundationTabs } = useStore();
+  return tabId !== null && tabId in foundationTabs;
+}
+
+/** Called by `<ToolFoundation>`: registers the section for the toolbar button while it is mounted. */
+export function useRegisterFoundation(): void {
+  const tabId = useTabId();
+  const { setFoundation } = useStore();
+
+  useEffect(() => {
+    if (!tabId) return;
+    setFoundation(tabId, true);
+    return () => setFoundation(tabId, false);
+  }, [tabId, setFoundation]);
 }
 
 /** What the toolbar renders for the tab currently on screen. */

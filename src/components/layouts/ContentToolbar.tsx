@@ -1,12 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenText, ChevronDown } from "lucide-react";
 
 import { AppBreadcrumb } from "@/components/common/AppBreadcrumb";
+import { scrollToFoundation } from "@/components/common/ToolFoundation";
 import { useTabs } from "@/context/TabsProvider";
 import {
   shortcutKeys,
   shortcutLabel,
   useTabActions,
+  useTabHasFoundation,
   useToolActionShortcuts,
 } from "@/context/ToolActionsProvider";
 import type { ActionShortcut } from "@/context/ToolActionsProvider";
@@ -64,9 +66,34 @@ export function ContentToolbar() {
       <AppBreadcrumb className="min-w-0 flex-1 overflow-hidden" />
 
       <div className="flex shrink-0 items-center gap-2">
+        <FoundationButton tabId={activeTabId} />
         <ToolActions tabId={activeTabId} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Shown for every tool that renders `<ToolFoundation>`: it scrolls the view
+ * down to the section. A button of its own, next to the tool's actions, so it
+ * is one click away on every tool instead of buried in the actions menu.
+ */
+function FoundationButton({ tabId }: { tabId: string | null }) {
+  const { t } = useTranslation();
+  const hasFoundation = useTabHasFoundation(tabId);
+  if (!hasFoundation) return null;
+
+  return (
+    <Button
+      variant="outline"
+      size="default"
+      onClick={() => scrollToFoundation(tabId)}
+      aria-label={t("foundation.show")}
+      title={t("foundation.show")}
+    >
+      <BookOpenText />
+      <span className="hidden sm:inline">{t("foundation.button")}</span>
+    </Button>
   );
 }
 
