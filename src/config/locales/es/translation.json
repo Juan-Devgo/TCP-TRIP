@@ -27,6 +27,24 @@
       },
       "exercises": {
         "prompt": "Convierte {{value}} de {{from}} a {{to}}."
+      },
+      "foundation": {
+        "positional": {
+          "title": "Notación posicional",
+          "body": "Cada dígito vale su símbolo multiplicado por una potencia de la base, según su posición: en binario `1011` = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11. Cambiar de base no cambia el número, solo cómo se escribe.\n\nEn los diagramas de los RFC el bit más significativo va a la izquierda y se numera 0, y los números de varios bytes se transmiten empezando por ese extremo."
+        },
+        "hexadecimal": {
+          "title": "Hexadecimal: 4 bits por dígito",
+          "body": "Como 16 = 2⁴, cada dígito hexadecimal equivale exactamente a 4 bits y dos dígitos forman un byte: `1010 1111` = `AF`. Por eso los volcados de paquetes, los checksums y las direcciones MAC (`00-00-5E-00-53-01`) se escriben en hexadecimal: se pasa a binario dígito por dígito, sin hacer divisiones."
+        },
+        "octets": {
+          "title": "Octetos y decimal con puntos",
+          "body": "Una dirección IPv4 son 32 bits que se escriben como cuatro octetos (bytes) en decimal, de 0 a 255: `192.168.1.10`. Para ver qué bits son de red hay que pasar cada octeto a binario de 8 bits; así, la máscara `/24` es `11111111.11111111.11111111.00000000` = `255.255.255.0`."
+        },
+        "fieldWidth": {
+          "title": "Ancho fijo y ceros a la izquierda",
+          "body": "Los campos de una cabecera tienen un número fijo de bits: TTL ocupa 8, Total Length 16. Un valor ocupa siempre todo su campo, con ceros a la izquierda: TTL 64 en binario es `01000000`, no `1000000`. Para eso sirve la longitud del convertidor. Con n bits caben los valores de 0 a 2ⁿ − 1."
+        }
       }
     },
     "hashCalculator": {
@@ -45,7 +63,7 @@
         "hex": "Hex",
         "base64": "Base64"
       },
-      "encodingHint": "Hex y Base64 escriben los mismos bytes. Hex usa 2 caracteres por byte; Base64 usa 4 por cada grupo de 3 bytes y rellena con \"=\" el último grupo incompleto (RFC 4648, Sección 4), por eso ocupa menos.",
+      "encodingHint": "Hex y Base64 escriben los mismos bytes. Hex usa 2 caracteres por byte; Base64 usa 4 por cada grupo de 3 bytes y rellena con \"=\" el último grupo incompleto (RFC 4648, sección 4), por eso ocupa menos.",
       "resultsLabel": "Resultados",
       "lengths": "{{bits}} bits · {{bytes}} bytes · {{chars}} caracteres",
       "copyDigest": "Copiar resumen {{algorithm}}",
@@ -56,6 +74,28 @@
       "actions": {
         "example": "Ejemplo",
         "clear": "Limpiar"
+      },
+      "foundation": {
+        "digest": {
+          "title": "Qué es un resumen (hash)",
+          "body": "Una función hash toma bytes de cualquier longitud y produce un resumen de longitud fija. Es determinista (el mismo texto da siempre el mismo resumen), un cambio mínimo cambia el resumen por completo (efecto avalancha) y no hay forma práctica de volver del resumen al texto. Por eso sirve para comprobar que un archivo no cambió."
+        },
+        "bytes": {
+          "title": "Se resumen bytes, no letras",
+          "body": "Antes de calcular, el texto se convierte a bytes con UTF-8. Por eso `é` (2 bytes) y `e` (1 byte) dan resúmenes distintos, y un espacio o un salto de línea de más cambia el resultado. Si tu hash no coincide con el de otra herramienta, revisa primero la codificación y los espacios."
+        },
+        "blocks": {
+          "title": "Bloques y longitud fija",
+          "body": "SHA-1 y SHA-256 procesan el mensaje en bloques de 512 bits; SHA-384 y SHA-512, en bloques de 1024. Antes se rellena el mensaje con un bit `1`, ceros y su longitud, hasta completar el último bloque. El resumen mide siempre lo mismo, 160, 256, 384 o 512 bits, sin importar el tamaño de la entrada."
+        },
+        "encodings": {
+          "title": "Hexadecimal y Base64",
+          "body": "Son dos formas de escribir los mismos bytes. Hexadecimal usa 2 caracteres por byte; Base64 usa 4 caracteres por cada 3 bytes y rellena con `=` el último grupo si está incompleto. Por eso un SHA-256 (32 bytes) ocupa 64 caracteres en hexadecimal y 44 en Base64."
+        },
+        "sha1": {
+          "title": "SHA-1 ya no es seguro",
+          "body": "Se conocen ataques que encuentran colisiones de SHA-1 (dos entradas distintas con el mismo resumen) mucho antes de lo que su tamaño prometía, y en 2017 se publicó la primera colisión real. No debe usarse donde importe la resistencia a colisiones, como firmas digitales o certificados: SHA-256 o superiores son la opción actual."
+        }
       }
     },
     "asciiConverter": {
@@ -99,13 +139,135 @@
         "codesToText": "¿Qué texto ASCII representan los códigos {{codes}} en {{base}}?",
         "textToCodesUtf8": "Escribe los códigos UTF-8 de «{{text}}» en {{base}}.",
         "codesToTextUtf8": "¿Qué texto representa el flujo UTF-8 {{codes}}, escrito en {{base}} y sin separadores?"
+      },
+      "foundation": {
+        "ascii": {
+          "title": "ASCII: un código de 7 bits",
+          "body": "ASCII asigna un número de 0 a 127 a cada carácter: 0–31 y 127 son caracteres de control (salto de línea `10`, retorno de carro `13`) y 32–126 son los imprimibles (espacio `32`, `A` = `65`, `a` = `97`). Para transmitirlo en la red, cada código va en un byte con el bit más alto en 0."
+        },
+        "eightBit": {
+          "title": "¿Y del 128 al 255?",
+          "body": "Esos códigos no son ASCII. La pestaña ASCII de esta herramienta usa los 256 primeros puntos de código de Unicode, que coinciden con la tabla Latin-1 (ISO 8859-1): `é` = `233`, `ñ` = `241`. Un carácter fuera de esa tabla, como `€`, no cabe en un byte: para él hace falta UTF-8."
+        },
+        "utf8": {
+          "title": "UTF-8: de 1 a 4 bytes",
+          "body": "UTF-8 escribe cada carácter Unicode con 1 a 4 bytes. Los 128 caracteres ASCII se escriben igual, en un byte `0xxxxxxx`, así que un texto ASCII ya es UTF-8. Los demás empiezan con un byte que anuncia la longitud (`110xxxxx`, `1110xxxx` o `11110xxx`) seguido de bytes `10xxxxxx`: `é` es `C3 A9` y `😀` es `F0 9F 98 80`."
+        },
+        "network": {
+          "title": "Por qué importa en redes",
+          "body": "Los protocolos de texto (HTTP, SMTP, DNS) no transmiten letras sino bytes: emisor y receptor deben usar la misma codificación o el texto llega alterado (`Ã©` en lugar de `é`). La política del IETF exige que todo protocolo pueda usar UTF-8."
+        }
+      }
+    },
+    "base64Converter": {
+      "title": "Codificador y Decodificador Base64",
+      "subtitle": "Texto o bytes ⇄ Base64",
+      "intro": "Escribe en cualquiera de los dos lados: el otro se actualiza. Base64 toma los datos de 3 en 3 bytes (24 bits), los corta en 4 grupos de 6 bits y escribe cada grupo con un carácter de un alfabeto de 64. Si al final sobran 1 o 2 bytes, el último grupo se completa con ceros y con «=». Es una codificación, no un cifrado: cualquiera puede revertirla.",
+      "modeLabel": "Cómo escribir los datos",
+      "modes": {
+        "text": "Texto (UTF-8)",
+        "hex": "Bytes (HEX)"
+      },
+      "modeHint": {
+        "text": "Lo que escribes se convierte primero en sus bytes UTF-8 y esos bytes son los que se codifican: «ñ» ocupa 2 bytes.",
+        "hex": "Escribe los bytes directamente, dos dígitos hexadecimales por byte. Los separadores (espacio, «:», «,», «;», «-») son opcionales."
+      },
+      "dataLabel": {
+        "text": "Datos (texto)",
+        "hex": "Datos (bytes HEX)"
+      },
+      "dataPlaceholder": {
+        "text": "Escribe o pega texto…",
+        "hex": "48 6F 6C 61"
+      },
+      "complementLabel": {
+        "text": "Los mismos datos en bytes (HEX)",
+        "hex": "Los mismos datos leídos como texto UTF-8"
+      },
+      "base64Label": "Base64",
+      "base64Placeholder": "SG9sYQ==",
+      "notUtf8": "Estos bytes no son texto UTF-8 válido (por ejemplo, el comienzo de una imagen): el texto muestra «�» donde no se pueden leer. Los bytes exactos están en HEX.",
+      "partial": "Resultado parcial: solo los grupos completos anteriores al error",
+      "bytes_one": "{{count}} byte",
+      "bytes_other": "{{count}} bytes",
+      "characters_one": "{{count}} carácter",
+      "characters_other": "{{count}} caracteres",
+      "download": "Descargar como .txt",
+      "upload": "Cargar un archivo .txt",
+      "actions": {
+        "example": "Ejemplo",
+        "clear": "Limpiar"
+      },
+      "stats": {
+        "data": "Datos",
+        "encoded": "Base64",
+        "growth": "Crecimiento",
+        "growthValue": "+{{value}} %",
+        "padding": "Relleno",
+        "paddingValue_one": "{{count}} «=»",
+        "paddingValue_other": "{{count}} «=»"
+      },
+      "breakdown": {
+        "title": "Desglose por grupos de 3 bytes",
+        "bytes": "Bytes",
+        "bits": "Bits (24)",
+        "sextets": "Grupos de 6 bits → índice → carácter",
+        "padLegend": "ceros añadidos para completar el último grupo de 6 bits; los grupos que faltan se escriben «=».",
+        "more_one": "… y {{count}} grupo más sin mostrar.",
+        "more_other": "… y {{count}} grupos más sin mostrar.",
+        "paddingCell": "Relleno: este grupo no existe y se escribe «=»"
+      },
+      "examples": {
+        "basicAuth": "Ejemplo: las credenciales de una cabecera HTTP «Authorization: Basic», escritas usuario:contraseña.",
+        "dataUri": "Ejemplo: el comienzo de una URI «data:image/png;base64,…», la firma de un archivo PNG. No es texto: compáralo en HEX.",
+        "mime": "Ejemplo: un cuerpo de correo enviado con «Content-Transfer-Encoding: base64» porque lleva tildes."
+      },
+      "notEncryption": {
+        "title": "Base64 no es cifrado",
+        "body": "Acabas de leer un usuario y una contraseña sin ninguna clave: Base64 solo cambia cómo se escriben los bytes, y cualquiera lo revierte. Por eso una cabecera «Authorization: Basic» solo protege las credenciales si viaja sobre TLS (HTTPS)."
+      },
+      "errors": {
+        "invalidChar": "«{{char}}» (posición {{position}}) no pertenece al alfabeto Base64 estándar: solo A–Z, a–z, 0–9, «+» y «/», más «=» al final (RFC 4648, sección 3.3).",
+        "misplacedPadding": "Hay datos después de un «=» (posición {{position}}): el relleno solo puede cerrar la cadena (RFC 4648, sección 3.2).",
+        "tooMuchPadding": "Sobra un «=» en la posición {{position}}: el último grupo lleva como máximo dos de relleno (RFC 4648, sección 3.2).",
+        "badLength": "La cadena tiene {{count}} caracteres, que no es múltiplo de 4: Base64 se escribe en grupos de 4 caracteres y el último se completa con «=» (RFC 4648, sección 4).",
+        "invalidHex": "«{{char}}» (posición {{position}}) no es un dígito hexadecimal: solo 0–9 y A–F."
+      },
+      "foundation": {
+        "alphabet": {
+          "title": "3 bytes se vuelven 4 caracteres",
+          "body": "Base64 toma los datos de 3 en 3 bytes: 24 bits. Los corta en 4 grupos de 6 bits, y cada grupo es un número de 0 a 63 que se escribe con un carácter del alfabeto: `A`–`Z` son 0–25, `a`–`z` son 26–51, `0`–`9` son 52–61, `+` es 62 y `/` es 63.\n\nPor eso la salida ocupa 4 caracteres por cada 3 bytes: crece en torno a un 33 %."
+        },
+        "padding": {
+          "title": "El relleno «=»",
+          "body": "Si los datos no son múltiplo de 3, el último grupo queda corto. Se completan con ceros los bits que faltan para cerrar el último grupo de 6 y los caracteres que no llegan a existir se escriben `=`:\n\n- sobra **1 byte** (8 bits): 2 caracteres y `==`;\n- sobran **2 bytes** (16 bits): 3 caracteres y `=`.\n\nAsí toda cadena Base64 tiene una longitud múltiplo de 4."
+        },
+        "nonAlphabet": {
+          "title": "Caracteres fuera del alfabeto",
+          "body": "Un carácter que no está en el alfabeto (como `-`, `_` o `ñ`) no tiene valor en Base64. El estándar pide rechazar la cadena en lugar de saltarlo en silencio, porque podría ser un error o un intento de esconder datos. Los saltos de línea son la excepción habitual: el correo corta el Base64 en líneas."
+        },
+        "utf8": {
+          "title": "Se codifican bytes, no letras",
+          "body": "Base64 trabaja sobre bytes. Para codificar un texto, primero hay que escribirlo en bytes con una codificación de caracteres; aquí se usa UTF-8, donde `A` ocupa 1 byte y `ñ` ocupa 2 (`C3 B1`). Por eso `ñ` da `w7E=` y no un solo carácter."
+        },
+        "mime": {
+          "title": "Base64 en el correo",
+          "body": "SMTP nació para texto de 7 bits en líneas cortas. Para enviar adjuntos o texto con tildes, MIME declara `Content-Transfer-Encoding: base64` y el cuerpo viaja con solo caracteres seguros, en líneas de como máximo 76 caracteres."
+        },
+        "httpBasic": {
+          "title": "Base64 en HTTP: autenticación Basic",
+          "body": "En el esquema Basic, el cliente une usuario y contraseña con dos puntos (`usuario:clave`), codifica el resultado en Base64 y lo envía en la cabecera `Authorization: Basic dXN1YXJpbzpjbGF2ZQ==`."
+        },
+        "notEncryption": {
+          "title": "Codificar no es cifrar",
+          "body": "Base64 no usa clave: cualquiera que vea la cadena puede decodificarla, como hace esta herramienta. Sirve para que los datos atraviesen canales pensados para texto, no para ocultarlos. Las credenciales de una cabecera Basic solo quedan protegidas si la conexión va cifrada con TLS."
+        }
       }
     },
     "ipv4Calculator": {
       "title": "Calculadora IPv4",
-      "subtitle": "Red · Broadcast · Máscara · Subredes",
-      "intro": "Escribe una dirección y su máscara para ver la red a la que pertenece. Activa las subredes para añadir bits al host y ver en qué se parte la red: la primera subred y la última no se asignan, y la tabla marca cuáles quedan utilizables.",
-      "enableSubnets": "Dividir en subredes",
+      "subtitle": "Red · Broadcast · Máscara · Subredes de longitud fija y variable",
+      "intro": "Escribe una dirección y su máscara para ver la red a la que pertenece. En «Longitud fija» la red se parte en subredes iguales: escribe los bits que añades o deja que la calculadora los deduzca de cuántas subredes u hosts necesitas. En «Longitud variable» cada segmento recibe el bloque más pequeño que le alcanza. El interruptor de la subred cero decide si la primera y la última subred se usan.",
       "ipAddress": "Dirección IP",
       "ipPlaceholder": "192.168.1.100",
       "mask": "Máscara",
@@ -120,8 +282,8 @@
       "usable": "Utilizable",
       "usableYes": "Subred utilizable",
       "usableNo": "Subred no utilizable",
-      "firstSubnetReason": "primera subred: es la dirección de red",
-      "lastSubnetReason": "última subred: es la dirección de broadcast",
+      "firstSubnetReason": "primera subred (subred cero): se confunde con la dirección de red (RFC 950, sección 2.1)",
+      "lastSubnetReason": "última subred (todos unos): se confunde con el broadcast (RFC 950, sección 2.1)",
       "invalidHostRange": "sin rango de hosts asignable",
       "fields": {
         "ipAddress": "Dirección IP",
@@ -148,7 +310,14 @@
         "invalidIp": "La dirección debe tener cuatro octetos entre 0 y 255.",
         "invalidMask": "La máscara debe ser un número entero entre 0 y 32.",
         "invalidSubmask": "Solo puedes añadir entre 1 y {{max}} bits con esta máscara.",
-        "generic": "No se pudo calcular la red."
+        "generic": "No se pudo calcular la red.",
+        "invalidSubnetCount": "El número de subredes debe ser un entero mayor que 0.",
+        "invalidHostCount": "El número de hosts debe ser un entero mayor que 0.",
+        "subnetsDoNotFit": "Una red /{{mask}} da como máximo {{max}} subredes utilizables que aún tengan hosts; pediste {{needed}}. Cada subred necesita al menos 2 bits de host, y la regla clásica aparta la subred cero y la de todos unos (RFC 950, sección 2.1).",
+        "hostsDoNotFit": "Partiendo una red /{{mask}}, cada subred admite como máximo {{max}} hosts y deja al menos una subred utilizable; pediste {{needed}}. Con la regla clásica hacen falta 2 bits añadidos, porque la subred cero y la de todos unos no se usan (RFC 950, sección 2.1).",
+        "vlsmEmpty": "Añade al menos un segmento con su número de hosts.",
+        "vlsmHostsTooLarge": "«{{name}}» necesita {{hosts}} hosts, pero en esta red un bloque admite como máximo {{max}}. Un bloque reserva la dirección de red y la de broadcast, y con la regla clásica no puede ser la subred cero ni la de todos unos (RFC 950, sección 2.1; RFC 1878).",
+        "vlsmNoSpace": "No queda espacio para «{{name}}» ({{hosts}} hosts): quedan {{free}} direcciones libres, pero ningún bloque alineado del tamaño que necesita. Cada bloque debe empezar en un múltiplo de su tamaño (RFC 4632, sección 3.1)."
       },
       "exercises": {
         "network": "¿Cuál es la dirección de red de {{ip}}/{{prefix}}?",
@@ -163,7 +332,104 @@
         "subnetHosts": "Si a la red {{ip}}/{{mask}} le añades {{submask}} bits al host, ¿cuántos hosts utilizables tiene cada subred?",
         "subnetNetwork": "Si a la red {{ip}}/{{mask}} le añades {{submask}} bits al host, ¿cuál es la dirección de red de la subred {{index}}?",
         "fullMask": "Si a la red {{ip}}/{{mask}} le añades {{submask}} bits al host, ¿cuál es la máscara completa en notación decimal punteada?",
-        "noHosts": "Ninguno: el prefijo no deja hosts asignables."
+        "noHosts": "Ninguno: el prefijo no deja hosts asignables.",
+        "bitsForSubnets": "La red {{ip}}/{{mask}} debe dividirse en subredes iguales y necesitas al menos {{needed}} subredes utilizables, sin usar la subred cero ni la de todos unos. ¿Cuántos bits añades a la máscara y cuál es la máscara resultante?",
+        "bitsForHosts": "La red {{ip}}/{{mask}} debe dividirse en subredes iguales de al menos {{needed}} hosts cada una, sin usar la subred cero ni la de todos unos. ¿Cuántos bits añades a la máscara para obtener el mayor número de subredes, y cuál es la máscara resultante?",
+        "bitsAnswer": "{{bits}} bits: /{{prefix}} ({{fullMask}}), {{usableSubnets}} subredes utilizables de {{hostsPerSubnet}} hosts",
+        "vlsmAllocation": "Reparte la red {{ip}}/{{mask}} con VLSM, de mayor a menor y usando la subred cero (RFC 1878), entre estos segmentos: {{segments}}. Indica la dirección de red y el prefijo de cada uno.",
+        "vlsmSegment_one": "{{name}} ({{count}} host)",
+        "vlsmSegment_other": "{{name}} ({{count}} hosts)"
+      },
+      "foundation": {
+        "mask": {
+          "title": "Máscara: red y host",
+          "body": "La máscara `/n` indica que los n primeros bits de la dirección identifican la red y el resto, el host. La dirección de red sale de un AND bit a bit entre la IP y la máscara; la de broadcast, de poner en 1 todos los bits de host. Esas dos no se asignan a equipos, por eso una red `/n` tiene 2^(32 − n) − 2 hosts utilizables."
+        },
+        "classes": {
+          "title": "Clases A a E",
+          "body": "Antes de CIDR, los primeros bits de la dirección fijaban el tamaño de la red: la clase A empieza por `0` (/8), la B por `10` (/16) y la C por `110` (/24); la D (`1110`) es multicast y la E (`1111`) está reservada. Hoy las redes se reparten con cualquier prefijo, y la clase es solo una referencia histórica que ayuda a ubicar el rango."
+        },
+        "subnets": {
+          "title": "Subredes: bits prestados al host",
+          "body": "La máscara de subred toma s bits de la parte de host para crear 2ˢ subredes más pequeñas. La regla clásica del RFC 950 no asigna la primera subred (todo ceros, se confunde con la red) ni la última (todo unos, se confunde con el broadcast). El RFC 1878 y el RFC 1812 dejan constancia de que esa restricción quedó obsoleta con CIDR: activa «Usar subred cero» si tu curso sigue la práctica actual."
+        },
+        "otherForms": {
+          "title": "Wildcard, in-addr.arpa e IPv6 mapeada",
+          "body": "- **Máscara wildcard:** el complemento de la máscara (`0.0.0.255` para `/24`). La usan las listas de acceso de los routers y no la define un RFC.\n- **in-addr.arpa:** el nombre DNS para la búsqueda inversa, con los octetos al revés (`10.1.168.192.in-addr.arpa`).\n- **IPv6 mapeada:** `::ffff:192.168.1.10` representa una dirección IPv4 dentro del espacio IPv6."
+        },
+        "fixedLength": {
+          "title": "Longitud fija (FLSM): los bits desde el requisito",
+          "body": "Todas las subredes tienen la misma máscara. Si te piden **n subredes**, busca el menor s tal que 2ˢ − 2 ≥ n (o 2ˢ ≥ n usando la subred cero). Si te piden **h hosts por subred**, busca el menor número de bits de host b tal que 2ᵇ − 2 ≥ h: los bits añadidos son 32 − máscara − b. Cada subred conserva al menos 2 bits de host, porque una /31 o una /32 no deja direcciones asignables."
+        },
+        "variableLength": {
+          "title": "Longitud variable (VLSM): un bloque a la medida",
+          "body": "Cada segmento recibe el bloque de potencia de 2 más pequeño que contiene sus hosts más la red y el broadcast. Se asignan **de mayor a menor**: así cada bloque empieza en un múltiplo de su tamaño, como exige CIDR, sin dejar huecos entre ellos. Lo que sobra queda como bloques libres para crecer. VLSM usa la subred cero, como recogen el RFC 1878 y el RFC 1812."
+        }
+      },
+      "modes": {
+        "label": "Modo de cálculo",
+        "network": "Red",
+        "subnets": "Subredes:",
+        "fixed": "Longitud fija",
+        "variable": "Longitud variable"
+      },
+      "useSubnetZero": "Usar subred cero (RFC 1878)",
+      "fixed": {
+        "method": "Calcular por",
+        "methods": {
+          "bits": "Bits añadidos",
+          "subnets": "Número de subredes",
+          "hosts": "Hosts por subred"
+        },
+        "subnetsNeeded": "Subredes necesarias",
+        "hostsNeeded": "Hosts por subred",
+        "derivation": {
+          "subnetsClassic": "2^{{bits}} − 2 = {{usableSubnets}} ≥ {{needed}} subredes utilizables → se añaden {{bits}} bits (/{{prefix}}), {{hostsPerSubnet}} hosts por subred",
+          "subnetsWithZero": "2^{{bits}} = {{usableSubnets}} ≥ {{needed}} subredes → se añaden {{bits}} bits (/{{prefix}}), {{hostsPerSubnet}} hosts por subred",
+          "hosts": "2^{{hostBits}} − 2 = {{hostsPerSubnet}} ≥ {{needed}} hosts → quedan {{hostBits}} bits de host y se añaden {{bits}} (/{{prefix}}), {{usableSubnets}} subredes utilizables"
+        }
+      },
+      "vlsm": {
+        "requirements": "Segmentos de la red",
+        "sortNote": "Se asignan de mayor a menor número de hosts.",
+        "nameLabel": "Nombre del segmento {{name}}",
+        "namePlaceholder": "Segmento {{name}}",
+        "hostsLabel": "Hosts del segmento {{name}}",
+        "hostsPlaceholder": "Hosts",
+        "remove": "Quitar el segmento {{name}}",
+        "add": "Añadir segmento",
+        "title_one": "Asignación VLSM ({{count}} segmento)",
+        "title_other": "Asignación VLSM ({{count}} segmentos)",
+        "usage": "{{used}} de {{total}} direcciones asignadas ({{percent}}).",
+        "efficiency": "{{requested}} hosts pedidos en {{available}} asignables ({{percent}} aprovechado).",
+        "barLabel": "Espacio de direcciones de la red, a escala",
+        "freeSegment_one": "Libre: {{size}} dirección",
+        "freeSegment_other": "Libre: {{size}} direcciones",
+        "freeTitle": "Espacio libre",
+        "noFree": "Toda la red quedó asignada.",
+        "columns": {
+          "segment": "Segmento",
+          "hosts": "Hosts (pedidos / asignables)",
+          "wasted": "Hosts sin usar"
+        },
+        "sampleNames": {
+          "sales": "Ventas",
+          "support": "Soporte",
+          "servers": "Servidores",
+          "management": "Gerencia",
+          "wan": "Enlace WAN",
+          "lab": "Laboratorio",
+          "wifi": "Wi-Fi",
+          "campus": "Campus",
+          "library": "Biblioteca"
+        }
+      },
+      "clearDialog": {
+        "title": "¿Limpiar la calculadora?",
+        "description_one": "Se borrará el segmento que escribiste en «Longitud variable», junto con la dirección y las máscaras de todos los modos. No se puede deshacer.",
+        "description_other": "Se borrarán los {{count}} segmentos que escribiste en «Longitud variable», junto con la dirección y las máscaras de todos los modos. No se puede deshacer.",
+        "cancel": "Cancelar",
+        "confirm": "Limpiar"
       }
     },
     "ipv4Fragmentation": {
@@ -230,13 +496,13 @@
         "clear": "Limpiar"
       },
       "errors": {
-        "totalLengthOutOfRange": "La longitud total debe estar entre {{min}} y {{max}} bytes: 20 de cabecera más al menos 1 de datos, en un campo de 16 bits (RFC 791, §3.1).",
-        "mtuOutOfRange": "El MTU debe estar entre {{min}} y {{max}} bytes: todo enlace debe transportar 68 bytes sin fragmentar (RFC 791, §3.2) y la longitud total es un campo de 16 bits (RFC 791, §3.1).",
-        "mtuNotMultipleOf8": "Con MTU {{mtu}} cada fragmento llevaría {{data}} bytes de datos, que no es múltiplo de 8: el desplazamiento del fragmento se mide en bloques de 8 bytes (RFC 791, §3.1).",
-        "invalidIdentification": "La identificación debe ser un entero entre 0 y {{max}}: es un campo de 16 bits (RFC 791, §3.1).",
-        "invalidTtl": "TTL debe ser un entero entre 0 y {{max}}: es un campo de 8 bits (RFC 791, §3.1).",
-        "invalidProtocol": "Protocolo debe ser un entero entre 0 y {{max}}: es un campo de 8 bits (RFC 791, §3.1).",
-        "invalidIp": "{{field}} debe tener cuatro octetos entre 0 y 255 (RFC 791, §3.1)."
+        "totalLengthOutOfRange": "La longitud total debe estar entre {{min}} y {{max}} bytes: 20 de cabecera más al menos 1 de datos, en un campo de 16 bits (RFC 791, sección 3.1).",
+        "mtuOutOfRange": "El MTU debe estar entre {{min}} y {{max}} bytes: todo enlace debe transportar 68 bytes sin fragmentar (RFC 791, sección 3.2) y la longitud total es un campo de 16 bits (RFC 791, sección 3.1).",
+        "mtuNotMultipleOf8": "Con MTU {{mtu}} cada fragmento llevaría {{data}} bytes de datos, que no es múltiplo de 8: el desplazamiento del fragmento se mide en bloques de 8 bytes (RFC 791, sección 3.1).",
+        "invalidIdentification": "La identificación debe ser un entero entre 0 y {{max}}: es un campo de 16 bits (RFC 791, sección 3.1).",
+        "invalidTtl": "TTL debe ser un entero entre 0 y {{max}}: es un campo de 8 bits (RFC 791, sección 3.1).",
+        "invalidProtocol": "Protocolo debe ser un entero entre 0 y {{max}}: es un campo de 8 bits (RFC 791, sección 3.1).",
+        "invalidIp": "{{field}} debe tener cuatro octetos entre 0 y 255 (RFC 791, sección 3.1)."
       },
       "exercises": {
         "count": "Un datagrama IPv4 de {{totalLength}} bytes (cabecera de 20 bytes, sin opciones) sale por un enlace con MTU de {{mtu}} bytes. ¿En cuántos fragmentos se divide?",
@@ -245,12 +511,30 @@
         "data": "Un datagrama IPv4 de {{totalLength}} bytes (cabecera de 20 bytes, sin opciones) sale por un enlace con MTU de {{mtu}} bytes. ¿Cuántos bytes de datos lleva el fragmento {{index}}?",
         "table": "Un datagrama IPv4 de {{totalLength}} bytes (cabecera de 20 bytes, sin opciones) sale por un enlace con MTU de {{mtu}} bytes. Completa la tabla de fragmentos: datos, longitud total, MF y desplazamiento de cada uno.",
         "tableRow": "Fragmento {{index}}: datos {{data}} B, longitud total {{totalLength}} B, MF {{mf}}, desplazamiento {{offset}}"
+      },
+      "foundation": {
+        "when": {
+          "title": "Cuándo se fragmenta",
+          "body": "Cada enlace tiene un MTU: el datagrama más grande que puede transportar. Si la longitud total supera el MTU del enlace de salida, IP parte el datagrama en fragmentos que sí caben, salvo que la bandera DF lo prohíba. Todo enlace debe aceptar al menos 68 bytes: 60 de la cabecera más larga y 8 del fragmento mínimo."
+        },
+        "offset": {
+          "title": "Desplazamiento en bloques de 8 bytes",
+          "body": "Fragment Offset ocupa 13 bits y cuenta en unidades de 8 bytes, así 13 bits alcanzan para cubrir los 65 535 bytes de un datagrama. Por eso los datos de cada fragmento, salvo el último, deben ser múltiplo de 8: con cabecera de 20 bytes cada fragmento lleva como máximo MTU − 20 bytes de datos, y la herramienta exige que ese número sea múltiplo de 8. El desplazamiento de un fragmento es la suma de los datos anteriores dividida entre 8."
+        },
+        "copied": {
+          "title": "Qué cambia en cada fragmento",
+          "body": "Cada fragmento copia la cabecera original. Solo cambian Total Length (cabecera más los datos del fragmento), la bandera MF (1 en todos menos el último) y Fragment Offset; el checksum se recalcula porque la cabecera cambió. Identification se mantiene igual: es lo que le permite al destino saber qué fragmentos son del mismo datagrama."
+        },
+        "avoided": {
+          "title": "Reensamblado y por qué se evita",
+          "body": "Solo el destino final reensambla. Si se pierde un fragmento se pierde el datagrama entero, y los firewalls y NAT tropiezan con fragmentos que no traen los puertos. Por eso los equipos suelen enviar con DF = 1 y descubrir el MTU del camino (*Path MTU Discovery*) para no tener que fragmentar."
+        }
       }
     },
     "ipv4Checksum": {
       "title": "Checksum IPv4",
       "subtitle": "RFC 791 · RFC 1071 · Suma en complemento a uno",
-      "intro": "El checksum de la cabecera IPv4 es el complemento a uno de la suma en complemento a uno de sus 10 palabras de 16 bits (RFC 791, §3.1; el procedimiento lo detalla el RFC 1071). El emisor lo calcula con el campo Checksum en 0000; el receptor suma la cabecera tal como llegó y, si nada cambió, obtiene 0000.",
+      "intro": "El checksum de la cabecera IPv4 es el complemento a uno de la suma en complemento a uno de sus 10 palabras de 16 bits (RFC 791, sección 3.1; el procedimiento lo detalla el RFC 1071). El emisor lo calcula con el campo Checksum en 0000; el receptor suma la cabecera tal como llegó y, si nada cambió, obtiene 0000.",
       "modes": {
         "label": "Modo",
         "calculate": "Calcular",
@@ -308,7 +592,7 @@
         },
         "fold": {
           "title": "Plegado del acarreo",
-          "why": "En complemento a uno el acarreo no se descarta: se suma de vuelta a los 16 bits inferiores (end-around carry). Así el resultado no depende del orden de los bytes ni de la máquina que suma (RFC 1071, §2).",
+          "why": "En complemento a uno el acarreo no se descarta: se suma de vuelta a los 16 bits inferiores (end-around carry). Así el resultado no depende del orden de los bytes ni de la máquina que suma (RFC 1071, sección 2).",
           "none": "No hubo acarreo: la suma ya es de 16 bits ({{value}}).",
           "first": "Primer plegado",
           "again": "Segundo plegado: el primero volvió a pasar de 16 bits, así que su acarreo se pliega otra vez."
@@ -326,7 +610,7 @@
         },
         "checksumNotZero": {
           "title": "Para calcular, el campo Checksum debe valer 0000",
-          "description": "Ahora vale {{checksum}}, así que la suma da {{result}}, que no es el checksum de esta cabecera. El emisor calcula con el campo en cero (RFC 791, §3.1)."
+          "description": "Ahora vale {{checksum}}, así que la suma da {{result}}, que no es el checksum de esta cabecera. El emisor calcula con el campo en cero (RFC 791, sección 3.1)."
         },
         "alreadyCalculated": {
           "title": "Parece que el checksum de esta cabecera ya fue calculado",
@@ -349,19 +633,19 @@
         "setZero": "Poner en 0000"
       },
       "errors": {
-        "diffServOutOfRange": "DiffServ debe estar entre {{min}} y {{max}}: es el octeto de 8 bits que el RFC 791 llamaba Type of Service, hoy 6 bits de DSCP (RFC 2474, §3) y 2 de ECN (RFC 3168, §5).",
-        "ttlOutOfRange": "TTL debe estar entre {{min}} y {{max}}: es un campo de 8 bits (RFC 791, §3.1).",
-        "protocolOutOfRange": "Protocolo debe estar entre {{min}} y {{max}}: es un campo de 8 bits (RFC 791, §3.1).",
-        "totalLengthOutOfRange": "Total Length debe estar entre {{min}} y {{max}} bytes: incluye los 20 bytes de cabecera y es un campo de 16 bits (RFC 791, §3.1).",
-        "identificationOutOfRange": "La identificación debe estar entre {{min}} y {{max}}: es un campo de 16 bits (RFC 791, §3.1).",
-        "fragmentOffsetOutOfRange": "Fragment Offset debe estar entre {{min}} y {{max}}: es un campo de 13 bits (RFC 791, §3.1).",
-        "checksumNotHex": "Checksum debe tener exactamente 4 dígitos hexadecimales: es un campo de 16 bits (RFC 791, §3.1).",
-        "invalidIp": "{{field}} debe tener cuatro octetos entre 0 y 255: una dirección IPv4 es de 32 bits (RFC 791, §3.1).",
-        "pasteNotHex": "La cabecera pegada tiene caracteres que no son hexadecimales (0–9, a–f): cada byte de la cabecera se escribe con dos dígitos hex (RFC 791, §3.1).",
-        "pasteLength": "Se leyeron {{digits}} dígitos hexadecimales; una cabecera sin opciones mide 20 bytes, es decir 40 dígitos (RFC 791, §3.1).",
-        "pasteVersion": "La cabecera pegada tiene Version {{value}}; solo se calculan cabeceras IPv4, de Version 4 (RFC 791, §3.1).",
-        "pasteIhl": "La cabecera pegada tiene IHL {{value}} ({{bytes}} bytes); solo se admiten cabeceras sin opciones, IHL 5 = 20 bytes (RFC 791, §3.1).",
-        "pasteReserved": "La cabecera pegada tiene encendido el bit reservado de Flags, que debe valer 0 (RFC 791, §3.1)."
+        "diffServOutOfRange": "DiffServ debe estar entre {{min}} y {{max}}: es el octeto de 8 bits que el RFC 791 llamaba Type of Service, hoy 6 bits de DSCP (RFC 2474, sección 3) y 2 de ECN (RFC 3168, sección 5).",
+        "ttlOutOfRange": "TTL debe estar entre {{min}} y {{max}}: es un campo de 8 bits (RFC 791, sección 3.1).",
+        "protocolOutOfRange": "Protocolo debe estar entre {{min}} y {{max}}: es un campo de 8 bits (RFC 791, sección 3.1).",
+        "totalLengthOutOfRange": "Total Length debe estar entre {{min}} y {{max}} bytes: incluye los 20 bytes de cabecera y es un campo de 16 bits (RFC 791, sección 3.1).",
+        "identificationOutOfRange": "La identificación debe estar entre {{min}} y {{max}}: es un campo de 16 bits (RFC 791, sección 3.1).",
+        "fragmentOffsetOutOfRange": "Fragment Offset debe estar entre {{min}} y {{max}}: es un campo de 13 bits (RFC 791, sección 3.1).",
+        "checksumNotHex": "Checksum debe tener exactamente 4 dígitos hexadecimales: es un campo de 16 bits (RFC 791, sección 3.1).",
+        "invalidIp": "{{field}} debe tener cuatro octetos entre 0 y 255: una dirección IPv4 es de 32 bits (RFC 791, sección 3.1).",
+        "pasteNotHex": "La cabecera pegada tiene caracteres que no son hexadecimales (0–9, a–f): cada byte de la cabecera se escribe con dos dígitos hex (RFC 791, sección 3.1).",
+        "pasteLength": "Se leyeron {{digits}} dígitos hexadecimales; una cabecera sin opciones mide 20 bytes, es decir 40 dígitos (RFC 791, sección 3.1).",
+        "pasteVersion": "La cabecera pegada tiene Version {{value}}; solo se calculan cabeceras IPv4, de Version 4 (RFC 791, sección 3.1).",
+        "pasteIhl": "La cabecera pegada tiene IHL {{value}} ({{bytes}} bytes); solo se admiten cabeceras sin opciones, IHL 5 = 20 bytes (RFC 791, sección 3.1).",
+        "pasteReserved": "La cabecera pegada tiene encendido el bit reservado de Flags, que debe valer 0 (RFC 791, sección 3.1)."
       },
       "exercises": {
         "fold": "La suma de las palabras de 16 bits de una cabecera IPv4 es {{sum}}. Pliega el acarreo en complemento a uno y complementa el resultado: ¿cuál es el checksum?",
@@ -371,6 +655,28 @@
         "verify": "Un router recibe esta cabecera IPv4: {{header}}. Verifica su checksum: ¿la acepta o la rechaza?",
         "verifyAccepted": "Se acepta: la verificación da {{result}}.",
         "verifyRejected": "Se rechaza: la verificación da {{result}} en lugar de 0x0000."
+      },
+      "foundation": {
+        "sum": {
+          "title": "Suma en complemento a uno",
+          "body": "Los 20 bytes de la cabecera se agrupan en 10 palabras de 16 bits y se suman. Cada acarreo que sale del bit 16 se vuelve a sumar al resultado (*end-around carry*) en vez de descartarse. El checksum es el complemento a uno (invertir todos los bits) de esa suma, calculada con el campo Checksum en `0000`."
+        },
+        "verify": {
+          "title": "Cómo verifica el receptor",
+          "body": "El receptor suma las 10 palabras tal como llegaron, checksum incluido. Si nada cambió en el camino la suma da `FFFF` (todos los bits en 1), y su complemento, que es lo que muestra la herramienta, da `0000`. Cualquier otro valor indica que la cabecera se alteró, y el datagrama se descarta."
+        },
+        "properties": {
+          "title": "Por qué se calcula así",
+          "body": "La suma en complemento a uno es conmutativa y asociativa, y no depende del orden de los bytes: un equipo *little-endian* y uno *big-endian* obtienen el mismo checksum. A cambio, no detecta palabras que cambiaron de lugar ni errores que se compensan entre sí."
+        },
+        "headerOnly": {
+          "title": "Solo cubre la cabecera",
+          "body": "El checksum de IPv4 protege solo la cabecera, no los datos: de los datos se encargan TCP y UDP con su propio checksum. Como el TTL baja en cada salto, cada router verifica el checksum y lo recalcula antes de reenviar el datagrama."
+        },
+        "diffServ": {
+          "title": "El octeto DiffServ",
+          "body": "El segundo byte de la cabecera se llamaba Type of Service en el RFC 791. Hoy sus 6 bits altos son el DSCP, que marca la prioridad del tráfico, y los 2 bajos son ECN, que avisa de congestión sin descartar paquetes. Para el checksum es un byte más de la primera palabra, junto a Version e IHL."
+        }
       }
     },
     "protocolBuilder": {
@@ -714,6 +1020,24 @@
       },
       "warnings": {
         "reservedNotZero": "El campo reservado «{{field}}» vale {{value}}: un campo reservado debería valer 0."
+      },
+      "foundation": {
+        "diagram": {
+          "title": "Cómo se lee un diagrama de cabecera",
+          "body": "Los RFC dibujan las cabeceras en filas de 32 bits, con una regla numerada de 0 a 31 encima. Cada campo ocupa un ancho fijo en bits y se lee de izquierda a derecha y de arriba abajo, que es el orden en que se transmite. El bit 0 de un campo es el más significativo: es el orden de red, o *big-endian*."
+        },
+        "fieldTypes": {
+          "title": "Números, banderas y códigos",
+          "body": "- **Entero sin signo:** con n bits va de 0 a 2ⁿ − 1 (TTL, 8 bits: 0–255).\n- **Bandera:** un solo bit que activa o desactiva algo, como DF o MF.\n- **Enumeración:** cada valor tiene un significado asignado; en Protocol, `6` = TCP y `17` = UDP, según el registro de IANA.\n- **Reservado:** bits sin uso que deben enviarse en 0.\n- **Checksum:** se calcula sobre el resto de la cabecera para detectar errores."
+        },
+        "addresses": {
+          "title": "Direcciones y puertos",
+          "body": "Algunos tipos tienen un ancho fijo porque el estándar lo impone: una **dirección MAC** mide 48 bits (6 bytes en hexadecimal), una **dirección IPv4** 32 bits (cuatro octetos en decimal) y un **puerto** 16 bits (de 0 a 65 535). Los puertos 0–1023 son los del sistema (bien conocidos), 1024–49151 los registrados y 49152–65535 los dinámicos."
+        },
+        "padding": {
+          "title": "Relleno hasta completar el byte",
+          "body": "Una cabecera viaja en bytes completos, y la de IPv4 además termina en un múltiplo de 32 bits: si las opciones no completan la fila, se añade relleno (*padding*) en ceros. Cuando la suma de tus campos no es múltiplo de 8, la herramienta agrega los bits de relleno que faltan para cerrar el último byte."
+        }
       }
     },
     "headerDecoder": {
@@ -765,6 +1089,16 @@
       "actions": {
         "example": "Cargar ejemplo",
         "clear": "Limpiar"
+      },
+      "foundation": {
+        "decoding": {
+          "title": "Decodificar: de los bits a los valores",
+          "body": "Decodificar es el camino inverso: la secuencia hexadecimal se pasa a bits (4 por dígito) y se corta en el orden y con los anchos del diagrama. Cada trozo se interpreta según el tipo de su campo: un número, una dirección, un código. Si faltan bits para el último campo, la secuencia no encaja en el protocolo."
+        },
+        "validation": {
+          "title": "Errores y advertencias",
+          "body": "Un código de enumeración que el esquema no define es un error: el receptor no sabría qué significa. Un campo reservado distinto de 0 es solo una advertencia: el estándar pide enviarlo en 0, pero el principio de robustez dice «sé conservador en lo que envías y liberal en lo que aceptas»."
+        }
       }
     },
     "headerEncoder": {
@@ -789,8 +1123,8 @@
         "empty": "«{{field}}» está vacío.",
         "notInteger": "«{{field}}» debe ser un entero: en decimal, o con prefijo 0x (hexadecimal) o 0b (binario).",
         "outOfRange": "«{{field}}» mide {{bits}} bits según el esquema: admite de 0 a {{max}}.",
-        "ipv4Malformed": "«{{field}}» no es una dirección IPv4: mide 32 bits (RFC 791, §3.1) y se escribe como cuatro octetos de 0 a 255 separados por puntos, p. ej. 192.168.0.1.",
-        "portRange": "«{{field}}» no es un puerto: un puerto es un entero de 16 bits, de 0 a 65535 (RFC 9293, §3.1).",
+        "ipv4Malformed": "«{{field}}» no es una dirección IPv4: mide 32 bits (RFC 791, sección 3.1) y se escribe como cuatro octetos de 0 a 255 separados por puntos, p. ej. 192.168.0.1.",
+        "portRange": "«{{field}}» no es un puerto: un puerto es un entero de 16 bits, de 0 a 65535 (RFC 9293, sección 3.1).",
         "macMalformed": "«{{field}}» no es una dirección MAC: mide 48 bits (IEEE 802) y se escribe como seis octetos en hexadecimal separados por «:» o «-», p. ej. 0a:1b:2c:3d:4e:5f.",
         "checksumMalformed": "«{{field}}» se escribe en hexadecimal, con hasta {{digits}} dígitos.",
         "tooLong_one": "La secuencia trae {{extra}} bytes de más: la cabecera de «{{name}}» mide {{count}} byte. Para leer lo que sigue a la cabecera usa el Decodificador de cabeceras.",
@@ -799,6 +1133,12 @@
       "actions": {
         "example": "Cargar ejemplo",
         "clear": "Limpiar"
+      },
+      "foundation": {
+        "encoding": {
+          "title": "Codificar: del valor a los bits",
+          "body": "Codificar es escribir cada valor en binario con exactamente los bits de su campo, con ceros a la izquierda, y poner los campos uno tras otro en el orden del diagrama. La secuencia resultante se muestra en hexadecimal, dos dígitos por byte, tal como aparece en un analizador de paquetes."
+        }
       }
     }
   },
@@ -890,7 +1230,8 @@
     },
     "converters": {
       "numberBases": "Conversor de Bases Numéricas",
-      "ascii": "Conversor ASCII"
+      "ascii": "Conversor ASCII",
+      "base64": "Codificador Base64"
     },
     "theory": {
       "presentations": "Presentaciones de Teoría"
@@ -1732,5 +2073,16 @@
       "notAdmin": "Esta sección es para administradores. Si necesitas acceso, pídelo a un administrador.",
       "signedOut": "Inicia sesión con una cuenta de administrador para usar esta sección."
     }
+  },
+  "foundation": {
+    "title": "Fundamentación teórica",
+    "description": "Lo que aplica esta herramienta, explicado en corto, y el lugar exacto del estándar donde está escrito.",
+    "references": "Referencias",
+    "rfc": "RFC {{rfc}}",
+    "rfcSection": "RFC {{rfc}}, sección {{section}}",
+    "rfcAppendix": "RFC {{rfc}}, apéndice {{appendix}}",
+    "opensInNewTab": "(se abre en una pestaña nueva)",
+    "button": "Fundamentación",
+    "show": "Ver la fundamentación teórica"
   }
 }

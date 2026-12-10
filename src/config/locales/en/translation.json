@@ -27,6 +27,24 @@
       },
       "exercises": {
         "prompt": "Convert {{value}} from {{from}} to {{to}}."
+      },
+      "foundation": {
+        "positional": {
+          "title": "Positional notation",
+          "body": "Each digit is worth its symbol times a power of the base, set by its position: in binary `1011` = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11. Changing the base does not change the number, only how it is written.\n\nIn RFC diagrams the most significant bit sits on the left and is numbered 0, and multi-byte numbers are transmitted starting from that end."
+        },
+        "hexadecimal": {
+          "title": "Hexadecimal: 4 bits per digit",
+          "body": "Since 16 = 2⁴, each hexadecimal digit is exactly 4 bits and two digits make a byte: `1010 1111` = `AF`. That is why packet dumps, checksums and MAC addresses (`00-00-5E-00-53-01`) are written in hexadecimal: it turns into binary digit by digit, with no division."
+        },
+        "octets": {
+          "title": "Octets and dotted decimal",
+          "body": "An IPv4 address is 32 bits written as four octets (bytes) in decimal, 0 to 255: `192.168.1.10`. To see which bits belong to the network, each octet is turned into 8-bit binary; so the mask `/24` is `11111111.11111111.11111111.00000000` = `255.255.255.0`."
+        },
+        "fieldWidth": {
+          "title": "Fixed width and leading zeros",
+          "body": "Header fields have a fixed number of bits: TTL takes 8, Total Length 16. A value always fills its whole field, with leading zeros: TTL 64 in binary is `01000000`, not `1000000`. That is what the converter's length is for. With n bits the values 0 to 2ⁿ − 1 fit."
+        }
       }
     },
     "hashCalculator": {
@@ -45,7 +63,7 @@
         "hex": "Hex",
         "base64": "Base64"
       },
-      "encodingHint": "Hex and Base64 write the same bytes. Hex takes 2 characters per byte; Base64 takes 4 per group of 3 bytes and pads the last incomplete group with \"=\" (RFC 4648, Section 4), which is why it is shorter.",
+      "encodingHint": "Hex and Base64 write the same bytes. Hex takes 2 characters per byte; Base64 takes 4 per group of 3 bytes and pads the last incomplete group with \"=\" (RFC 4648, section 4), which is why it is shorter.",
       "resultsLabel": "Results",
       "lengths": "{{bits}} bits · {{bytes}} bytes · {{chars}} characters",
       "copyDigest": "Copy {{algorithm}} digest",
@@ -56,6 +74,28 @@
       "actions": {
         "example": "Example",
         "clear": "Clear"
+      },
+      "foundation": {
+        "digest": {
+          "title": "What a digest (hash) is",
+          "body": "A hash function takes bytes of any length and produces a fixed-length digest. It is deterministic (the same text always gives the same digest), the smallest change alters the whole digest (avalanche effect) and there is no practical way back from the digest to the text. That is why it can prove a file did not change."
+        },
+        "bytes": {
+          "title": "Bytes are hashed, not letters",
+          "body": "Before hashing, the text is turned into bytes with UTF-8. That is why `é` (2 bytes) and `e` (1 byte) give different digests, and an extra space or line break changes the result. If your hash does not match another tool's, check the encoding and the whitespace first."
+        },
+        "blocks": {
+          "title": "Blocks and fixed length",
+          "body": "SHA-1 and SHA-256 process the message in 512-bit blocks; SHA-384 and SHA-512, in 1024-bit blocks. First the message is padded with a `1` bit, zeros and its length, until the last block is full. The digest always has the same size, 160, 256, 384 or 512 bits, whatever the size of the input."
+        },
+        "encodings": {
+          "title": "Hexadecimal and Base64",
+          "body": "They are two ways to write the same bytes. Hexadecimal uses 2 characters per byte; Base64 uses 4 characters for every 3 bytes and pads the last group with `=` when it is incomplete. That is why a SHA-256 (32 bytes) takes 64 characters in hexadecimal and 44 in Base64."
+        },
+        "sha1": {
+          "title": "SHA-1 is no longer secure",
+          "body": "Known attacks find SHA-1 collisions (two different inputs with the same digest) far sooner than its size promised, and the first real collision was published in 2017. It must not be used where collision resistance matters, such as digital signatures or certificates: SHA-256 or stronger is the current choice."
+        }
       }
     },
     "asciiConverter": {
@@ -99,13 +139,135 @@
         "codesToText": "Which ASCII text do the codes {{codes}} in {{base}} represent?",
         "textToCodesUtf8": "Write the UTF-8 codes of “{{text}}” in {{base}}.",
         "codesToTextUtf8": "Which text does the UTF-8 stream {{codes}} represent, written in {{base}} with no separators?"
+      },
+      "foundation": {
+        "ascii": {
+          "title": "ASCII: a 7-bit code",
+          "body": "ASCII gives each character a number from 0 to 127: 0–31 and 127 are control characters (line feed `10`, carriage return `13`) and 32–126 are the printable ones (space `32`, `A` = `65`, `a` = `97`). To travel over the network, each code goes in a byte whose highest bit is 0."
+        },
+        "eightBit": {
+          "title": "What about 128 to 255?",
+          "body": "Those codes are not ASCII. This tool's ASCII tab uses the first 256 Unicode code points, which match the Latin-1 table (ISO 8859-1): `é` = `233`, `ñ` = `241`. A character outside that table, such as `€`, does not fit in one byte: it needs UTF-8."
+        },
+        "utf8": {
+          "title": "UTF-8: 1 to 4 bytes",
+          "body": "UTF-8 writes each Unicode character with 1 to 4 bytes. The 128 ASCII characters are written the same, in one byte `0xxxxxxx`, so ASCII text is already UTF-8. The rest start with a byte that announces the length (`110xxxxx`, `1110xxxx` or `11110xxx`) followed by `10xxxxxx` bytes: `é` is `C3 A9` and `😀` is `F0 9F 98 80`."
+        },
+        "network": {
+          "title": "Why it matters in networking",
+          "body": "Text protocols (HTTP, SMTP, DNS) do not send letters but bytes: sender and receiver must use the same encoding or the text arrives garbled (`Ã©` instead of `é`). IETF policy requires every protocol to be able to use UTF-8."
+        }
+      }
+    },
+    "base64Converter": {
+      "title": "Base64 Encoder and Decoder",
+      "subtitle": "Text or bytes ⇄ Base64",
+      "intro": "Type on either side: the other one follows. Base64 takes the data 3 bytes (24 bits) at a time, cuts them into 4 groups of 6 bits and writes each group with one character from a 64-character alphabet. If 1 or 2 bytes are left at the end, the last group is completed with zeros and with \"=\". It is an encoding, not encryption: anyone can reverse it.",
+      "modeLabel": "How to write the data",
+      "modes": {
+        "text": "Text (UTF-8)",
+        "hex": "Bytes (HEX)"
+      },
+      "modeHint": {
+        "text": "What you type is first turned into its UTF-8 bytes, and those bytes are what gets encoded: \"ñ\" takes 2 bytes.",
+        "hex": "Write the bytes directly, two hexadecimal digits per byte. Separators (space, \":\", \",\", \";\", \"-\") are optional."
+      },
+      "dataLabel": {
+        "text": "Data (text)",
+        "hex": "Data (HEX bytes)"
+      },
+      "dataPlaceholder": {
+        "text": "Write or paste text…",
+        "hex": "48 6F 6C 61"
+      },
+      "complementLabel": {
+        "text": "The same data as bytes (HEX)",
+        "hex": "The same data read as UTF-8 text"
+      },
+      "base64Label": "Base64",
+      "base64Placeholder": "SG9sYQ==",
+      "notUtf8": "These bytes are not valid UTF-8 text (the start of an image, for example): the text shows \"�\" where they cannot be read. The exact bytes are in HEX.",
+      "partial": "Partial result: only the complete groups before the error",
+      "bytes_one": "{{count}} byte",
+      "bytes_other": "{{count}} bytes",
+      "characters_one": "{{count}} character",
+      "characters_other": "{{count}} characters",
+      "download": "Download as .txt",
+      "upload": "Load a .txt file",
+      "actions": {
+        "example": "Example",
+        "clear": "Clear"
+      },
+      "stats": {
+        "data": "Data",
+        "encoded": "Base64",
+        "growth": "Growth",
+        "growthValue": "+{{value}}%",
+        "padding": "Padding",
+        "paddingValue_one": "{{count}} \"=\"",
+        "paddingValue_other": "{{count}} \"=\""
+      },
+      "breakdown": {
+        "title": "Breakdown in groups of 3 bytes",
+        "bytes": "Bytes",
+        "bits": "Bits (24)",
+        "sextets": "6-bit groups → index → character",
+        "padLegend": "zeros added to complete the last 6-bit group; the missing groups are written \"=\".",
+        "more_one": "… and {{count}} more group not shown.",
+        "more_other": "… and {{count}} more groups not shown.",
+        "paddingCell": "Padding: this group does not exist and is written \"=\""
+      },
+      "examples": {
+        "basicAuth": "Example: the credentials of an HTTP \"Authorization: Basic\" header, written user:password.",
+        "dataUri": "Example: the start of a \"data:image/png;base64,…\" URI, the signature of a PNG file. It is not text: compare it in HEX.",
+        "mime": "Example: an email body sent with \"Content-Transfer-Encoding: base64\" because it has accented letters."
+      },
+      "notEncryption": {
+        "title": "Base64 is not encryption",
+        "body": "You just read a user name and a password without any key: Base64 only changes how the bytes are written, and anyone can reverse it. That is why an \"Authorization: Basic\" header only protects the credentials when it travels over TLS (HTTPS)."
+      },
+      "errors": {
+        "invalidChar": "\"{{char}}\" (position {{position}}) is not in the standard Base64 alphabet: only A–Z, a–z, 0–9, \"+\" and \"/\", plus \"=\" at the end (RFC 4648, section 3.3).",
+        "misplacedPadding": "There is data after a \"=\" (position {{position}}): padding can only close the string (RFC 4648, section 3.2).",
+        "tooMuchPadding": "One \"=\" too many at position {{position}}: the last group carries two padding characters at most (RFC 4648, section 3.2).",
+        "badLength": "The string has {{count}} characters, which is not a multiple of 4: Base64 is written in groups of 4 characters and the last one is completed with \"=\" (RFC 4648, section 4).",
+        "invalidHex": "\"{{char}}\" (position {{position}}) is not a hexadecimal digit: only 0–9 and A–F."
+      },
+      "foundation": {
+        "alphabet": {
+          "title": "3 bytes become 4 characters",
+          "body": "Base64 takes the data 3 bytes at a time: 24 bits. It cuts them into 4 groups of 6 bits, and each group is a number from 0 to 63 written with one character of the alphabet: `A`–`Z` are 0–25, `a`–`z` are 26–51, `0`–`9` are 52–61, `+` is 62 and `/` is 63.\n\nThat is why the output takes 4 characters for every 3 bytes: it grows by about 33%."
+        },
+        "padding": {
+          "title": "The \"=\" padding",
+          "body": "If the data is not a multiple of 3, the last group is short. The bits missing to close the last 6-bit group are filled with zeros, and the characters that never come to exist are written `=`:\n\n- **1 byte** left (8 bits): 2 characters and `==`;\n- **2 bytes** left (16 bits): 3 characters and `=`.\n\nSo every Base64 string has a length that is a multiple of 4."
+        },
+        "nonAlphabet": {
+          "title": "Characters outside the alphabet",
+          "body": "A character that is not in the alphabet (such as `-`, `_` or `ñ`) has no value in Base64. The standard asks to reject the string instead of silently skipping it, because it could be a mistake or an attempt to hide data. Line breaks are the usual exception: email wraps Base64 into lines."
+        },
+        "utf8": {
+          "title": "Bytes are encoded, not letters",
+          "body": "Base64 works on bytes. To encode a text, it must first be written as bytes with a character encoding; here UTF-8 is used, where `A` takes 1 byte and `ñ` takes 2 (`C3 B1`). That is why `ñ` gives `w7E=` and not a single character."
+        },
+        "mime": {
+          "title": "Base64 in email",
+          "body": "SMTP was born for 7-bit text in short lines. To send attachments or accented text, MIME declares `Content-Transfer-Encoding: base64` and the body travels with safe characters only, in lines of at most 76 characters."
+        },
+        "httpBasic": {
+          "title": "Base64 in HTTP: Basic authentication",
+          "body": "In the Basic scheme, the client joins user name and password with a colon (`usuario:clave`), encodes the result in Base64 and sends it in the header `Authorization: Basic dXN1YXJpbzpjbGF2ZQ==`."
+        },
+        "notEncryption": {
+          "title": "Encoding is not encrypting",
+          "body": "Base64 uses no key: anyone who sees the string can decode it, as this tool does. It lets data cross channels built for text; it does not hide it. The credentials of a Basic header are only protected when the connection is encrypted with TLS."
+        }
       }
     },
     "ipv4Calculator": {
       "title": "IPv4 Calculator",
-      "subtitle": "Network · Broadcast · Mask · Subnets",
-      "intro": "Type an address and its mask to see the network it belongs to. Turn subnetting on to add bits to the host part and see how the network splits: the first and the last subnet are never assigned, and the table marks which ones are usable.",
-      "enableSubnets": "Split into subnets",
+      "subtitle": "Network · Broadcast · Mask · Fixed- and variable-length subnets",
+      "intro": "Type an address and its mask to see the network it belongs to. In \"Fixed length\" the network splits into equal subnets: type the bits you add, or let the calculator work them out from how many subnets or hosts you need. In \"Variable length\" each segment gets the smallest block that fits it. The subnet-zero switch decides whether the first and the last subnet are used.",
       "ipAddress": "IP address",
       "ipPlaceholder": "192.168.1.100",
       "mask": "Mask",
@@ -120,8 +282,8 @@
       "usable": "Usable",
       "usableYes": "Usable subnet",
       "usableNo": "Unusable subnet",
-      "firstSubnetReason": "first subnet: it is the network address",
-      "lastSubnetReason": "last subnet: it is the broadcast address",
+      "firstSubnetReason": "first subnet (subnet zero): mistaken for the network address (RFC 950, section 2.1)",
+      "lastSubnetReason": "last subnet (all ones): mistaken for the broadcast (RFC 950, section 2.1)",
       "invalidHostRange": "no assignable host range",
       "fields": {
         "ipAddress": "IP address",
@@ -148,7 +310,14 @@
         "invalidIp": "The address must have four octets between 0 and 255.",
         "invalidMask": "The mask must be a whole number between 0 and 32.",
         "invalidSubmask": "You can only add between 1 and {{max}} bits with this mask.",
-        "generic": "The network could not be calculated."
+        "generic": "The network could not be calculated.",
+        "invalidSubnetCount": "The number of subnets must be a whole number greater than 0.",
+        "invalidHostCount": "The number of hosts must be a whole number greater than 0.",
+        "subnetsDoNotFit": "A /{{mask}} network gives at most {{max}} usable subnets that still have hosts; you asked for {{needed}}. Every subnet needs at least 2 host bits, and the classic rule sets subnet zero and the all-ones subnet aside (RFC 950, section 2.1).",
+        "hostsDoNotFit": "Splitting a /{{mask}} network, each subnet holds at most {{max}} hosts and still leaves a usable subnet; you asked for {{needed}}. Under the classic rule it takes 2 added bits, because subnet zero and the all-ones subnet are not used (RFC 950, section 2.1).",
+        "vlsmEmpty": "Add at least one segment with its number of hosts.",
+        "vlsmHostsTooLarge": "\"{{name}}\" needs {{hosts}} hosts, but a block in this network holds at most {{max}}. A block reserves the network and the broadcast address, and under the classic rule it cannot be subnet zero or the all-ones subnet (RFC 950, section 2.1; RFC 1878).",
+        "vlsmNoSpace": "There is no room left for \"{{name}}\" ({{hosts}} hosts): {{free}} addresses are still free, but no aligned block of the size it needs. Every block must start at a multiple of its size (RFC 4632, section 3.1)."
       },
       "exercises": {
         "network": "What is the network address of {{ip}}/{{prefix}}?",
@@ -163,7 +332,104 @@
         "subnetHosts": "Adding {{submask}} bits to the host part of the network {{ip}}/{{mask}}, how many usable hosts does each subnet have?",
         "subnetNetwork": "Adding {{submask}} bits to the host part of the network {{ip}}/{{mask}}, what is the network address of subnet {{index}}?",
         "fullMask": "Adding {{submask}} bits to the host part of the network {{ip}}/{{mask}}, what is the full mask in dotted-decimal notation?",
-        "noHosts": "None: the prefix leaves no assignable hosts."
+        "noHosts": "None: the prefix leaves no assignable hosts.",
+        "bitsForSubnets": "The network {{ip}}/{{mask}} must be split into equal subnets and you need at least {{needed}} usable subnets, without using subnet zero or the all-ones subnet. How many bits do you add to the mask, and what is the resulting mask?",
+        "bitsForHosts": "The network {{ip}}/{{mask}} must be split into equal subnets of at least {{needed}} hosts each, without using subnet zero or the all-ones subnet. How many bits do you add to the mask to get the most subnets, and what is the resulting mask?",
+        "bitsAnswer": "{{bits}} bits: /{{prefix}} ({{fullMask}}), {{usableSubnets}} usable subnets of {{hostsPerSubnet}} hosts",
+        "vlsmAllocation": "Share the network {{ip}}/{{mask}} out with VLSM, largest first and using subnet zero (RFC 1878), among these segments: {{segments}}. Give the network address and prefix of each one.",
+        "vlsmSegment_one": "{{name}} ({{count}} host)",
+        "vlsmSegment_other": "{{name}} ({{count}} hosts)"
+      },
+      "foundation": {
+        "mask": {
+          "title": "Mask: network and host",
+          "body": "The mask `/n` says the first n bits of the address identify the network and the rest, the host. The network address is a bitwise AND of the IP and the mask; the broadcast address sets every host bit to 1. Those two are not given to devices, which is why a `/n` network has 2^(32 − n) − 2 usable hosts."
+        },
+        "classes": {
+          "title": "Classes A to E",
+          "body": "Before CIDR, the first bits of the address fixed the size of the network: class A starts with `0` (/8), B with `10` (/16) and C with `110` (/24); D (`1110`) is multicast and E (`1111`) is reserved. Today networks are handed out with any prefix, and the class is only a historical reference that helps place the range."
+        },
+        "subnets": {
+          "title": "Subnets: bits borrowed from the host",
+          "body": "The subnet mask takes s bits from the host part to create 2ˢ smaller subnets. The classic rule of RFC 950 does not assign the first subnet (all zeros, mistaken for the network) or the last one (all ones, mistaken for the broadcast). RFC 1878 and RFC 1812 record that this restriction became obsolete with CIDR: turn \"Use subnet zero\" on if your course follows current practice."
+        },
+        "otherForms": {
+          "title": "Wildcard, in-addr.arpa and IPv4-mapped IPv6",
+          "body": "- **Wildcard mask:** the complement of the mask (`0.0.0.255` for `/24`). Router access lists use it; no RFC defines it.\n- **in-addr.arpa:** the DNS name for reverse lookup, with the octets reversed (`10.1.168.192.in-addr.arpa`).\n- **IPv4-mapped IPv6:** `::ffff:192.168.1.10` represents an IPv4 address inside the IPv6 space."
+        },
+        "fixedLength": {
+          "title": "Fixed length (FLSM): the bits from the requirement",
+          "body": "Every subnet has the same mask. If you are asked for **n subnets**, find the smallest s with 2ˢ − 2 ≥ n (or 2ˢ ≥ n using subnet zero). If you are asked for **h hosts per subnet**, find the fewest host bits b with 2ᵇ − 2 ≥ h: the added bits are 32 − mask − b. Every subnet keeps at least 2 host bits, because a /31 or a /32 leaves no assignable address."
+        },
+        "variableLength": {
+          "title": "Variable length (VLSM): a block cut to size",
+          "body": "Each segment gets the smallest power-of-two block that holds its hosts plus the network and the broadcast. They are allocated **largest first**: that way every block starts at a multiple of its size, as CIDR requires, with no gaps between them. What is left over stays as free blocks to grow into. VLSM uses subnet zero, as RFC 1878 and RFC 1812 record."
+        }
+      },
+      "modes": {
+        "label": "Calculation mode",
+        "network": "Network",
+        "subnets": "Subnets:",
+        "fixed": "Fixed length",
+        "variable": "Variable length"
+      },
+      "useSubnetZero": "Use subnet zero (RFC 1878)",
+      "fixed": {
+        "method": "Work out from",
+        "methods": {
+          "bits": "Added bits",
+          "subnets": "Number of subnets",
+          "hosts": "Hosts per subnet"
+        },
+        "subnetsNeeded": "Subnets needed",
+        "hostsNeeded": "Hosts per subnet",
+        "derivation": {
+          "subnetsClassic": "2^{{bits}} − 2 = {{usableSubnets}} ≥ {{needed}} usable subnets → add {{bits}} bits (/{{prefix}}), {{hostsPerSubnet}} hosts per subnet",
+          "subnetsWithZero": "2^{{bits}} = {{usableSubnets}} ≥ {{needed}} subnets → add {{bits}} bits (/{{prefix}}), {{hostsPerSubnet}} hosts per subnet",
+          "hosts": "2^{{hostBits}} − 2 = {{hostsPerSubnet}} ≥ {{needed}} hosts → {{hostBits}} host bits left, add {{bits}} (/{{prefix}}), {{usableSubnets}} usable subnets"
+        }
+      },
+      "vlsm": {
+        "requirements": "Network segments",
+        "sortNote": "Allocated from the most hosts to the fewest.",
+        "nameLabel": "Name of segment {{name}}",
+        "namePlaceholder": "Segment {{name}}",
+        "hostsLabel": "Hosts of segment {{name}}",
+        "hostsPlaceholder": "Hosts",
+        "remove": "Remove segment {{name}}",
+        "add": "Add segment",
+        "title_one": "VLSM allocation ({{count}} segment)",
+        "title_other": "VLSM allocation ({{count}} segments)",
+        "usage": "{{used}} of {{total}} addresses allocated ({{percent}}).",
+        "efficiency": "{{requested}} hosts requested in {{available}} assignable ({{percent}} used).",
+        "barLabel": "The network's address space, to scale",
+        "freeSegment_one": "Free: {{size}} address",
+        "freeSegment_other": "Free: {{size}} addresses",
+        "freeTitle": "Free space",
+        "noFree": "The whole network was allocated.",
+        "columns": {
+          "segment": "Segment",
+          "hosts": "Hosts (requested / assignable)",
+          "wasted": "Unused hosts"
+        },
+        "sampleNames": {
+          "sales": "Sales",
+          "support": "Support",
+          "servers": "Servers",
+          "management": "Management",
+          "wan": "WAN link",
+          "lab": "Lab",
+          "wifi": "Wi-Fi",
+          "campus": "Campus",
+          "library": "Library"
+        }
+      },
+      "clearDialog": {
+        "title": "Clear the calculator?",
+        "description_one": "The segment you typed in \"Variable length\" will be deleted, along with the address and the masks of every mode. This cannot be undone.",
+        "description_other": "The {{count}} segments you typed in \"Variable length\" will be deleted, along with the address and the masks of every mode. This cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Clear"
       }
     },
     "ipv4Fragmentation": {
@@ -230,13 +496,13 @@
         "clear": "Clear"
       },
       "errors": {
-        "totalLengthOutOfRange": "Total Length must be between {{min}} and {{max}} bytes: 20 header bytes plus at least 1 data byte, in a 16-bit field (RFC 791, §3.1).",
-        "mtuOutOfRange": "The MTU must be between {{min}} and {{max}} bytes: every link must carry 68 bytes without fragmenting (RFC 791, §3.2), and Total Length is a 16-bit field (RFC 791, §3.1).",
-        "mtuNotMultipleOf8": "With an MTU of {{mtu}} each fragment would carry {{data}} data bytes, which is not a multiple of 8: Fragment Offset counts in blocks of 8 bytes (RFC 791, §3.1).",
-        "invalidIdentification": "The identification must be an integer between 0 and {{max}}: it is a 16-bit field (RFC 791, §3.1).",
-        "invalidTtl": "TTL must be an integer between 0 and {{max}}: it is an 8-bit field (RFC 791, §3.1).",
-        "invalidProtocol": "Protocol must be an integer between 0 and {{max}}: it is an 8-bit field (RFC 791, §3.1).",
-        "invalidIp": "{{field}} must have four octets between 0 and 255 (RFC 791, §3.1)."
+        "totalLengthOutOfRange": "Total Length must be between {{min}} and {{max}} bytes: 20 header bytes plus at least 1 data byte, in a 16-bit field (RFC 791, section 3.1).",
+        "mtuOutOfRange": "The MTU must be between {{min}} and {{max}} bytes: every link must carry 68 bytes without fragmenting (RFC 791, section 3.2), and Total Length is a 16-bit field (RFC 791, section 3.1).",
+        "mtuNotMultipleOf8": "With an MTU of {{mtu}} each fragment would carry {{data}} data bytes, which is not a multiple of 8: Fragment Offset counts in blocks of 8 bytes (RFC 791, section 3.1).",
+        "invalidIdentification": "The identification must be an integer between 0 and {{max}}: it is a 16-bit field (RFC 791, section 3.1).",
+        "invalidTtl": "TTL must be an integer between 0 and {{max}}: it is an 8-bit field (RFC 791, section 3.1).",
+        "invalidProtocol": "Protocol must be an integer between 0 and {{max}}: it is an 8-bit field (RFC 791, section 3.1).",
+        "invalidIp": "{{field}} must have four octets between 0 and 255 (RFC 791, section 3.1)."
       },
       "exercises": {
         "count": "A {{totalLength}}-byte IPv4 datagram (20-byte header, no options) leaves on a link with a {{mtu}}-byte MTU. How many fragments is it split into?",
@@ -245,12 +511,30 @@
         "data": "A {{totalLength}}-byte IPv4 datagram (20-byte header, no options) leaves on a link with a {{mtu}}-byte MTU. How many data bytes does fragment {{index}} carry?",
         "table": "A {{totalLength}}-byte IPv4 datagram (20-byte header, no options) leaves on a link with a {{mtu}}-byte MTU. Fill in the fragment table: data, Total Length, MF and Fragment Offset of each one.",
         "tableRow": "Fragment {{index}}: data {{data}} B, Total Length {{totalLength}} B, MF {{mf}}, offset {{offset}}"
+      },
+      "foundation": {
+        "when": {
+          "title": "When a datagram is fragmented",
+          "body": "Every link has an MTU: the largest datagram it can carry. If the total length exceeds the MTU of the outgoing link, IP splits the datagram into fragments that fit, unless the DF flag forbids it. Every link must take at least 68 bytes: 60 for the longest header and 8 for the smallest fragment."
+        },
+        "offset": {
+          "title": "Offset in 8-byte blocks",
+          "body": "Fragment Offset takes 13 bits and counts in units of 8 bytes, so 13 bits are enough to cover the 65,535 bytes of a datagram. That is why every fragment except the last must carry a multiple of 8 data bytes: with a 20-byte header each fragment carries at most MTU − 20 data bytes, and the tool requires that number to be a multiple of 8. A fragment's offset is the data before it divided by 8."
+        },
+        "copied": {
+          "title": "What changes in each fragment",
+          "body": "Every fragment copies the original header. Only Total Length (header plus the fragment's data), the MF flag (1 in all but the last) and Fragment Offset change; the checksum is recomputed because the header changed. Identification stays the same: it is how the destination knows which fragments belong to the same datagram."
+        },
+        "avoided": {
+          "title": "Reassembly, and why it is avoided",
+          "body": "Only the final destination reassembles. Losing one fragment loses the whole datagram, and firewalls and NATs stumble on fragments that do not carry the ports. That is why hosts usually send with DF = 1 and discover the path MTU (*Path MTU Discovery*) so they never need to fragment."
+        }
       }
     },
     "ipv4Checksum": {
       "title": "IPv4 Checksum",
       "subtitle": "RFC 791 · RFC 1071 · One's complement sum",
-      "intro": "The IPv4 header checksum is the one's complement of the one's complement sum of its 10 16-bit words (RFC 791, §3.1; RFC 1071 details the procedure). The sender computes it with the Checksum field at 0000; the receiver sums the header as it arrived and, if nothing changed, gets 0000.",
+      "intro": "The IPv4 header checksum is the one's complement of the one's complement sum of its 10 16-bit words (RFC 791, section 3.1; RFC 1071 details the procedure). The sender computes it with the Checksum field at 0000; the receiver sums the header as it arrived and, if nothing changed, gets 0000.",
       "modes": {
         "label": "Mode",
         "calculate": "Calculate",
@@ -308,7 +592,7 @@
         },
         "fold": {
           "title": "Folding the carry",
-          "why": "In one's complement the carry is not dropped: it is added back into the low 16 bits (end-around carry). That keeps the result independent of byte order and of the machine doing the sum (RFC 1071, §2).",
+          "why": "In one's complement the carry is not dropped: it is added back into the low 16 bits (end-around carry). That keeps the result independent of byte order and of the machine doing the sum (RFC 1071, section 2).",
           "none": "There was no carry: the sum is already 16 bits ({{value}}).",
           "first": "First fold",
           "again": "Second fold: the first one went past 16 bits again, so its carry is folded once more."
@@ -326,7 +610,7 @@
         },
         "checksumNotZero": {
           "title": "To calculate, the Checksum field must be 0000",
-          "description": "It is now {{checksum}}, so the sum gives {{result}}, which is not this header's checksum. The sender calculates with the field at zero (RFC 791, §3.1)."
+          "description": "It is now {{checksum}}, so the sum gives {{result}}, which is not this header's checksum. The sender calculates with the field at zero (RFC 791, section 3.1)."
         },
         "alreadyCalculated": {
           "title": "It looks like this header's checksum was already calculated",
@@ -349,19 +633,19 @@
         "setZero": "Set to 0000"
       },
       "errors": {
-        "diffServOutOfRange": "DiffServ must be between {{min}} and {{max}}: it is the 8-bit octet that RFC 791 called Type of Service, now 6 bits of DSCP (RFC 2474, §3) and 2 of ECN (RFC 3168, §5).",
-        "ttlOutOfRange": "TTL must be between {{min}} and {{max}}: it is an 8-bit field (RFC 791, §3.1).",
-        "protocolOutOfRange": "Protocol must be between {{min}} and {{max}}: it is an 8-bit field (RFC 791, §3.1).",
-        "totalLengthOutOfRange": "Total Length must be between {{min}} and {{max}} bytes: it includes the 20 header bytes and is a 16-bit field (RFC 791, §3.1).",
-        "identificationOutOfRange": "The identification must be between {{min}} and {{max}}: it is a 16-bit field (RFC 791, §3.1).",
-        "fragmentOffsetOutOfRange": "Fragment Offset must be between {{min}} and {{max}}: it is a 13-bit field (RFC 791, §3.1).",
-        "checksumNotHex": "Checksum must be exactly 4 hexadecimal digits: it is a 16-bit field (RFC 791, §3.1).",
-        "invalidIp": "{{field}} must have four octets between 0 and 255: an IPv4 address is 32 bits (RFC 791, §3.1).",
-        "pasteNotHex": "The pasted header has characters that are not hexadecimal (0–9, a–f): each header byte is written as two hex digits (RFC 791, §3.1).",
-        "pasteLength": "{{digits}} hex digits were read; a header without options is 20 bytes, that is 40 digits (RFC 791, §3.1).",
-        "pasteVersion": "The pasted header has Version {{value}}; only IPv4 headers, Version 4, are calculated (RFC 791, §3.1).",
-        "pasteIhl": "The pasted header has IHL {{value}} ({{bytes}} bytes); only headers without options are accepted, IHL 5 = 20 bytes (RFC 791, §3.1).",
-        "pasteReserved": "The pasted header has the reserved Flags bit set, and it must be 0 (RFC 791, §3.1)."
+        "diffServOutOfRange": "DiffServ must be between {{min}} and {{max}}: it is the 8-bit octet that RFC 791 called Type of Service, now 6 bits of DSCP (RFC 2474, section 3) and 2 of ECN (RFC 3168, section 5).",
+        "ttlOutOfRange": "TTL must be between {{min}} and {{max}}: it is an 8-bit field (RFC 791, section 3.1).",
+        "protocolOutOfRange": "Protocol must be between {{min}} and {{max}}: it is an 8-bit field (RFC 791, section 3.1).",
+        "totalLengthOutOfRange": "Total Length must be between {{min}} and {{max}} bytes: it includes the 20 header bytes and is a 16-bit field (RFC 791, section 3.1).",
+        "identificationOutOfRange": "The identification must be between {{min}} and {{max}}: it is a 16-bit field (RFC 791, section 3.1).",
+        "fragmentOffsetOutOfRange": "Fragment Offset must be between {{min}} and {{max}}: it is a 13-bit field (RFC 791, section 3.1).",
+        "checksumNotHex": "Checksum must be exactly 4 hexadecimal digits: it is a 16-bit field (RFC 791, section 3.1).",
+        "invalidIp": "{{field}} must have four octets between 0 and 255: an IPv4 address is 32 bits (RFC 791, section 3.1).",
+        "pasteNotHex": "The pasted header has characters that are not hexadecimal (0–9, a–f): each header byte is written as two hex digits (RFC 791, section 3.1).",
+        "pasteLength": "{{digits}} hex digits were read; a header without options is 20 bytes, that is 40 digits (RFC 791, section 3.1).",
+        "pasteVersion": "The pasted header has Version {{value}}; only IPv4 headers, Version 4, are calculated (RFC 791, section 3.1).",
+        "pasteIhl": "The pasted header has IHL {{value}} ({{bytes}} bytes); only headers without options are accepted, IHL 5 = 20 bytes (RFC 791, section 3.1).",
+        "pasteReserved": "The pasted header has the reserved Flags bit set, and it must be 0 (RFC 791, section 3.1)."
       },
       "exercises": {
         "fold": "The sum of the 16-bit words of an IPv4 header is {{sum}}. Fold the carry in one's complement and complement the result: what is the checksum?",
@@ -371,6 +655,28 @@
         "verify": "A router receives this IPv4 header: {{header}}. Verify its checksum: does it accept or reject it?",
         "verifyAccepted": "Accepted: verification gives {{result}}.",
         "verifyRejected": "Rejected: verification gives {{result}} instead of 0x0000."
+      },
+      "foundation": {
+        "sum": {
+          "title": "One's complement sum",
+          "body": "The 20 header bytes are grouped into 10 words of 16 bits and added. Every carry out of bit 16 is added back into the result (*end-around carry*) instead of being dropped. The checksum is the one's complement (every bit inverted) of that sum, computed with the Checksum field at `0000`."
+        },
+        "verify": {
+          "title": "How the receiver checks it",
+          "body": "The receiver adds the 10 words as they arrived, checksum included. If nothing changed on the way the sum is `FFFF` (every bit set), and its complement, which is what the tool shows, is `0000`. Any other value means the header was altered, and the datagram is discarded."
+        },
+        "properties": {
+          "title": "Why it is computed this way",
+          "body": "The one's complement sum is commutative and associative, and does not depend on byte order: a *little-endian* and a *big-endian* host get the same checksum. The trade-off is that it misses words that swapped places and errors that cancel each other out."
+        },
+        "headerOnly": {
+          "title": "It covers the header only",
+          "body": "The IPv4 checksum protects only the header, not the data: TCP and UDP cover the data with their own checksum. Since TTL drops at every hop, each router checks the checksum and recomputes it before forwarding the datagram."
+        },
+        "diffServ": {
+          "title": "The DiffServ octet",
+          "body": "The header's second byte was called Type of Service in RFC 791. Today its 6 high bits are the DSCP, which marks the traffic's priority, and the 2 low bits are ECN, which signals congestion without dropping packets. For the checksum it is one more byte of the first word, next to Version and IHL."
+        }
       }
     },
     "protocolBuilder": {
@@ -714,6 +1020,24 @@
       },
       "warnings": {
         "reservedNotZero": "The reserved field “{{field}}” is {{value}}: a reserved field should be 0."
+      },
+      "foundation": {
+        "diagram": {
+          "title": "How to read a header diagram",
+          "body": "RFCs draw headers in rows of 32 bits, with a ruler numbered 0 to 31 on top. Each field takes a fixed width in bits and is read left to right and top to bottom, which is the order it is transmitted in. Bit 0 of a field is the most significant: that is network order, or *big-endian*."
+        },
+        "fieldTypes": {
+          "title": "Numbers, flags and codes",
+          "body": "- **Unsigned integer:** with n bits it goes from 0 to 2ⁿ − 1 (TTL, 8 bits: 0–255).\n- **Flag:** a single bit that turns something on or off, like DF or MF.\n- **Enumeration:** each value has an assigned meaning; in Protocol, `6` = TCP and `17` = UDP, per the IANA registry.\n- **Reserved:** unused bits that must be sent as 0.\n- **Checksum:** computed over the rest of the header to detect errors."
+        },
+        "addresses": {
+          "title": "Addresses and ports",
+          "body": "Some types have a fixed width because the standard sets it: a **MAC address** is 48 bits (6 bytes in hexadecimal), an **IPv4 address** 32 bits (four octets in decimal) and a **port** 16 bits (0 to 65,535). Ports 0–1023 are the system (well-known) ports, 1024–49151 the registered ones and 49152–65535 the dynamic ones."
+        },
+        "padding": {
+          "title": "Padding up to the byte",
+          "body": "A header travels in whole bytes, and the IPv4 one also ends on a multiple of 32 bits: if the options do not fill the row, zero *padding* is added. When your fields do not add up to a multiple of 8, the tool adds the padding bits needed to close the last byte."
+        }
       }
     },
     "headerDecoder": {
@@ -765,6 +1089,16 @@
       "actions": {
         "example": "Load example",
         "clear": "Clear"
+      },
+      "foundation": {
+        "decoding": {
+          "title": "Decoding: from bits to values",
+          "body": "Decoding is the way back: the hexadecimal sequence becomes bits (4 per digit) and is cut in diagram order and widths. Each piece is read according to its field's type: a number, an address, a code. If bits are missing for the last field, the sequence does not fit the protocol."
+        },
+        "validation": {
+          "title": "Errors and warnings",
+          "body": "An enumeration code the schema does not define is an error: the receiver would not know what it means. A reserved field other than 0 is only a warning: the standard asks for it to be sent as 0, but the robustness principle says “be conservative in what you send and liberal in what you accept”."
+        }
       }
     },
     "headerEncoder": {
@@ -789,8 +1123,8 @@
         "empty": "“{{field}}” is empty.",
         "notInteger": "“{{field}}” must be a whole number: decimal, or prefixed with 0x (hexadecimal) or 0b (binary).",
         "outOfRange": "“{{field}}” is {{bits}} bits wide according to the schema: it takes 0 to {{max}}.",
-        "ipv4Malformed": "“{{field}}” is not an IPv4 address: it is 32 bits (RFC 791, §3.1), written as four octets 0–255 separated by dots, e.g. 192.168.0.1.",
-        "portRange": "“{{field}}” is not a port: a port is a 16-bit whole number, 0 to 65535 (RFC 9293, §3.1).",
+        "ipv4Malformed": "“{{field}}” is not an IPv4 address: it is 32 bits (RFC 791, section 3.1), written as four octets 0–255 separated by dots, e.g. 192.168.0.1.",
+        "portRange": "“{{field}}” is not a port: a port is a 16-bit whole number, 0 to 65535 (RFC 9293, section 3.1).",
         "macMalformed": "“{{field}}” is not a MAC address: it is 48 bits (IEEE 802), written as six hex octets separated by “:” or “-”, e.g. 0a:1b:2c:3d:4e:5f.",
         "checksumMalformed": "“{{field}}” is written in hexadecimal, up to {{digits}} digits.",
         "tooLong_one": "The sequence has {{extra}} bytes too many: the “{{name}}” header is {{count}} byte. To read what follows the header, use the Header Decoder.",
@@ -799,6 +1133,12 @@
       "actions": {
         "example": "Load example",
         "clear": "Clear"
+      },
+      "foundation": {
+        "encoding": {
+          "title": "Encoding: from values to bits",
+          "body": "Encoding writes each value in binary using exactly its field's bits, with leading zeros, and lays the fields one after another in diagram order. The resulting sequence is shown in hexadecimal, two digits per byte, the way a packet analyzer shows it."
+        }
       }
     }
   },
@@ -890,7 +1230,8 @@
     },
     "converters": {
       "numberBases": "Number Base Converter",
-      "ascii": "ASCII Converter"
+      "ascii": "ASCII Converter",
+      "base64": "Base64 Encoder"
     },
     "theory": {
       "presentations": "Theory Presentations"
@@ -1732,5 +2073,16 @@
       "notAdmin": "This section is for administrators. If you need access, ask an administrator.",
       "signedOut": "Sign in with an administrator account to use this section."
     }
+  },
+  "foundation": {
+    "title": "Theoretical foundation",
+    "description": "What this tool applies, explained briefly, and the exact place in the standard where it is written.",
+    "references": "References",
+    "rfc": "RFC {{rfc}}",
+    "rfcSection": "RFC {{rfc}}, section {{section}}",
+    "rfcAppendix": "RFC {{rfc}}, appendix {{appendix}}",
+    "opensInNewTab": "(opens in a new tab)",
+    "button": "Foundation",
+    "show": "Show the theoretical foundation"
   }
 }
