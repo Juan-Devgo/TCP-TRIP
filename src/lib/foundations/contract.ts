@@ -60,7 +60,7 @@ export type ToolFoundation = {
   topics: readonly [FoundationTopic, ...FoundationTopic[]];
 };
 
-/** `rfc(791, "Internet Protocol", { section: "3.1" })` — terse to write in a foundation file. */
+/** `rfc(791, "Internet Protocol", { section: "3.1" })` (terse to write in a foundation file). */
 export function rfc(
   number: number,
   title: string,

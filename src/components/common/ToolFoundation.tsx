@@ -62,16 +62,19 @@ export function ToolFoundation({
     <section
       id={foundationSectionId(tabId)}
       aria-labelledby={headingId}
-      className={cn("@container flex w-full scroll-mt-6 flex-col gap-4", className)}
+      className={cn(
+        "@container flex w-full scroll-mt-6 flex-col gap-6 border-t border-border pt-10",
+        className,
+      )}
     >
-      <header className="flex flex-col gap-1">
+      <header className="flex max-w-3xl flex-col gap-1.5">
         <h2
           id={headingId}
           tabIndex={-1}
           data-foundation-heading
-          className="m-0 flex items-center gap-2 text-lg font-semibold outline-none"
+          className="m-0 flex items-center gap-2 text-xl font-semibold outline-none"
         >
-          <BookOpenText className="size-5 text-primary-ink" aria-hidden="true" />
+          <BookOpenText className="size-6 text-primary-ink" aria-hidden="true" />
           {t("foundation.title")}
         </h2>
         <p className="m-0 text-sm text-muted-foreground">
@@ -79,7 +82,9 @@ export function ToolFoundation({
         </p>
       </header>
 
-      <div className="grid gap-4 @3xl:grid-cols-2">
+      {/* Two columns as soon as each card keeps a comfortable line length
+          (about 20rem of text), not only on very wide screens. */}
+      <div className="grid gap-5 @2xl:grid-cols-2">
         {foundation.topics.map((topic) => (
           <TopicCard key={topic.key} topic={topic} />
         ))}
@@ -99,17 +104,23 @@ function TopicCard({ topic }: { topic: FoundationTopic }) {
           <h3 className="m-0 text-base font-semibold">{t(`${topic.key}.title`)}</h3>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
-        <Markdown source={t(`${topic.key}.body`)} className="gap-3 text-sm [&>*]:my-0" />
+      <CardContent className="flex flex-1 flex-col gap-5">
+        <Markdown
+          source={t(`${topic.key}.body`)}
+          className="gap-3 text-sm leading-relaxed [&>*]:my-0"
+        />
 
-        <nav aria-labelledby={referencesId} className="mt-auto flex flex-col gap-1.5">
+        <nav
+          aria-labelledby={referencesId}
+          className="mt-auto flex flex-col gap-2 border-t border-border pt-4"
+        >
           <h4
             id={referencesId}
             className="m-0 text-xs font-medium tracking-wide text-muted-foreground uppercase"
           >
             {t("foundation.references")}
           </h4>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {topic.references.map((reference) => (
               <li key={referenceUrl(reference) + reference.title} className="m-0 p-0">
                 <ReferenceLink reference={reference} />
@@ -133,18 +144,23 @@ function ReferenceLink({ reference }: { reference: FoundationReference }) {
           ? t("foundation.rfcAppendix", { rfc: reference.rfc, appendix: reference.appendix })
           : t("foundation.rfc", { rfc: reference.rfc });
 
+  // Plain inline text, not a flex row: a long RFC title wraps under its label
+  // instead of squeezing the label into a narrow column of its own.
   return (
     <a
       href={referenceUrl(reference)}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-baseline gap-1.5 text-sm text-secondary-ink no-underline hover:underline"
+      className="text-sm leading-snug text-secondary-ink no-underline hover:underline"
     >
       <span className="font-medium">{label}</span>
       {reference.kind === "rfc" && (
-        <span className="text-muted-foreground">— {reference.title}</span>
+        <span className="text-muted-foreground">: {reference.title}</span>
       )}
-      <ExternalLink className="size-3 shrink-0 self-center" aria-hidden="true" />
+      <ExternalLink
+        className="ml-1.5 inline-block size-3 align-baseline"
+        aria-hidden="true"
+      />
       <span className="sr-only">{t("foundation.opensInNewTab")}</span>
     </a>
   );

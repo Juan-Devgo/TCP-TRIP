@@ -50,20 +50,20 @@ export const RFC = {
 
 export const DOCUMENTS = {
   fips1804: documentRef(
-    "FIPS 180-4 — Secure Hash Standard (SHS)",
+    "FIPS 180-4: Secure Hash Standard (SHS)",
     "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
   ),
   unicode: documentRef("The Unicode Standard", "https://www.unicode.org/versions/latest/"),
   unicodeLatin1: documentRef(
-    "Unicode — Latin-1 Supplement (U+0080–U+00FF)",
+    "Unicode: Latin-1 Supplement (U+0080–U+00FF)",
     "https://www.unicode.org/charts/PDF/U0080.pdf",
   ),
   ianaProtocolNumbers: documentRef(
-    "IANA — Assigned Internet Protocol Numbers",
+    "IANA: Assigned Internet Protocol Numbers",
     "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml",
   ),
   ianaPorts: documentRef(
-    "IANA — Service Name and Transport Protocol Port Number Registry",
+    "IANA: Service Name and Transport Protocol Port Number Registry",
     "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml",
   ),
 } as const;
