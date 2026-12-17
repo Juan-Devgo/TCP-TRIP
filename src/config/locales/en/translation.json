@@ -27,24 +27,6 @@
       },
       "exercises": {
         "prompt": "Convert {{value}} from {{from}} to {{to}}."
-      },
-      "foundation": {
-        "positional": {
-          "title": "Positional notation",
-          "body": "Each digit is worth its symbol times a power of the base, set by its position: in binary `1011` = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11. Changing the base does not change the number, only how it is written.\n\nIn RFC diagrams the most significant bit sits on the left and is numbered 0, and multi-byte numbers are transmitted starting from that end."
-        },
-        "hexadecimal": {
-          "title": "Hexadecimal: 4 bits per digit",
-          "body": "Since 16 = 2⁴, each hexadecimal digit is exactly 4 bits and two digits make a byte: `1010 1111` = `AF`. That is why packet dumps, checksums and MAC addresses (`00-00-5E-00-53-01`) are written in hexadecimal: it turns into binary digit by digit, with no division."
-        },
-        "octets": {
-          "title": "Octets and dotted decimal",
-          "body": "An IPv4 address is 32 bits written as four octets (bytes) in decimal, 0 to 255: `192.168.1.10`. To see which bits belong to the network, each octet is turned into 8-bit binary; so the mask `/24` is `11111111.11111111.11111111.00000000` = `255.255.255.0`."
-        },
-        "fieldWidth": {
-          "title": "Fixed width and leading zeros",
-          "body": "Header fields have a fixed number of bits: TTL takes 8, Total Length 16. A value always fills its whole field, with leading zeros: TTL 64 in binary is `01000000`, not `1000000`. That is what the converter's length is for. With n bits the values 0 to 2ⁿ − 1 fit."
-        }
       }
     },
     "hashCalculator": {
@@ -74,28 +56,6 @@
       "actions": {
         "example": "Example",
         "clear": "Clear"
-      },
-      "foundation": {
-        "digest": {
-          "title": "What a digest (hash) is",
-          "body": "A hash function takes bytes of any length and produces a fixed-length digest. It is deterministic (the same text always gives the same digest), the smallest change alters the whole digest (avalanche effect) and there is no practical way back from the digest to the text. That is why it can prove a file did not change."
-        },
-        "bytes": {
-          "title": "Bytes are hashed, not letters",
-          "body": "Before hashing, the text is turned into bytes with UTF-8. That is why `é` (2 bytes) and `e` (1 byte) give different digests, and an extra space or line break changes the result. If your hash does not match another tool's, check the encoding and the whitespace first."
-        },
-        "blocks": {
-          "title": "Blocks and fixed length",
-          "body": "SHA-1 and SHA-256 process the message in 512-bit blocks; SHA-384 and SHA-512, in 1024-bit blocks. First the message is padded with a `1` bit, zeros and its length, until the last block is full. The digest always has the same size, 160, 256, 384 or 512 bits, whatever the size of the input."
-        },
-        "encodings": {
-          "title": "Hexadecimal and Base64",
-          "body": "They are two ways to write the same bytes. Hexadecimal uses 2 characters per byte; Base64 uses 4 characters for every 3 bytes and pads the last group with `=` when it is incomplete. That is why a SHA-256 (32 bytes) takes 64 characters in hexadecimal and 44 in Base64."
-        },
-        "sha1": {
-          "title": "SHA-1 is no longer secure",
-          "body": "Known attacks find SHA-1 collisions (two different inputs with the same digest) far sooner than its size promised, and the first real collision was published in 2017. It must not be used where collision resistance matters, such as digital signatures or certificates: SHA-256 or stronger is the current choice."
-        }
       }
     },
     "asciiConverter": {
@@ -139,24 +99,6 @@
         "codesToText": "Which ASCII text do the codes {{codes}} in {{base}} represent?",
         "textToCodesUtf8": "Write the UTF-8 codes of “{{text}}” in {{base}}.",
         "codesToTextUtf8": "Which text does the UTF-8 stream {{codes}} represent, written in {{base}} with no separators?"
-      },
-      "foundation": {
-        "ascii": {
-          "title": "ASCII: a 7-bit code",
-          "body": "ASCII gives each character a number from 0 to 127: 0–31 and 127 are control characters (line feed `10`, carriage return `13`) and 32–126 are the printable ones (space `32`, `A` = `65`, `a` = `97`). To travel over the network, each code goes in a byte whose highest bit is 0."
-        },
-        "eightBit": {
-          "title": "What about 128 to 255?",
-          "body": "Those codes are not ASCII. This tool's ASCII tab uses the first 256 Unicode code points, which match the Latin-1 table (ISO 8859-1): `é` = `233`, `ñ` = `241`. A character outside that table, such as `€`, does not fit in one byte: it needs UTF-8."
-        },
-        "utf8": {
-          "title": "UTF-8: 1 to 4 bytes",
-          "body": "UTF-8 writes each Unicode character with 1 to 4 bytes. The 128 ASCII characters are written the same, in one byte `0xxxxxxx`, so ASCII text is already UTF-8. The rest start with a byte that announces the length (`110xxxxx`, `1110xxxx` or `11110xxx`) followed by `10xxxxxx` bytes: `é` is `C3 A9` and `😀` is `F0 9F 98 80`."
-        },
-        "network": {
-          "title": "Why it matters in networking",
-          "body": "Text protocols (HTTP, SMTP, DNS) do not send letters but bytes: sender and receiver must use the same encoding or the text arrives garbled (`Ã©` instead of `é`). IETF policy requires every protocol to be able to use UTF-8."
-        }
       }
     },
     "base64Converter": {
@@ -232,36 +174,6 @@
         "tooMuchPadding": "One \"=\" too many at position {{position}}: the last group carries two padding characters at most (RFC 4648, section 3.2).",
         "badLength": "The string has {{count}} characters, which is not a multiple of 4: Base64 is written in groups of 4 characters and the last one is completed with \"=\" (RFC 4648, section 4).",
         "invalidHex": "\"{{char}}\" (position {{position}}) is not a hexadecimal digit: only 0–9 and A–F."
-      },
-      "foundation": {
-        "alphabet": {
-          "title": "3 bytes become 4 characters",
-          "body": "Base64 takes the data 3 bytes at a time: 24 bits. It cuts them into 4 groups of 6 bits, and each group is a number from 0 to 63 written with one character of the alphabet: `A`–`Z` are 0–25, `a`–`z` are 26–51, `0`–`9` are 52–61, `+` is 62 and `/` is 63.\n\nThat is why the output takes 4 characters for every 3 bytes: it grows by about 33%."
-        },
-        "padding": {
-          "title": "The \"=\" padding",
-          "body": "If the data is not a multiple of 3, the last group is short. The bits missing to close the last 6-bit group are filled with zeros, and the characters that never come to exist are written `=`:\n\n- **1 byte** left (8 bits): 2 characters and `==`;\n- **2 bytes** left (16 bits): 3 characters and `=`.\n\nSo every Base64 string has a length that is a multiple of 4."
-        },
-        "nonAlphabet": {
-          "title": "Characters outside the alphabet",
-          "body": "A character that is not in the alphabet (such as `-`, `_` or `ñ`) has no value in Base64. The standard asks to reject the string instead of silently skipping it, because it could be a mistake or an attempt to hide data. Line breaks are the usual exception: email wraps Base64 into lines."
-        },
-        "utf8": {
-          "title": "Bytes are encoded, not letters",
-          "body": "Base64 works on bytes. To encode a text, it must first be written as bytes with a character encoding; here UTF-8 is used, where `A` takes 1 byte and `ñ` takes 2 (`C3 B1`). That is why `ñ` gives `w7E=` and not a single character."
-        },
-        "mime": {
-          "title": "Base64 in email",
-          "body": "SMTP was born for 7-bit text in short lines. To send attachments or accented text, MIME declares `Content-Transfer-Encoding: base64` and the body travels with safe characters only, in lines of at most 76 characters."
-        },
-        "httpBasic": {
-          "title": "Base64 in HTTP: Basic authentication",
-          "body": "In the Basic scheme, the client joins user name and password with a colon (`usuario:clave`), encodes the result in Base64 and sends it in the header `Authorization: Basic dXN1YXJpbzpjbGF2ZQ==`."
-        },
-        "notEncryption": {
-          "title": "Encoding is not encrypting",
-          "body": "Base64 uses no key: anyone who sees the string can decode it, as this tool does. It lets data cross channels built for text; it does not hide it. The credentials of a Basic header are only protected when the connection is encrypted with TLS."
-        }
       }
     },
     "ipv4Calculator": {
@@ -339,32 +251,6 @@
         "vlsmAllocation": "Share the network {{ip}}/{{mask}} out with VLSM, largest first and using subnet zero (RFC 1878), among these segments: {{segments}}. Give the network address and prefix of each one.",
         "vlsmSegment_one": "{{name}} ({{count}} host)",
         "vlsmSegment_other": "{{name}} ({{count}} hosts)"
-      },
-      "foundation": {
-        "mask": {
-          "title": "Mask: network and host",
-          "body": "The mask `/n` says the first n bits of the address identify the network and the rest, the host. The network address is a bitwise AND of the IP and the mask; the broadcast address sets every host bit to 1. Those two are not given to devices, which is why a `/n` network has 2^(32 − n) − 2 usable hosts."
-        },
-        "classes": {
-          "title": "Classes A to E",
-          "body": "Before CIDR, the first bits of the address fixed the size of the network: class A starts with `0` (/8), B with `10` (/16) and C with `110` (/24); D (`1110`) is multicast and E (`1111`) is reserved. Today networks are handed out with any prefix, and the class is only a historical reference that helps place the range."
-        },
-        "subnets": {
-          "title": "Subnets: bits borrowed from the host",
-          "body": "The subnet mask takes s bits from the host part to create 2ˢ smaller subnets. The classic rule of RFC 950 does not assign the first subnet (all zeros, mistaken for the network) or the last one (all ones, mistaken for the broadcast). RFC 1878 and RFC 1812 record that this restriction became obsolete with CIDR: turn \"Use subnet zero\" on if your course follows current practice."
-        },
-        "otherForms": {
-          "title": "Wildcard, in-addr.arpa and IPv4-mapped IPv6",
-          "body": "- **Wildcard mask:** the complement of the mask (`0.0.0.255` for `/24`). Router access lists use it; no RFC defines it.\n- **in-addr.arpa:** the DNS name for reverse lookup, with the octets reversed (`10.1.168.192.in-addr.arpa`).\n- **IPv4-mapped IPv6:** `::ffff:192.168.1.10` represents an IPv4 address inside the IPv6 space."
-        },
-        "fixedLength": {
-          "title": "Fixed length (FLSM): the bits from the requirement",
-          "body": "Every subnet has the same mask. If you are asked for **n subnets**, find the smallest s with 2ˢ − 2 ≥ n (or 2ˢ ≥ n using subnet zero). If you are asked for **h hosts per subnet**, find the fewest host bits b with 2ᵇ − 2 ≥ h: the added bits are 32 − mask − b. Every subnet keeps at least 2 host bits, because a /31 or a /32 leaves no assignable address."
-        },
-        "variableLength": {
-          "title": "Variable length (VLSM): a block cut to size",
-          "body": "Each segment gets the smallest power-of-two block that holds its hosts plus the network and the broadcast. They are allocated **largest first**: that way every block starts at a multiple of its size, as CIDR requires, with no gaps between them. What is left over stays as free blocks to grow into. VLSM uses subnet zero, as RFC 1878 and RFC 1812 record."
-        }
       },
       "modes": {
         "label": "Calculation mode",
@@ -511,24 +397,6 @@
         "data": "A {{totalLength}}-byte IPv4 datagram (20-byte header, no options) leaves on a link with a {{mtu}}-byte MTU. How many data bytes does fragment {{index}} carry?",
         "table": "A {{totalLength}}-byte IPv4 datagram (20-byte header, no options) leaves on a link with a {{mtu}}-byte MTU. Fill in the fragment table: data, Total Length, MF and Fragment Offset of each one.",
         "tableRow": "Fragment {{index}}: data {{data}} B, Total Length {{totalLength}} B, MF {{mf}}, offset {{offset}}"
-      },
-      "foundation": {
-        "when": {
-          "title": "When a datagram is fragmented",
-          "body": "Every link has an MTU: the largest datagram it can carry. If the total length exceeds the MTU of the outgoing link, IP splits the datagram into fragments that fit, unless the DF flag forbids it. Every link must take at least 68 bytes: 60 for the longest header and 8 for the smallest fragment."
-        },
-        "offset": {
-          "title": "Offset in 8-byte blocks",
-          "body": "Fragment Offset takes 13 bits and counts in units of 8 bytes, so 13 bits are enough to cover the 65,535 bytes of a datagram. That is why every fragment except the last must carry a multiple of 8 data bytes: with a 20-byte header each fragment carries at most MTU − 20 data bytes, and the tool requires that number to be a multiple of 8. A fragment's offset is the data before it divided by 8."
-        },
-        "copied": {
-          "title": "What changes in each fragment",
-          "body": "Every fragment copies the original header. Only Total Length (header plus the fragment's data), the MF flag (1 in all but the last) and Fragment Offset change; the checksum is recomputed because the header changed. Identification stays the same: it is how the destination knows which fragments belong to the same datagram."
-        },
-        "avoided": {
-          "title": "Reassembly, and why it is avoided",
-          "body": "Only the final destination reassembles. Losing one fragment loses the whole datagram, and firewalls and NATs stumble on fragments that do not carry the ports. That is why hosts usually send with DF = 1 and discover the path MTU (*Path MTU Discovery*) so they never need to fragment."
-        }
       }
     },
     "ipv4Checksum": {
@@ -655,28 +523,6 @@
         "verify": "A router receives this IPv4 header: {{header}}. Verify its checksum: does it accept or reject it?",
         "verifyAccepted": "Accepted: verification gives {{result}}.",
         "verifyRejected": "Rejected: verification gives {{result}} instead of 0x0000."
-      },
-      "foundation": {
-        "sum": {
-          "title": "One's complement sum",
-          "body": "The 20 header bytes are grouped into 10 words of 16 bits and added. Every carry out of bit 16 is added back into the result (*end-around carry*) instead of being dropped. The checksum is the one's complement (every bit inverted) of that sum, computed with the Checksum field at `0000`."
-        },
-        "verify": {
-          "title": "How the receiver checks it",
-          "body": "The receiver adds the 10 words as they arrived, checksum included. If nothing changed on the way the sum is `FFFF` (every bit set), and its complement, which is what the tool shows, is `0000`. Any other value means the header was altered, and the datagram is discarded."
-        },
-        "properties": {
-          "title": "Why it is computed this way",
-          "body": "The one's complement sum is commutative and associative, and does not depend on byte order: a *little-endian* and a *big-endian* host get the same checksum. The trade-off is that it misses words that swapped places and errors that cancel each other out."
-        },
-        "headerOnly": {
-          "title": "It covers the header only",
-          "body": "The IPv4 checksum protects only the header, not the data: TCP and UDP cover the data with their own checksum. Since TTL drops at every hop, each router checks the checksum and recomputes it before forwarding the datagram."
-        },
-        "diffServ": {
-          "title": "The DiffServ octet",
-          "body": "The header's second byte was called Type of Service in RFC 791. Today its 6 high bits are the DSCP, which marks the traffic's priority, and the 2 low bits are ECN, which signals congestion without dropping packets. For the checksum it is one more byte of the first word, next to Version and IHL."
-        }
       }
     },
     "protocolBuilder": {
@@ -1020,24 +866,6 @@
       },
       "warnings": {
         "reservedNotZero": "The reserved field “{{field}}” is {{value}}: a reserved field should be 0."
-      },
-      "foundation": {
-        "diagram": {
-          "title": "How to read a header diagram",
-          "body": "RFCs draw headers in rows of 32 bits, with a ruler numbered 0 to 31 on top. Each field takes a fixed width in bits and is read left to right and top to bottom, which is the order it is transmitted in. Bit 0 of a field is the most significant: that is network order, or *big-endian*."
-        },
-        "fieldTypes": {
-          "title": "Numbers, flags and codes",
-          "body": "- **Unsigned integer:** with n bits it goes from 0 to 2ⁿ − 1 (TTL, 8 bits: 0–255).\n- **Flag:** a single bit that turns something on or off, like DF or MF.\n- **Enumeration:** each value has an assigned meaning; in Protocol, `6` = TCP and `17` = UDP, per the IANA registry.\n- **Reserved:** unused bits that must be sent as 0.\n- **Checksum:** computed over the rest of the header to detect errors."
-        },
-        "addresses": {
-          "title": "Addresses and ports",
-          "body": "Some types have a fixed width because the standard sets it: a **MAC address** is 48 bits (6 bytes in hexadecimal), an **IPv4 address** 32 bits (four octets in decimal) and a **port** 16 bits (0 to 65,535). Ports 0–1023 are the system (well-known) ports, 1024–49151 the registered ones and 49152–65535 the dynamic ones."
-        },
-        "padding": {
-          "title": "Padding up to the byte",
-          "body": "A header travels in whole bytes, and the IPv4 one also ends on a multiple of 32 bits: if the options do not fill the row, zero *padding* is added. When your fields do not add up to a multiple of 8, the tool adds the padding bits needed to close the last byte."
-        }
       }
     },
     "headerDecoder": {
@@ -1089,16 +917,6 @@
       "actions": {
         "example": "Load example",
         "clear": "Clear"
-      },
-      "foundation": {
-        "decoding": {
-          "title": "Decoding: from bits to values",
-          "body": "Decoding is the way back: the hexadecimal sequence becomes bits (4 per digit) and is cut in diagram order and widths. Each piece is read according to its field's type: a number, an address, a code. If bits are missing for the last field, the sequence does not fit the protocol."
-        },
-        "validation": {
-          "title": "Errors and warnings",
-          "body": "An enumeration code the schema does not define is an error: the receiver would not know what it means. A reserved field other than 0 is only a warning: the standard asks for it to be sent as 0, but the robustness principle says “be conservative in what you send and liberal in what you accept”."
-        }
       }
     },
     "headerEncoder": {
@@ -1133,12 +951,6 @@
       "actions": {
         "example": "Load example",
         "clear": "Clear"
-      },
-      "foundation": {
-        "encoding": {
-          "title": "Encoding: from values to bits",
-          "body": "Encoding writes each value in binary using exactly its field's bits, with leading zeros, and lays the fields one after another in diagram order. The resulting sequence is shown in hexadecimal, two digits per byte, the way a packet analyzer shows it."
-        }
       }
     }
   },
@@ -1262,7 +1074,8 @@
       "presentations": "Review Presentations",
       "users": "Users",
       "teachers": "Professors",
-      "theory": "Theory Menu"
+      "theory": "Theory Menu",
+      "foundations": "Theoretical foundation"
     },
     "teacher": {
       "presentations": "Presentations",
@@ -2072,6 +1885,195 @@
       "title": "Administrators only",
       "notAdmin": "This section is for administrators. If you need access, ask an administrator.",
       "signedOut": "Sign in with an administrator account to use this section."
+    },
+    "foundations": {
+      "title": "Theoretical foundation",
+      "intro": "What each tool shows below itself: short topics in Spanish and English, with links to the exact section of the standard. Changes are saved to a draft; students keep seeing the published version until you publish.",
+      "forbidden": "Only an administrator can manage the theoretical foundation.",
+      "untitled": "(untitled topic)",
+      "cancel": "Cancel",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "languages": {
+        "es": "Spanish",
+        "en": "English"
+      },
+      "languageLabels": {
+        "es": "Español",
+        "en": "English"
+      },
+      "status": {
+        "published": "Published version: {{version}} · {{date}} · {{name}}",
+        "nothing": "Nothing has been published yet.",
+        "changes_one": "{{count}} unpublished change",
+        "changes_other": "{{count}} unpublished changes",
+        "clean": "The draft matches what is published."
+      },
+      "publish": {
+        "button": "Publish",
+        "checking": "Checking links…",
+        "hint": "Publishing checks every link against rfc-editor.org.",
+        "done": "Foundation published",
+        "published": "Version {{version}} is now the one students see."
+      },
+      "discard": {
+        "button": "Discard draft",
+        "title": "Discard the draft?",
+        "body_one": "{{count}} unpublished change is lost and the draft goes back to the published version.",
+        "body_other": "{{count}} unpublished changes are lost and the draft goes back to the published version.",
+        "confirm": "Discard"
+      },
+      "views": {
+        "label": "View",
+        "tools": "Tools",
+        "topics": "Topics",
+        "history": "History"
+      },
+      "tools": {
+        "none": "No foundation",
+        "published_one": "{{count}} published topic",
+        "published_other": "{{count}} published topics",
+        "changed": "Unpublished changes",
+        "show": "Show topics",
+        "hide": "Hide topics",
+        "empty": "This tool shows no topic in the draft. Students will see the notice that its foundation is being prepared.",
+        "edit": "Edit the topic",
+        "unassign": "Remove from this tool",
+        "add": "Add a topic from the library",
+        "pick": "Pick a topic",
+        "addButton": "Add",
+        "full": "This tool already shows the maximum of {{max}} topics."
+      },
+      "topics": {
+        "search": "Search a topic by its title",
+        "new": "New topic",
+        "newTitle": "New topic",
+        "empty": "The library is empty. Create the first topic.",
+        "noMatch": "No topic matches the search.",
+        "incomplete": "Incomplete",
+        "incompleteHint": "It lacks a title or a body in some language, or cites no reference. It cannot be published while a tool shows it.",
+        "unassigned": "Not assigned",
+        "usedIn": "Shown by: {{tools}}",
+        "edit": "Edit",
+        "references_one": "{{count}} reference",
+        "references_other": "{{count}} references",
+        "delete": "Delete the topic",
+        "deleteTitle": "Delete the topic “{{topic}}”?",
+        "deleteUsed_one": "{{tools}} will stop showing it. The change stays in the draft until you publish.",
+        "deleteUsed_other": "{{count}} tools will stop showing it: {{tools}}. The change stays in the draft until you publish.",
+        "deleteUnused": "No tool shows it. The change stays in the draft until you publish."
+      },
+      "editor": {
+        "title": "Title",
+        "body": "Explanation",
+        "bodyHint": "Markdown: **bold**, `code`, lists. A couple of short paragraphs a student understands without the teacher.",
+        "references": "References",
+        "referencesHint": "At least one to publish: the exact place in the standard where the rule lives.",
+        "addReference": "Add reference",
+        "sectionSign": "Write “section 3.1” (or “sección 3.1” in Spanish) instead of the section sign.",
+        "fixReferences": "Fix the references marked in red before saving.",
+        "save": "Save to the draft",
+        "draftHint": "Students will not see it until you publish."
+      },
+      "reference": {
+        "kind": "Type",
+        "kinds": {
+          "rfc": "RFC",
+          "document": "Other document"
+        },
+        "number": "Number",
+        "remove": "Remove the reference",
+        "rfcTitle": "RFC title (in English, as the IETF publishes it)",
+        "documentTitle": "Document name",
+        "locator": "Place",
+        "locators": {
+          "section": "Section",
+          "appendix": "Appendix",
+          "none": "Whole document"
+        },
+        "locatorValue": {
+          "section": "Section",
+          "appendix": "Appendix"
+        },
+        "page": "Page",
+        "optional": "Optional",
+        "url": "URL",
+        "pageHint": "The page is only needed for old RFCs whose subsections or appendices have no anchor of their own (RFC 791, appendix B): the link opens that page.",
+        "result": "The student will see",
+        "errors": {
+          "rfcNumber": "Write the RFC number (1 to 99999).",
+          "title": "Write the title.",
+          "section": "A section is written with numbers and dots, like 3.1.",
+          "appendix": "An appendix is written with a letter, like B or A.1.",
+          "page": "The page is a number from 1 to 999.",
+          "url": "The URL must be complete and start with https://."
+        }
+      },
+      "preview": {
+        "open": "Preview",
+        "title": "Preview: {{tool}}",
+        "draft": "The draft, as students will see it once you publish.",
+        "version": "Version {{version}}, as students saw it.",
+        "tool": "Tool",
+        "language": "Preview language"
+      },
+      "history": {
+        "error": "Could not load the history.",
+        "empty": "No version has been published yet.",
+        "version": "Version {{version}}",
+        "current": "Published now",
+        "meta": "{{date}} · {{name}}",
+        "system": "TCP-TRIP initial content",
+        "revertedFrom": "restores version {{version}}",
+        "revert": "Go back to this version",
+        "revertTitle": "Go back to version {{version}}?",
+        "revertBody": "A new version is published with the content of version {{version}}, and the draft becomes that content. The history is kept.",
+        "revertLoses_one": "{{count}} unpublished change in the draft is lost.",
+        "revertLoses_other": "{{count}} unpublished changes in the draft are lost.",
+        "reverted": "Version {{version}} restores the chosen content and is now the one students see."
+      },
+      "issues": {
+        "linkLine": "“{{topic}}” · {{reference}}: {{reason}}",
+        "reasons": {
+          "not-found": "does not exist.",
+          "no-anchor": "the RFC exists, but has no such section, appendix or page.",
+          "unreachable": "the site did not answer, so it could not be checked."
+        },
+        "noReferences": "“{{topic}}” cites no reference.",
+        "missing": {
+          "title": "“{{topic}}” has no title in {{language}}.",
+          "body": "“{{topic}}” has no explanation in {{language}}."
+        },
+        "incomplete": {
+          "title": "Some topics are incomplete",
+          "description": "Every topic a tool shows needs a title and an explanation in Spanish and English and at least one reference."
+        },
+        "broken": {
+          "title": "Some links are broken",
+          "description": "These references do not lead where they say. Fix them in the topic library before publishing."
+        },
+        "unverified": {
+          "title": "Some links could not be checked",
+          "description": "The site did not answer. It may be a passing network failure: try again later or publish anyway."
+        },
+        "alsoUnverified": "Also, these could not be checked:",
+        "understood": "Got it",
+        "publishAnyway": "Publish anyway"
+      },
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "stale": "Another administrator changed the draft in the meantime. It was reloaded: review it and repeat the change.",
+        "invalid": "The server refused the draft as invalid.",
+        "missing": "That version no longer exists.",
+        "load": "Could not load the theoretical foundation.",
+        "move": "Could not change the order",
+        "assign": "Could not change the tool",
+        "save": "Could not save the topic",
+        "delete": "Could not delete the topic",
+        "publish": "Could not publish",
+        "discard": "Could not discard the draft",
+        "revert": "Could not go back to that version"
+      }
     }
   },
   "foundation": {
@@ -2083,6 +2085,9 @@
     "rfcAppendix": "RFC {{rfc}}, appendix {{appendix}}",
     "opensInNewTab": "(opens in a new tab)",
     "button": "Foundation",
-    "show": "Show the theoretical foundation"
+    "show": "Show the theoretical foundation",
+    "empty": "The theoretical foundation of this tool is being prepared.",
+    "error": "Could not load the theoretical foundation. The tool works as usual.",
+    "retry": "Retry"
   }
 }

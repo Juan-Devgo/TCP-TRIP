@@ -27,24 +27,6 @@
       },
       "exercises": {
         "prompt": "Convierte {{value}} de {{from}} a {{to}}."
-      },
-      "foundation": {
-        "positional": {
-          "title": "Notación posicional",
-          "body": "Cada dígito vale su símbolo multiplicado por una potencia de la base, según su posición: en binario `1011` = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11. Cambiar de base no cambia el número, solo cómo se escribe.\n\nEn los diagramas de los RFC el bit más significativo va a la izquierda y se numera 0, y los números de varios bytes se transmiten empezando por ese extremo."
-        },
-        "hexadecimal": {
-          "title": "Hexadecimal: 4 bits por dígito",
-          "body": "Como 16 = 2⁴, cada dígito hexadecimal equivale exactamente a 4 bits y dos dígitos forman un byte: `1010 1111` = `AF`. Por eso los volcados de paquetes, los checksums y las direcciones MAC (`00-00-5E-00-53-01`) se escriben en hexadecimal: se pasa a binario dígito por dígito, sin hacer divisiones."
-        },
-        "octets": {
-          "title": "Octetos y decimal con puntos",
-          "body": "Una dirección IPv4 son 32 bits que se escriben como cuatro octetos (bytes) en decimal, de 0 a 255: `192.168.1.10`. Para ver qué bits son de red hay que pasar cada octeto a binario de 8 bits; así, la máscara `/24` es `11111111.11111111.11111111.00000000` = `255.255.255.0`."
-        },
-        "fieldWidth": {
-          "title": "Ancho fijo y ceros a la izquierda",
-          "body": "Los campos de una cabecera tienen un número fijo de bits: TTL ocupa 8, Total Length 16. Un valor ocupa siempre todo su campo, con ceros a la izquierda: TTL 64 en binario es `01000000`, no `1000000`. Para eso sirve la longitud del convertidor. Con n bits caben los valores de 0 a 2ⁿ − 1."
-        }
       }
     },
     "hashCalculator": {
@@ -74,28 +56,6 @@
       "actions": {
         "example": "Ejemplo",
         "clear": "Limpiar"
-      },
-      "foundation": {
-        "digest": {
-          "title": "Qué es un resumen (hash)",
-          "body": "Una función hash toma bytes de cualquier longitud y produce un resumen de longitud fija. Es determinista (el mismo texto da siempre el mismo resumen), un cambio mínimo cambia el resumen por completo (efecto avalancha) y no hay forma práctica de volver del resumen al texto. Por eso sirve para comprobar que un archivo no cambió."
-        },
-        "bytes": {
-          "title": "Se resumen bytes, no letras",
-          "body": "Antes de calcular, el texto se convierte a bytes con UTF-8. Por eso `é` (2 bytes) y `e` (1 byte) dan resúmenes distintos, y un espacio o un salto de línea de más cambia el resultado. Si tu hash no coincide con el de otra herramienta, revisa primero la codificación y los espacios."
-        },
-        "blocks": {
-          "title": "Bloques y longitud fija",
-          "body": "SHA-1 y SHA-256 procesan el mensaje en bloques de 512 bits; SHA-384 y SHA-512, en bloques de 1024. Antes se rellena el mensaje con un bit `1`, ceros y su longitud, hasta completar el último bloque. El resumen mide siempre lo mismo, 160, 256, 384 o 512 bits, sin importar el tamaño de la entrada."
-        },
-        "encodings": {
-          "title": "Hexadecimal y Base64",
-          "body": "Son dos formas de escribir los mismos bytes. Hexadecimal usa 2 caracteres por byte; Base64 usa 4 caracteres por cada 3 bytes y rellena con `=` el último grupo si está incompleto. Por eso un SHA-256 (32 bytes) ocupa 64 caracteres en hexadecimal y 44 en Base64."
-        },
-        "sha1": {
-          "title": "SHA-1 ya no es seguro",
-          "body": "Se conocen ataques que encuentran colisiones de SHA-1 (dos entradas distintas con el mismo resumen) mucho antes de lo que su tamaño prometía, y en 2017 se publicó la primera colisión real. No debe usarse donde importe la resistencia a colisiones, como firmas digitales o certificados: SHA-256 o superiores son la opción actual."
-        }
       }
     },
     "asciiConverter": {
@@ -139,24 +99,6 @@
         "codesToText": "¿Qué texto ASCII representan los códigos {{codes}} en {{base}}?",
         "textToCodesUtf8": "Escribe los códigos UTF-8 de «{{text}}» en {{base}}.",
         "codesToTextUtf8": "¿Qué texto representa el flujo UTF-8 {{codes}}, escrito en {{base}} y sin separadores?"
-      },
-      "foundation": {
-        "ascii": {
-          "title": "ASCII: un código de 7 bits",
-          "body": "ASCII asigna un número de 0 a 127 a cada carácter: 0–31 y 127 son caracteres de control (salto de línea `10`, retorno de carro `13`) y 32–126 son los imprimibles (espacio `32`, `A` = `65`, `a` = `97`). Para transmitirlo en la red, cada código va en un byte con el bit más alto en 0."
-        },
-        "eightBit": {
-          "title": "¿Y del 128 al 255?",
-          "body": "Esos códigos no son ASCII. La pestaña ASCII de esta herramienta usa los 256 primeros puntos de código de Unicode, que coinciden con la tabla Latin-1 (ISO 8859-1): `é` = `233`, `ñ` = `241`. Un carácter fuera de esa tabla, como `€`, no cabe en un byte: para él hace falta UTF-8."
-        },
-        "utf8": {
-          "title": "UTF-8: de 1 a 4 bytes",
-          "body": "UTF-8 escribe cada carácter Unicode con 1 a 4 bytes. Los 128 caracteres ASCII se escriben igual, en un byte `0xxxxxxx`, así que un texto ASCII ya es UTF-8. Los demás empiezan con un byte que anuncia la longitud (`110xxxxx`, `1110xxxx` o `11110xxx`) seguido de bytes `10xxxxxx`: `é` es `C3 A9` y `😀` es `F0 9F 98 80`."
-        },
-        "network": {
-          "title": "Por qué importa en redes",
-          "body": "Los protocolos de texto (HTTP, SMTP, DNS) no transmiten letras sino bytes: emisor y receptor deben usar la misma codificación o el texto llega alterado (`Ã©` en lugar de `é`). La política del IETF exige que todo protocolo pueda usar UTF-8."
-        }
       }
     },
     "base64Converter": {
@@ -232,36 +174,6 @@
         "tooMuchPadding": "Sobra un «=» en la posición {{position}}: el último grupo lleva como máximo dos de relleno (RFC 4648, sección 3.2).",
         "badLength": "La cadena tiene {{count}} caracteres, que no es múltiplo de 4: Base64 se escribe en grupos de 4 caracteres y el último se completa con «=» (RFC 4648, sección 4).",
         "invalidHex": "«{{char}}» (posición {{position}}) no es un dígito hexadecimal: solo 0–9 y A–F."
-      },
-      "foundation": {
-        "alphabet": {
-          "title": "3 bytes se vuelven 4 caracteres",
-          "body": "Base64 toma los datos de 3 en 3 bytes: 24 bits. Los corta en 4 grupos de 6 bits, y cada grupo es un número de 0 a 63 que se escribe con un carácter del alfabeto: `A`–`Z` son 0–25, `a`–`z` son 26–51, `0`–`9` son 52–61, `+` es 62 y `/` es 63.\n\nPor eso la salida ocupa 4 caracteres por cada 3 bytes: crece en torno a un 33 %."
-        },
-        "padding": {
-          "title": "El relleno «=»",
-          "body": "Si los datos no son múltiplo de 3, el último grupo queda corto. Se completan con ceros los bits que faltan para cerrar el último grupo de 6 y los caracteres que no llegan a existir se escriben `=`:\n\n- sobra **1 byte** (8 bits): 2 caracteres y `==`;\n- sobran **2 bytes** (16 bits): 3 caracteres y `=`.\n\nAsí toda cadena Base64 tiene una longitud múltiplo de 4."
-        },
-        "nonAlphabet": {
-          "title": "Caracteres fuera del alfabeto",
-          "body": "Un carácter que no está en el alfabeto (como `-`, `_` o `ñ`) no tiene valor en Base64. El estándar pide rechazar la cadena en lugar de saltarlo en silencio, porque podría ser un error o un intento de esconder datos. Los saltos de línea son la excepción habitual: el correo corta el Base64 en líneas."
-        },
-        "utf8": {
-          "title": "Se codifican bytes, no letras",
-          "body": "Base64 trabaja sobre bytes. Para codificar un texto, primero hay que escribirlo en bytes con una codificación de caracteres; aquí se usa UTF-8, donde `A` ocupa 1 byte y `ñ` ocupa 2 (`C3 B1`). Por eso `ñ` da `w7E=` y no un solo carácter."
-        },
-        "mime": {
-          "title": "Base64 en el correo",
-          "body": "SMTP nació para texto de 7 bits en líneas cortas. Para enviar adjuntos o texto con tildes, MIME declara `Content-Transfer-Encoding: base64` y el cuerpo viaja con solo caracteres seguros, en líneas de como máximo 76 caracteres."
-        },
-        "httpBasic": {
-          "title": "Base64 en HTTP: autenticación Basic",
-          "body": "En el esquema Basic, el cliente une usuario y contraseña con dos puntos (`usuario:clave`), codifica el resultado en Base64 y lo envía en la cabecera `Authorization: Basic dXN1YXJpbzpjbGF2ZQ==`."
-        },
-        "notEncryption": {
-          "title": "Codificar no es cifrar",
-          "body": "Base64 no usa clave: cualquiera que vea la cadena puede decodificarla, como hace esta herramienta. Sirve para que los datos atraviesen canales pensados para texto, no para ocultarlos. Las credenciales de una cabecera Basic solo quedan protegidas si la conexión va cifrada con TLS."
-        }
       }
     },
     "ipv4Calculator": {
@@ -339,32 +251,6 @@
         "vlsmAllocation": "Reparte la red {{ip}}/{{mask}} con VLSM, de mayor a menor y usando la subred cero (RFC 1878), entre estos segmentos: {{segments}}. Indica la dirección de red y el prefijo de cada uno.",
         "vlsmSegment_one": "{{name}} ({{count}} host)",
         "vlsmSegment_other": "{{name}} ({{count}} hosts)"
-      },
-      "foundation": {
-        "mask": {
-          "title": "Máscara: red y host",
-          "body": "La máscara `/n` indica que los n primeros bits de la dirección identifican la red y el resto, el host. La dirección de red sale de un AND bit a bit entre la IP y la máscara; la de broadcast, de poner en 1 todos los bits de host. Esas dos no se asignan a equipos, por eso una red `/n` tiene 2^(32 − n) − 2 hosts utilizables."
-        },
-        "classes": {
-          "title": "Clases A a E",
-          "body": "Antes de CIDR, los primeros bits de la dirección fijaban el tamaño de la red: la clase A empieza por `0` (/8), la B por `10` (/16) y la C por `110` (/24); la D (`1110`) es multicast y la E (`1111`) está reservada. Hoy las redes se reparten con cualquier prefijo, y la clase es solo una referencia histórica que ayuda a ubicar el rango."
-        },
-        "subnets": {
-          "title": "Subredes: bits prestados al host",
-          "body": "La máscara de subred toma s bits de la parte de host para crear 2ˢ subredes más pequeñas. La regla clásica del RFC 950 no asigna la primera subred (todo ceros, se confunde con la red) ni la última (todo unos, se confunde con el broadcast). El RFC 1878 y el RFC 1812 dejan constancia de que esa restricción quedó obsoleta con CIDR: activa «Usar subred cero» si tu curso sigue la práctica actual."
-        },
-        "otherForms": {
-          "title": "Wildcard, in-addr.arpa e IPv6 mapeada",
-          "body": "- **Máscara wildcard:** el complemento de la máscara (`0.0.0.255` para `/24`). La usan las listas de acceso de los routers y no la define un RFC.\n- **in-addr.arpa:** el nombre DNS para la búsqueda inversa, con los octetos al revés (`10.1.168.192.in-addr.arpa`).\n- **IPv6 mapeada:** `::ffff:192.168.1.10` representa una dirección IPv4 dentro del espacio IPv6."
-        },
-        "fixedLength": {
-          "title": "Longitud fija (FLSM): los bits desde el requisito",
-          "body": "Todas las subredes tienen la misma máscara. Si te piden **n subredes**, busca el menor s tal que 2ˢ − 2 ≥ n (o 2ˢ ≥ n usando la subred cero). Si te piden **h hosts por subred**, busca el menor número de bits de host b tal que 2ᵇ − 2 ≥ h: los bits añadidos son 32 − máscara − b. Cada subred conserva al menos 2 bits de host, porque una /31 o una /32 no deja direcciones asignables."
-        },
-        "variableLength": {
-          "title": "Longitud variable (VLSM): un bloque a la medida",
-          "body": "Cada segmento recibe el bloque de potencia de 2 más pequeño que contiene sus hosts más la red y el broadcast. Se asignan **de mayor a menor**: así cada bloque empieza en un múltiplo de su tamaño, como exige CIDR, sin dejar huecos entre ellos. Lo que sobra queda como bloques libres para crecer. VLSM usa la subred cero, como recogen el RFC 1878 y el RFC 1812."
-        }
       },
       "modes": {
         "label": "Modo de cálculo",
@@ -511,24 +397,6 @@
         "data": "Un datagrama IPv4 de {{totalLength}} bytes (cabecera de 20 bytes, sin opciones) sale por un enlace con MTU de {{mtu}} bytes. ¿Cuántos bytes de datos lleva el fragmento {{index}}?",
         "table": "Un datagrama IPv4 de {{totalLength}} bytes (cabecera de 20 bytes, sin opciones) sale por un enlace con MTU de {{mtu}} bytes. Completa la tabla de fragmentos: datos, longitud total, MF y desplazamiento de cada uno.",
         "tableRow": "Fragmento {{index}}: datos {{data}} B, longitud total {{totalLength}} B, MF {{mf}}, desplazamiento {{offset}}"
-      },
-      "foundation": {
-        "when": {
-          "title": "Cuándo se fragmenta",
-          "body": "Cada enlace tiene un MTU: el datagrama más grande que puede transportar. Si la longitud total supera el MTU del enlace de salida, IP parte el datagrama en fragmentos que sí caben, salvo que la bandera DF lo prohíba. Todo enlace debe aceptar al menos 68 bytes: 60 de la cabecera más larga y 8 del fragmento mínimo."
-        },
-        "offset": {
-          "title": "Desplazamiento en bloques de 8 bytes",
-          "body": "Fragment Offset ocupa 13 bits y cuenta en unidades de 8 bytes, así 13 bits alcanzan para cubrir los 65 535 bytes de un datagrama. Por eso los datos de cada fragmento, salvo el último, deben ser múltiplo de 8: con cabecera de 20 bytes cada fragmento lleva como máximo MTU − 20 bytes de datos, y la herramienta exige que ese número sea múltiplo de 8. El desplazamiento de un fragmento es la suma de los datos anteriores dividida entre 8."
-        },
-        "copied": {
-          "title": "Qué cambia en cada fragmento",
-          "body": "Cada fragmento copia la cabecera original. Solo cambian Total Length (cabecera más los datos del fragmento), la bandera MF (1 en todos menos el último) y Fragment Offset; el checksum se recalcula porque la cabecera cambió. Identification se mantiene igual: es lo que le permite al destino saber qué fragmentos son del mismo datagrama."
-        },
-        "avoided": {
-          "title": "Reensamblado y por qué se evita",
-          "body": "Solo el destino final reensambla. Si se pierde un fragmento se pierde el datagrama entero, y los firewalls y NAT tropiezan con fragmentos que no traen los puertos. Por eso los equipos suelen enviar con DF = 1 y descubrir el MTU del camino (*Path MTU Discovery*) para no tener que fragmentar."
-        }
       }
     },
     "ipv4Checksum": {
@@ -655,28 +523,6 @@
         "verify": "Un router recibe esta cabecera IPv4: {{header}}. Verifica su checksum: ¿la acepta o la rechaza?",
         "verifyAccepted": "Se acepta: la verificación da {{result}}.",
         "verifyRejected": "Se rechaza: la verificación da {{result}} en lugar de 0x0000."
-      },
-      "foundation": {
-        "sum": {
-          "title": "Suma en complemento a uno",
-          "body": "Los 20 bytes de la cabecera se agrupan en 10 palabras de 16 bits y se suman. Cada acarreo que sale del bit 16 se vuelve a sumar al resultado (*end-around carry*) en vez de descartarse. El checksum es el complemento a uno (invertir todos los bits) de esa suma, calculada con el campo Checksum en `0000`."
-        },
-        "verify": {
-          "title": "Cómo verifica el receptor",
-          "body": "El receptor suma las 10 palabras tal como llegaron, checksum incluido. Si nada cambió en el camino la suma da `FFFF` (todos los bits en 1), y su complemento, que es lo que muestra la herramienta, da `0000`. Cualquier otro valor indica que la cabecera se alteró, y el datagrama se descarta."
-        },
-        "properties": {
-          "title": "Por qué se calcula así",
-          "body": "La suma en complemento a uno es conmutativa y asociativa, y no depende del orden de los bytes: un equipo *little-endian* y uno *big-endian* obtienen el mismo checksum. A cambio, no detecta palabras que cambiaron de lugar ni errores que se compensan entre sí."
-        },
-        "headerOnly": {
-          "title": "Solo cubre la cabecera",
-          "body": "El checksum de IPv4 protege solo la cabecera, no los datos: de los datos se encargan TCP y UDP con su propio checksum. Como el TTL baja en cada salto, cada router verifica el checksum y lo recalcula antes de reenviar el datagrama."
-        },
-        "diffServ": {
-          "title": "El octeto DiffServ",
-          "body": "El segundo byte de la cabecera se llamaba Type of Service en el RFC 791. Hoy sus 6 bits altos son el DSCP, que marca la prioridad del tráfico, y los 2 bajos son ECN, que avisa de congestión sin descartar paquetes. Para el checksum es un byte más de la primera palabra, junto a Version e IHL."
-        }
       }
     },
     "protocolBuilder": {
@@ -1020,24 +866,6 @@
       },
       "warnings": {
         "reservedNotZero": "El campo reservado «{{field}}» vale {{value}}: un campo reservado debería valer 0."
-      },
-      "foundation": {
-        "diagram": {
-          "title": "Cómo se lee un diagrama de cabecera",
-          "body": "Los RFC dibujan las cabeceras en filas de 32 bits, con una regla numerada de 0 a 31 encima. Cada campo ocupa un ancho fijo en bits y se lee de izquierda a derecha y de arriba abajo, que es el orden en que se transmite. El bit 0 de un campo es el más significativo: es el orden de red, o *big-endian*."
-        },
-        "fieldTypes": {
-          "title": "Números, banderas y códigos",
-          "body": "- **Entero sin signo:** con n bits va de 0 a 2ⁿ − 1 (TTL, 8 bits: 0–255).\n- **Bandera:** un solo bit que activa o desactiva algo, como DF o MF.\n- **Enumeración:** cada valor tiene un significado asignado; en Protocol, `6` = TCP y `17` = UDP, según el registro de IANA.\n- **Reservado:** bits sin uso que deben enviarse en 0.\n- **Checksum:** se calcula sobre el resto de la cabecera para detectar errores."
-        },
-        "addresses": {
-          "title": "Direcciones y puertos",
-          "body": "Algunos tipos tienen un ancho fijo porque el estándar lo impone: una **dirección MAC** mide 48 bits (6 bytes en hexadecimal), una **dirección IPv4** 32 bits (cuatro octetos en decimal) y un **puerto** 16 bits (de 0 a 65 535). Los puertos 0–1023 son los del sistema (bien conocidos), 1024–49151 los registrados y 49152–65535 los dinámicos."
-        },
-        "padding": {
-          "title": "Relleno hasta completar el byte",
-          "body": "Una cabecera viaja en bytes completos, y la de IPv4 además termina en un múltiplo de 32 bits: si las opciones no completan la fila, se añade relleno (*padding*) en ceros. Cuando la suma de tus campos no es múltiplo de 8, la herramienta agrega los bits de relleno que faltan para cerrar el último byte."
-        }
       }
     },
     "headerDecoder": {
@@ -1089,16 +917,6 @@
       "actions": {
         "example": "Cargar ejemplo",
         "clear": "Limpiar"
-      },
-      "foundation": {
-        "decoding": {
-          "title": "Decodificar: de los bits a los valores",
-          "body": "Decodificar es el camino inverso: la secuencia hexadecimal se pasa a bits (4 por dígito) y se corta en el orden y con los anchos del diagrama. Cada trozo se interpreta según el tipo de su campo: un número, una dirección, un código. Si faltan bits para el último campo, la secuencia no encaja en el protocolo."
-        },
-        "validation": {
-          "title": "Errores y advertencias",
-          "body": "Un código de enumeración que el esquema no define es un error: el receptor no sabría qué significa. Un campo reservado distinto de 0 es solo una advertencia: el estándar pide enviarlo en 0, pero el principio de robustez dice «sé conservador en lo que envías y liberal en lo que aceptas»."
-        }
       }
     },
     "headerEncoder": {
@@ -1133,12 +951,6 @@
       "actions": {
         "example": "Cargar ejemplo",
         "clear": "Limpiar"
-      },
-      "foundation": {
-        "encoding": {
-          "title": "Codificar: del valor a los bits",
-          "body": "Codificar es escribir cada valor en binario con exactamente los bits de su campo, con ceros a la izquierda, y poner los campos uno tras otro en el orden del diagrama. La secuencia resultante se muestra en hexadecimal, dos dígitos por byte, tal como aparece en un analizador de paquetes."
-        }
       }
     }
   },
@@ -1262,7 +1074,8 @@
       "presentations": "Revisar Presentaciones",
       "users": "Usuarios",
       "teachers": "Profesores",
-      "theory": "Menú de Teoría"
+      "theory": "Menú de Teoría",
+      "foundations": "Fundamentación teórica"
     },
     "teacher": {
       "presentations": "Presentaciones",
@@ -2072,6 +1885,195 @@
       "title": "Solo para administradores",
       "notAdmin": "Esta sección es para administradores. Si necesitas acceso, pídelo a un administrador.",
       "signedOut": "Inicia sesión con una cuenta de administrador para usar esta sección."
+    },
+    "foundations": {
+      "title": "Fundamentación teórica",
+      "intro": "Lo que cada herramienta muestra debajo de sí: temas breves en español e inglés, con enlaces a la sección exacta del estándar. Los cambios se guardan en un borrador; los estudiantes siguen viendo la versión publicada hasta que publiques.",
+      "forbidden": "Solo un administrador puede gestionar la fundamentación teórica.",
+      "untitled": "(tema sin título)",
+      "cancel": "Cancelar",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "languages": {
+        "es": "español",
+        "en": "inglés"
+      },
+      "languageLabels": {
+        "es": "Español",
+        "en": "English"
+      },
+      "status": {
+        "published": "Versión publicada: {{version}} · {{date}} · {{name}}",
+        "nothing": "Todavía no hay ninguna versión publicada.",
+        "changes_one": "{{count}} cambio sin publicar",
+        "changes_other": "{{count}} cambios sin publicar",
+        "clean": "El borrador es igual a lo publicado."
+      },
+      "publish": {
+        "button": "Publicar",
+        "checking": "Comprobando enlaces…",
+        "hint": "Al publicar se comprueba cada enlace en rfc-editor.org.",
+        "done": "Fundamentación publicada",
+        "published": "La versión {{version}} ya es la que ven los estudiantes."
+      },
+      "discard": {
+        "button": "Descartar borrador",
+        "title": "¿Descartar el borrador?",
+        "body_one": "Se pierde {{count}} cambio sin publicar y el borrador vuelve a ser igual a la versión publicada.",
+        "body_other": "Se pierden {{count}} cambios sin publicar y el borrador vuelve a ser igual a la versión publicada.",
+        "confirm": "Descartar"
+      },
+      "views": {
+        "label": "Vista",
+        "tools": "Herramientas",
+        "topics": "Temas",
+        "history": "Historial"
+      },
+      "tools": {
+        "none": "Sin fundamentación",
+        "published_one": "{{count}} tema publicado",
+        "published_other": "{{count}} temas publicados",
+        "changed": "Cambios sin publicar",
+        "show": "Ver temas",
+        "hide": "Ocultar temas",
+        "empty": "Esta herramienta no muestra ningún tema en el borrador. El estudiante verá el aviso de que la fundamentación está en preparación.",
+        "edit": "Editar el tema",
+        "unassign": "Quitar de esta herramienta",
+        "add": "Añadir un tema de la biblioteca",
+        "pick": "Elige un tema",
+        "addButton": "Añadir",
+        "full": "Esta herramienta ya muestra el máximo de {{max}} temas."
+      },
+      "topics": {
+        "search": "Buscar un tema por su título",
+        "new": "Nuevo tema",
+        "newTitle": "Nuevo tema",
+        "empty": "La biblioteca está vacía. Crea el primer tema.",
+        "noMatch": "Ningún tema coincide con la búsqueda.",
+        "incomplete": "Incompleto",
+        "incompleteHint": "Le falta el título o el cuerpo en algún idioma, o no cita ninguna referencia. No se puede publicar mientras una herramienta lo muestre.",
+        "unassigned": "Sin asignar",
+        "usedIn": "Lo muestran: {{tools}}",
+        "edit": "Editar",
+        "references_one": "{{count}} referencia",
+        "references_other": "{{count}} referencias",
+        "delete": "Borrar el tema",
+        "deleteTitle": "¿Borrar el tema «{{topic}}»?",
+        "deleteUsed_one": "Dejará de mostrarse en {{tools}}. El cambio queda en el borrador hasta que publiques.",
+        "deleteUsed_other": "Dejará de mostrarse en {{count}} herramientas: {{tools}}. El cambio queda en el borrador hasta que publiques.",
+        "deleteUnused": "Ninguna herramienta lo muestra. El cambio queda en el borrador hasta que publiques."
+      },
+      "editor": {
+        "title": "Título",
+        "body": "Explicación",
+        "bodyHint": "Markdown: **negrita**, `código`, listas. Un par de párrafos cortos que un estudiante entienda sin el profesor.",
+        "references": "Referencias",
+        "referencesHint": "Al menos una para publicar: el lugar exacto del estándar donde está la regla.",
+        "addReference": "Añadir referencia",
+        "sectionSign": "Escribe «sección 3.1» (o «section 3.1» en inglés) en lugar del signo de sección.",
+        "fixReferences": "Corrige las referencias marcadas en rojo antes de guardar.",
+        "save": "Guardar en el borrador",
+        "draftHint": "Los estudiantes no lo verán hasta que publiques."
+      },
+      "reference": {
+        "kind": "Tipo",
+        "kinds": {
+          "rfc": "RFC",
+          "document": "Otro documento"
+        },
+        "number": "Número",
+        "remove": "Quitar la referencia",
+        "rfcTitle": "Título del RFC (en inglés, como lo publica el IETF)",
+        "documentTitle": "Nombre del documento",
+        "locator": "Lugar",
+        "locators": {
+          "section": "Sección",
+          "appendix": "Apéndice",
+          "none": "Todo el documento"
+        },
+        "locatorValue": {
+          "section": "Sección",
+          "appendix": "Apéndice"
+        },
+        "page": "Página",
+        "optional": "Opcional",
+        "url": "URL",
+        "pageHint": "La página solo hace falta en los RFC antiguos cuyas subsecciones o apéndices no tienen ancla propia (RFC 791, apéndice B): el enlace abre esa página.",
+        "result": "El estudiante verá",
+        "errors": {
+          "rfcNumber": "Escribe el número del RFC (de 1 a 99999).",
+          "title": "Escribe el título.",
+          "section": "La sección se escribe con números y puntos, como 3.1.",
+          "appendix": "El apéndice se escribe con una letra, como B o A.1.",
+          "page": "La página es un número de 1 a 999.",
+          "url": "La URL debe ser completa y empezar por https://."
+        }
+      },
+      "preview": {
+        "open": "Vista previa",
+        "title": "Vista previa: {{tool}}",
+        "draft": "El borrador, tal como lo verá el estudiante cuando publiques.",
+        "version": "La versión {{version}}, tal como la vio el estudiante.",
+        "tool": "Herramienta",
+        "language": "Idioma de la vista previa"
+      },
+      "history": {
+        "error": "No se pudo cargar el historial.",
+        "empty": "Todavía no hay versiones publicadas.",
+        "version": "Versión {{version}}",
+        "current": "Publicada ahora",
+        "meta": "{{date}} · {{name}}",
+        "system": "Contenido inicial de TCP-TRIP",
+        "revertedFrom": "restaura la versión {{version}}",
+        "revert": "Volver a esta versión",
+        "revertTitle": "¿Volver a la versión {{version}}?",
+        "revertBody": "Se publicará una versión nueva con el contenido de la versión {{version}}, y el borrador pasará a ser ese contenido. El historial se conserva.",
+        "revertLoses_one": "Se pierde {{count}} cambio sin publicar del borrador.",
+        "revertLoses_other": "Se pierden {{count}} cambios sin publicar del borrador.",
+        "reverted": "La versión {{version}} restaura el contenido elegido y ya es la que ven los estudiantes."
+      },
+      "issues": {
+        "linkLine": "«{{topic}}» · {{reference}}: {{reason}}",
+        "reasons": {
+          "not-found": "no existe.",
+          "no-anchor": "el RFC existe, pero no tiene esa sección, apéndice o página.",
+          "unreachable": "el sitio no respondió, así que no se pudo comprobar."
+        },
+        "noReferences": "«{{topic}}» no cita ninguna referencia.",
+        "missing": {
+          "title": "«{{topic}}» no tiene título en {{language}}.",
+          "body": "«{{topic}}» no tiene explicación en {{language}}."
+        },
+        "incomplete": {
+          "title": "Hay temas incompletos",
+          "description": "Cada tema que muestra una herramienta necesita título y explicación en español e inglés y al menos una referencia."
+        },
+        "broken": {
+          "title": "Hay enlaces rotos",
+          "description": "Estas referencias no llevan a donde dicen. Corrígelas en la biblioteca de temas antes de publicar."
+        },
+        "unverified": {
+          "title": "No se pudieron comprobar algunos enlaces",
+          "description": "El sitio no respondió. Puede ser un fallo de red pasajero: puedes intentarlo más tarde o publicar de todos modos."
+        },
+        "alsoUnverified": "Además, estos no se pudieron comprobar:",
+        "understood": "Entendido",
+        "publishAnyway": "Publicar de todos modos"
+      },
+      "errors": {
+        "generic": "Algo salió mal. Inténtalo de nuevo.",
+        "stale": "Otro administrador cambió el borrador mientras tanto. Se recargó: revisa y repite el cambio.",
+        "invalid": "El servidor rechazó el borrador por no ser válido.",
+        "missing": "Esa versión ya no existe.",
+        "load": "No se pudo cargar la fundamentación teórica.",
+        "move": "No se pudo cambiar el orden",
+        "assign": "No se pudo cambiar la herramienta",
+        "save": "No se pudo guardar el tema",
+        "delete": "No se pudo borrar el tema",
+        "publish": "No se pudo publicar",
+        "discard": "No se pudo descartar el borrador",
+        "revert": "No se pudo volver a esa versión"
+      }
     }
   },
   "foundation": {
@@ -2083,6 +2085,9 @@
     "rfcAppendix": "RFC {{rfc}}, apéndice {{appendix}}",
     "opensInNewTab": "(se abre en una pestaña nueva)",
     "button": "Fundamentación",
-    "show": "Ver la fundamentación teórica"
+    "show": "Ver la fundamentación teórica",
+    "empty": "La fundamentación teórica de esta herramienta está en preparación.",
+    "error": "No se pudo cargar la fundamentación teórica. La herramienta funciona con normalidad.",
+    "retry": "Reintentar"
   }
 }

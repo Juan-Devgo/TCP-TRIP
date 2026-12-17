@@ -76,7 +76,6 @@ import {
 } from "@/features/ipv4-checksum/lib/checksum";
 import { cn } from "@/lib/utils";
 import { ToolFoundation } from "@/components/common/ToolFoundation";
-import { CHECKSUM_FOUNDATION } from "@/features/ipv4-checksum/foundation";
 
 /** What the student types: strings, so a field can be emptied mid-edit. */
 type FormState = {
@@ -601,7 +600,7 @@ export function IPv4Checksum() {
         </CardContent>
       </Card>
 
-      <ToolFoundation foundation={CHECKSUM_FOUNDATION} className="mt-4" />
+      <ToolFoundation tool="ipv4-checksum" className="mt-4" />
       <BackToTopButton />
     </div>
   );

@@ -45,7 +45,6 @@ import {
 } from "@/features/number-base-converter/lib/numberBase";
 import { cn } from "@/lib/utils";
 import { ToolFoundation } from "@/components/common/ToolFoundation";
-import { NUMBER_BASE_FOUNDATION } from "@/features/number-base-converter/foundation";
 
 const BASE_LABELS: Record<NumberBase, string> = {
   2: "BIN",
@@ -344,7 +343,7 @@ export function NumberBaseConverter() {
           </form>
         </CardContent>
       </Card>
-      <ToolFoundation foundation={NUMBER_BASE_FOUNDATION} />
+      <ToolFoundation tool="number-base-converter" />
     </div>
   );
 }

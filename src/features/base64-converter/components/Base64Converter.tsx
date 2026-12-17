@@ -27,7 +27,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ToolFoundation } from "@/components/common/ToolFoundation";
 import { Base64ConverterActions } from "@/features/base64-converter/components/Base64ConverterActions";
-import { BASE64_FOUNDATION } from "@/features/base64-converter/foundation";
 import {
   breakdown,
   DATA_MODES,
@@ -293,7 +292,7 @@ export function Base64Converter() {
           {bytes.length > 0 && <Breakdown bytes={bytes} />}
         </CardContent>
       </Card>
-      <ToolFoundation foundation={BASE64_FOUNDATION} />
+      <ToolFoundation tool="base64-converter" />
     </div>
   );
 }

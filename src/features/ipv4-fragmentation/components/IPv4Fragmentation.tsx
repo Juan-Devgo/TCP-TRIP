@@ -90,7 +90,6 @@ import {
 } from "@/features/ipv4-fragmentation/lib/fragmentation";
 import { cn } from "@/lib/utils";
 import { ToolFoundation } from "@/components/common/ToolFoundation";
-import { FRAGMENTATION_FOUNDATION } from "@/features/ipv4-fragmentation/foundation";
 
 type Example = {
   totalLength: number;
@@ -580,7 +579,7 @@ export function IPv4Fragmentation() {
         </CardContent>
       </Card>
 
-      <ToolFoundation foundation={FRAGMENTATION_FOUNDATION} className="mt-4" />
+      <ToolFoundation tool="ipv4-fragmentation" className="mt-4" />
 
       <FloatingControls
         open={formOutOfView}

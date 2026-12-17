@@ -40,7 +40,6 @@ import {
 } from "@/features/hash-calculator/lib/hash";
 import { cn } from "@/lib/utils";
 import { ToolFoundation } from "@/components/common/ToolFoundation";
-import { HASH_FOUNDATION } from "@/features/hash-calculator/foundation";
 
 /**
  * Cycled by the example action. Consecutive entries differ in one character,
@@ -286,7 +285,7 @@ export function HashCalculator() {
           </section>
         </CardContent>
       </Card>
-      <ToolFoundation foundation={HASH_FOUNDATION} />
+      <ToolFoundation tool="hash-calculator" />
     </div>
   );
 }

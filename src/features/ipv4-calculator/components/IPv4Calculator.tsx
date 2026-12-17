@@ -64,7 +64,6 @@ import {
   NETWORK_EXAMPLES,
   VARIABLE_EXAMPLES,
 } from "@/features/ipv4-calculator/examples";
-import { IPV4_CALCULATOR_FOUNDATION } from "@/features/ipv4-calculator/foundation";
 import type { FixedMethod } from "@/features/ipv4-calculator/lib/flsm";
 import {
   calculateIpv4,
@@ -407,7 +406,7 @@ export function IPv4Calculator() {
         <VariableAllocationSection result={variableOutcome.result} />
       )}
 
-      <ToolFoundation foundation={IPV4_CALCULATOR_FOUNDATION} className="mt-4" />
+      <ToolFoundation tool="ipv4-calculator" className="mt-4" />
     </div>
   );
 }

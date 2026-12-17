@@ -42,7 +42,6 @@ import { isNumberBase, NUMBER_BASES, type NumberBase } from "@/features/number-b
 import { cn } from "@/lib/utils";
 import { Kbd } from "@/components/ui/kbd";
 import { ToolFoundation } from "@/components/common/ToolFoundation";
-import { ASCII_FOUNDATION } from "@/features/ascii-converter/foundation";
 
 const BASE_LABELS: Record<NumberBase, string> = {
   2: "BIN",
@@ -310,7 +309,7 @@ export function AsciiConverter() {
           )}
         </CardContent>
       </Card>
-      <ToolFoundation foundation={ASCII_FOUNDATION} />
+      <ToolFoundation tool="ascii-converter" />
     </div>
   );
 }
