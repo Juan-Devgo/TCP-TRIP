@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeftRight,
   Binary,
+  BookOpenText,
   Calculator,
   FolderOpen,
   GraduationCap,
@@ -193,7 +194,8 @@ export const NAVIGATION = [
   },
   /**
    * The administrator's group: the two places this app acts on other people's
-   * accounts and content, plus the Theory menu they curate.
+   * accounts and content, plus the Theory menu and the tools' theoretical
+   * foundation they curate.
    */
   {
     segment: "admin",
@@ -222,6 +224,12 @@ export const NAVIGATION = [
         segment: "theory",
         titleKey: "sidebar.admin.theory",
         icon: ListTree,
+        page: true,
+      },
+      {
+        segment: "foundations",
+        titleKey: "sidebar.admin.foundations",
+        icon: BookOpenText,
         page: true,
       },
     ],

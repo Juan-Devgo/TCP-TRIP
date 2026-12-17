@@ -16,6 +16,7 @@ import { MyPresentations, NewPresentation } from "@/features/presentation-editor
 import { PresentationReview } from "@/features/presentation-review";
 import { MyProtocols, ProtocolBuilder } from "@/features/protocol-builder";
 import { CreateExercises, MyExercises } from "@/features/teacher-exercises";
+import { FoundationManager } from "@/features/admin-foundations";
 import { TheoryMenuManager } from "@/features/admin-theory";
 import { TheoryPresentationPage } from "@/features/theory-presentations";
 import { findPage, type PagePath } from "@/config/navigation";
@@ -49,6 +50,7 @@ const PAGE_COMPONENTS: Partial<Record<PagePath, ComponentType>> = {
   "/teacher/presentations/mine": MyPresentations,
   "/admin/presentations": PresentationReview,
   "/admin/theory": TheoryMenuManager,
+  "/admin/foundations": FoundationManager,
   "/teacher/exercises/new": CreateExercises,
   "/teacher/exercises/mine": MyExercises,
   "/teacher/courses/mine": MyCourses,

@@ -44,6 +44,7 @@ export const PAGE_LAYOUT: Record<PagePath, string> = {
   "/admin/teachers": "max-w-[42em] px-6",
   "/admin/presentations": "max-w-[42em] px-6",
   "/admin/theory": "max-w-[42em] px-6",
+  "/admin/foundations": "max-w-[42em] px-6",
   "/generic-protocol/new": BUILDER_LAYOUT,
   "/generic-protocol/mine": "max-w-none px-4",
   "/generic-protocol/encoder": TOOL_LAYOUT,
