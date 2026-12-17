@@ -166,7 +166,7 @@ function ExerciseSetList() {
   }
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="m-0">{t("teacher.mine.title")}</h1>
         <p className="m-0 text-muted-foreground">{t("teacher.mine.description")}</p>
@@ -391,10 +391,10 @@ function ExerciseSetDetail({ id }: { id: string }) {
 
   useCrumbLabel(`${ROOT}/${id}`, set?.title ?? null);
 
-  if (sets.isPending) return <Skeleton className="my-6 h-40 w-full" />;
+  if (sets.isPending) return <Skeleton className="h-40 w-full" />;
   if (!set) {
     return (
-      <Empty className="my-6 border">
+      <Empty className="border">
         <EmptyHeader>
           <EmptyTitle>{t("teacher.mine.notFound")}</EmptyTitle>
         </EmptyHeader>
@@ -410,7 +410,7 @@ function ExerciseSetDetail({ id }: { id: string }) {
   let number = 0;
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <div className="flex flex-col gap-6">
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="m-0">{set.title}</h1>

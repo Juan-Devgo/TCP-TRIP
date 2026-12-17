@@ -22,6 +22,13 @@ import type { PagePath } from "@/config/navigation";
  */
 const TOOL_LAYOUT = "max-w-7xl px-6 py-8 sm:py-12 lg:px-10";
 
+/**
+ * Teacher and admin panels: a reading column for forms and lists, with the
+ * same air above and below as a tool. The page's own root sets no vertical
+ * padding, so the two never add up.
+ */
+const PANEL_LAYOUT = "max-w-[42em] px-6 py-8 sm:py-12";
+
 /** The protocol builder: its diagram takes the whole width. */
 const BUILDER_LAYOUT = "max-w-none px-4 py-6 sm:py-8";
 
@@ -36,15 +43,15 @@ export const PAGE_LAYOUT: Record<PagePath, string> = {
   "/theory/presentations": "max-w-[42em] px-6",
   "/teacher/presentations/new": "max-w-none px-4",
   "/teacher/presentations/mine": "max-w-none px-4",
-  "/teacher/exercises/new": "max-w-[42em] px-6",
-  "/teacher/exercises/mine": "max-w-[42em] px-6",
-  "/teacher/courses/mine": "max-w-[42em] px-6",
-  "/teacher/courses/assign": "max-w-[42em] px-6",
-  "/admin/users": "max-w-[42em] px-6",
-  "/admin/teachers": "max-w-[42em] px-6",
-  "/admin/presentations": "max-w-[42em] px-6",
-  "/admin/theory": "max-w-[42em] px-6",
-  "/admin/foundations": "max-w-[42em] px-6",
+  "/teacher/exercises/new": PANEL_LAYOUT,
+  "/teacher/exercises/mine": PANEL_LAYOUT,
+  "/teacher/courses/mine": PANEL_LAYOUT,
+  "/teacher/courses/assign": PANEL_LAYOUT,
+  "/admin/users": PANEL_LAYOUT,
+  "/admin/teachers": PANEL_LAYOUT,
+  "/admin/presentations": PANEL_LAYOUT,
+  "/admin/theory": PANEL_LAYOUT,
+  "/admin/foundations": PANEL_LAYOUT,
   "/generic-protocol/new": BUILDER_LAYOUT,
   "/generic-protocol/mine": "max-w-none px-4",
   "/generic-protocol/encoder": TOOL_LAYOUT,

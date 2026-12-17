@@ -124,7 +124,7 @@ function CourseList({ account }: { account: React.ReactNode }) {
   const courses = useCourses(archived);
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="m-0">{t("teacher.courses.title")}</h1>
         <p className="m-0 text-muted-foreground">{t("teacher.courses.description")}</p>
@@ -225,21 +225,19 @@ function CourseDetail({ courseId }: { courseId: string }) {
 
   useCrumbLabel(`${ROOT}/${courseId}`, course.data?.name ?? null);
 
-  if (course.isPending) return <Skeleton className="my-6 h-40 w-full" />;
+  if (course.isPending) return <Skeleton className="h-40 w-full" />;
   if (course.isError) {
     return (
-      <div className="py-6">
-        <ClassroomErrorNotice
-          error={course.error}
-          fallback={t("teacher.courses.errors.course")}
-          onRetry={() => void course.refetch()}
-        />
-      </div>
+      <ClassroomErrorNotice
+        error={course.error}
+        fallback={t("teacher.courses.errors.course")}
+        onRetry={() => void course.refetch()}
+      />
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="m-0">{course.data.name}</h1>

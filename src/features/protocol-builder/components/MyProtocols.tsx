@@ -285,7 +285,7 @@ function ProtocolLibrary() {
       ) : library.isSuccess && protocols.length === 0 ? (
         <EmptyLibrary onNew={() => navigate(NEW_PATH)} />
       ) : (
-        <section className={cn(LIST_COLUMN, "flex flex-col gap-6 py-6")}>
+        <section className={cn(LIST_COLUMN, "flex flex-col gap-6 py-8 sm:py-12")}>
           <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
             <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
               <h1 className="m-0">{t("tools.myProtocols.title")}</h1>
@@ -404,7 +404,7 @@ function OpenedState({
 
   // "Not there" and "not yours" read the same, so neither gives away the other.
   return (
-    <div className={cn(LIST_COLUMN, "flex flex-col gap-3 py-6")}>
+    <div className={cn(LIST_COLUMN, "flex flex-col gap-3 py-8 sm:py-12")}>
       <p className="m-0" role={failed ? "alert" : undefined}>
         {t(failed ? "tools.myProtocols.errors.list" : "tools.myProtocols.notFound")}
       </p>

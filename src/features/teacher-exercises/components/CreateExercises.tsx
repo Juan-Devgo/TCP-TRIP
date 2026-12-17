@@ -200,7 +200,7 @@ function ExerciseComposer() {
         : null;
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="m-0">{t("teacher.create.title")}</h1>
         <p className="m-0 text-muted-foreground">{t("teacher.create.description")}</p>

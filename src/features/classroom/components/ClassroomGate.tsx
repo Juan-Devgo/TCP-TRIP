@@ -110,7 +110,7 @@ export function ClassroomGate({
 
   if (status.isPending) {
     return (
-      <div className="flex flex-col gap-3 py-6">
+      <div className="flex flex-col gap-3">
         <Skeleton className="h-8 w-1/2" />
         <Skeleton className="h-32 w-full" />
       </div>
@@ -119,7 +119,7 @@ export function ClassroomGate({
 
   if (status.isError) {
     return (
-      <Alert variant="destructive" className="my-6">
+      <Alert variant="destructive">
         <AlertDescription>{t("teacher.connection.statusError")}</AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={() => void status.refetch()}>
@@ -137,7 +137,7 @@ export function ClassroomGate({
     const reconnect = status.data.needsReconnect;
     const partial = status.data.connected && !reconnect;
     return (
-      <Empty className="my-6 border">
+      <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <School />
