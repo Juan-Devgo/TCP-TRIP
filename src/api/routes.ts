@@ -1,5 +1,6 @@
 import { classroomRoutes } from "@/api/classroom";
 import { exerciseRoutes } from "@/api/exercises";
+import { foundationRoutes } from "@/api/foundations";
 import { fail, ok } from "@/api/http";
 import { memoryFields } from "@/api/log";
 import { presentationRoutes } from "@/api/presentations";
@@ -28,6 +29,7 @@ export const apiRoutes = {
   ...protocolRoutes,
   ...presentationRoutes,
   ...theoryRoutes,
+  ...foundationRoutes,
   ...exerciseRoutes,
   ...classroomRoutes,
 

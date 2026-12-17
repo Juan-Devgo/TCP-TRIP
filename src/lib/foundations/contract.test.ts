@@ -4,11 +4,13 @@ import en from "@/config/locales/en/translation.json";
 import es from "@/config/locales/es/translation.json";
 import {
   documentRef,
-  foundationKeys,
+  foundationLanguage,
   referenceUrl,
   rfc,
+  topicsForTool,
+  type FoundationDocument,
 } from "@/lib/foundations/contract";
-import { SECTION_SIGN } from "@/lib/foundations/testing";
+import { SECTION_SIGN } from "@/lib/foundations/validation";
 
 describe("referenceUrl", () => {
   test("links an RFC section to its anchor", () => {
@@ -42,12 +44,32 @@ describe("referenceUrl", () => {
   });
 });
 
-describe("foundationKeys", () => {
-  test("asks for a title and a body per topic", () => {
-    const keys = foundationKeys({
-      topics: [{ key: "a.b", references: [rfc(1, "x")] }],
-    });
-    expect(keys).toEqual(["a.b.title", "a.b.body"]);
+describe("topicsForTool", () => {
+  const topic = (id: string) => ({
+    id,
+    title: { es: id, en: id },
+    body: { es: id, en: id },
+    references: [rfc(791, "Internet Protocol")],
+  });
+
+  test("resolves a tool's topics in its own order", () => {
+    const document: FoundationDocument = {
+      schemaVersion: 1,
+      topics: [topic("a"), topic("b"), topic("c")],
+      tools: { "ipv4-calculator": ["c", "a"] },
+    };
+    expect(topicsForTool(document, "ipv4-calculator").map((t) => t.id)).toEqual(["c", "a"]);
+    expect(topicsForTool(document, "hash-calculator")).toEqual([]);
+  });
+});
+
+describe("foundationLanguage", () => {
+  test("reads Spanish for any es variant and English otherwise", () => {
+    expect(foundationLanguage("es")).toBe("es");
+    expect(foundationLanguage("es-CO")).toBe("es");
+    expect(foundationLanguage("en")).toBe("en");
+    expect(foundationLanguage("fr")).toBe("en");
+    expect(foundationLanguage(undefined)).toBe("en");
   });
 });
 

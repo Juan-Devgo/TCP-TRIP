@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "numberBaseConverter.positional",
+      "title": {
+        "es": "Notación posicional",
+        "en": "Positional notation"
+      },
+      "body": {
+        "es": "Cada dígito vale su símbolo multiplicado por una potencia de la base, según su posición: en binario `1011` = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11. Cambiar de base no cambia el número, solo cómo se escribe.\n\nEn los diagramas de los RFC el bit más significativo va a la izquierda y se numera 0, y los números de varios bytes se transmiten empezando por ese extremo.",
+        "en": "Each digit is worth its symbol times a power of the base, set by its position: in binary `1011` = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11. Changing the base does not change the number, only how it is written.\n\nIn RFC diagrams the most significant bit sits on the left and is numbered 0, and multi-byte numbers are transmitted starting from that end."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "appendix": "B",
+          "page": 39
+        }
+      ]
+    },
+    {
+      "id": "numberBaseConverter.hexadecimal",
+      "title": {
+        "es": "Hexadecimal: 4 bits por dígito",
+        "en": "Hexadecimal: 4 bits per digit"
+      },
+      "body": {
+        "es": "Como 16 = 2⁴, cada dígito hexadecimal equivale exactamente a 4 bits y dos dígitos forman un byte: `1010 1111` = `AF`. Por eso los volcados de paquetes, los checksums y las direcciones MAC (`00-00-5E-00-53-01`) se escriben en hexadecimal: se pasa a binario dígito por dígito, sin hacer divisiones.",
+        "en": "Since 16 = 2⁴, each hexadecimal digit is exactly 4 bits and two digits make a byte: `1010 1111` = `AF`. That is why packet dumps, checksums and MAC addresses (`00-00-5E-00-53-01`) are written in hexadecimal: it turns into binary digit by digit, with no division."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "8"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 9542,
+          "title": "IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters",
+          "section": "1.1"
+        }
+      ]
+    },
+    {
+      "id": "numberBaseConverter.octets",
+      "title": {
+        "es": "Octetos y decimal con puntos",
+        "en": "Octets and dotted decimal"
+      },
+      "body": {
+        "es": "Una dirección IPv4 son 32 bits que se escriben como cuatro octetos (bytes) en decimal, de 0 a 255: `192.168.1.10`. Para ver qué bits son de red hay que pasar cada octeto a binario de 8 bits; así, la máscara `/24` es `11111111.11111111.11111111.00000000` = `255.255.255.0`.",
+        "en": "An IPv4 address is 32 bits written as four octets (bytes) in decimal, 0 to 255: `192.168.1.10`. To see which bits belong to the network, each octet is turned into 8-bit binary; so the mask `/24` is `11111111.11111111.11111111.00000000` = `255.255.255.0`."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.2"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4632,
+          "title": "Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+          "section": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "numberBaseConverter.fieldWidth",
+      "title": {
+        "es": "Ancho fijo y ceros a la izquierda",
+        "en": "Fixed width and leading zeros"
+      },
+      "body": {
+        "es": "Los campos de una cabecera tienen un número fijo de bits: TTL ocupa 8, Total Length 16. Un valor ocupa siempre todo su campo, con ceros a la izquierda: TTL 64 en binario es `01000000`, no `1000000`. Para eso sirve la longitud del convertidor. Con n bits caben los valores de 0 a 2ⁿ − 1.",
+        "en": "Header fields have a fixed number of bits: TTL takes 8, Total Length 16. A value always fills its whole field, with leading zeros: TTL 64 in binary is `01000000`, not `1000000`. That is what the converter's length is for. With n bits the values 0 to 2ⁿ − 1 fit."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "asciiConverter.ascii",
+      "title": {
+        "es": "ASCII: un código de 7 bits",
+        "en": "ASCII: a 7-bit code"
+      },
+      "body": {
+        "es": "ASCII asigna un número de 0 a 127 a cada carácter: 0–31 y 127 son caracteres de control (salto de línea `10`, retorno de carro `13`) y 32–126 son los imprimibles (espacio `32`, `A` = `65`, `a` = `97`). Para transmitirlo en la red, cada código va en un byte con el bit más alto en 0.",
+        "en": "ASCII gives each character a number from 0 to 127: 0–31 and 127 are control characters (line feed `10`, carriage return `13`) and 32–126 are the printable ones (space `32`, `A` = `65`, `a` = `97`). To travel over the network, each code goes in a byte whose highest bit is 0."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 20,
+          "title": "ASCII format for Network Interchange"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 20,
+          "title": "ASCII format for Network Interchange",
+          "section": "2"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 20,
+          "title": "ASCII format for Network Interchange",
+          "section": "5.2"
+        }
+      ]
+    },
+    {
+      "id": "asciiConverter.eightBit",
+      "title": {
+        "es": "¿Y del 128 al 255?",
+        "en": "What about 128 to 255?"
+      },
+      "body": {
+        "es": "Esos códigos no son ASCII. La pestaña ASCII de esta herramienta usa los 256 primeros puntos de código de Unicode, que coinciden con la tabla Latin-1 (ISO 8859-1): `é` = `233`, `ñ` = `241`. Un carácter fuera de esa tabla, como `€`, no cabe en un byte: para él hace falta UTF-8.",
+        "en": "Those codes are not ASCII. This tool's ASCII tab uses the first 256 Unicode code points, which match the Latin-1 table (ISO 8859-1): `é` = `233`, `ñ` = `241`. A character outside that table, such as `€`, does not fit in one byte: it needs UTF-8."
+      },
+      "references": [
+        {
+          "kind": "document",
+          "title": "Unicode: Latin-1 Supplement (U+0080–U+00FF)",
+          "url": "https://www.unicode.org/charts/PDF/U0080.pdf"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 20,
+          "title": "ASCII format for Network Interchange",
+          "section": "2"
+        }
+      ]
+    },
+    {
+      "id": "asciiConverter.utf8",
+      "title": {
+        "es": "UTF-8: de 1 a 4 bytes",
+        "en": "UTF-8: 1 to 4 bytes"
+      },
+      "body": {
+        "es": "UTF-8 escribe cada carácter Unicode con 1 a 4 bytes. Los 128 caracteres ASCII se escriben igual, en un byte `0xxxxxxx`, así que un texto ASCII ya es UTF-8. Los demás empiezan con un byte que anuncia la longitud (`110xxxxx`, `1110xxxx` o `11110xxx`) seguido de bytes `10xxxxxx`: `é` es `C3 A9` y `😀` es `F0 9F 98 80`.",
+        "en": "UTF-8 writes each Unicode character with 1 to 4 bytes. The 128 ASCII characters are written the same, in one byte `0xxxxxxx`, so ASCII text is already UTF-8. The rest start with a byte that announces the length (`110xxxxx`, `1110xxxx` or `11110xxx`) followed by `10xxxxxx` bytes: `é` is `C3 A9` and `😀` is `F0 9F 98 80`."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 3629,
+          "title": "UTF-8, a transformation format of ISO 10646",
+          "section": "3"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 3629,
+          "title": "UTF-8, a transformation format of ISO 10646",
+          "section": "4"
+        },
+        {
+          "kind": "document",
+          "title": "The Unicode Standard",
+          "url": "https://www.unicode.org/versions/latest/"
+        }
+      ]
+    },
+    {
+      "id": "asciiConverter.network",
+      "title": {
+        "es": "Por qué importa en redes",
+        "en": "Why it matters in networking"
+      },
+      "body": {
+        "es": "Los protocolos de texto (HTTP, SMTP, DNS) no transmiten letras sino bytes: emisor y receptor deben usar la misma codificación o el texto llega alterado (`Ã©` en lugar de `é`). La política del IETF exige que todo protocolo pueda usar UTF-8.",
+        "en": "Text protocols (HTTP, SMTP, DNS) do not send letters but bytes: sender and receiver must use the same encoding or the text arrives garbled (`Ã©` instead of `é`). IETF policy requires every protocol to be able to use UTF-8."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 2277,
+          "title": "IETF Policy on Character Sets and Languages",
+          "section": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.alphabet",
+      "title": {
+        "es": "3 bytes se vuelven 4 caracteres",
+        "en": "3 bytes become 4 characters"
+      },
+      "body": {
+        "es": "Base64 toma los datos de 3 en 3 bytes: 24 bits. Los corta en 4 grupos de 6 bits, y cada grupo es un número de 0 a 63 que se escribe con un carácter del alfabeto: `A`–`Z` son 0–25, `a`–`z` son 26–51, `0`–`9` son 52–61, `+` es 62 y `/` es 63.\n\nPor eso la salida ocupa 4 caracteres por cada 3 bytes: crece en torno a un 33 %.",
+        "en": "Base64 takes the data 3 bytes at a time: 24 bits. It cuts them into 4 groups of 6 bits, and each group is a number from 0 to 63 written with one character of the alphabet: `A`–`Z` are 0–25, `a`–`z` are 26–51, `0`–`9` are 52–61, `+` is 62 and `/` is 63.\n\nThat is why the output takes 4 characters for every 3 bytes: it grows by about 33%."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "4"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.padding",
+      "title": {
+        "es": "El relleno «=»",
+        "en": "The \"=\" padding"
+      },
+      "body": {
+        "es": "Si los datos no son múltiplo de 3, el último grupo queda corto. Se completan con ceros los bits que faltan para cerrar el último grupo de 6 y los caracteres que no llegan a existir se escriben `=`:\n\n- sobra **1 byte** (8 bits): 2 caracteres y `==`;\n- sobran **2 bytes** (16 bits): 3 caracteres y `=`.\n\nAsí toda cadena Base64 tiene una longitud múltiplo de 4.",
+        "en": "If the data is not a multiple of 3, the last group is short. The bits missing to close the last 6-bit group are filled with zeros, and the characters that never come to exist are written `=`:\n\n- **1 byte** left (8 bits): 2 characters and `==`;\n- **2 bytes** left (16 bits): 3 characters and `=`.\n\nSo every Base64 string has a length that is a multiple of 4."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "3.2"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "4"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.nonAlphabet",
+      "title": {
+        "es": "Caracteres fuera del alfabeto",
+        "en": "Characters outside the alphabet"
+      },
+      "body": {
+        "es": "Un carácter que no está en el alfabeto (como `-`, `_` o `ñ`) no tiene valor en Base64. El estándar pide rechazar la cadena en lugar de saltarlo en silencio, porque podría ser un error o un intento de esconder datos. Los saltos de línea son la excepción habitual: el correo corta el Base64 en líneas.",
+        "en": "A character that is not in the alphabet (such as `-`, `_` or `ñ`) has no value in Base64. The standard asks to reject the string instead of silently skipping it, because it could be a mistake or an attempt to hide data. Line breaks are the usual exception: email wraps Base64 into lines."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "3.3"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.utf8",
+      "title": {
+        "es": "Se codifican bytes, no letras",
+        "en": "Bytes are encoded, not letters"
+      },
+      "body": {
+        "es": "Base64 trabaja sobre bytes. Para codificar un texto, primero hay que escribirlo en bytes con una codificación de caracteres; aquí se usa UTF-8, donde `A` ocupa 1 byte y `ñ` ocupa 2 (`C3 B1`). Por eso `ñ` da `w7E=` y no un solo carácter.",
+        "en": "Base64 works on bytes. To encode a text, it must first be written as bytes with a character encoding; here UTF-8 is used, where `A` takes 1 byte and `ñ` takes 2 (`C3 B1`). That is why `ñ` gives `w7E=` and not a single character."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 3629,
+          "title": "UTF-8, a transformation format of ISO 10646",
+          "section": "3"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.mime",
+      "title": {
+        "es": "Base64 en el correo",
+        "en": "Base64 in email"
+      },
+      "body": {
+        "es": "SMTP nació para texto de 7 bits en líneas cortas. Para enviar adjuntos o texto con tildes, MIME declara `Content-Transfer-Encoding: base64` y el cuerpo viaja con solo caracteres seguros, en líneas de como máximo 76 caracteres.",
+        "en": "SMTP was born for 7-bit text in short lines. To send attachments or accented text, MIME declares `Content-Transfer-Encoding: base64` and the body travels with safe characters only, in lines of at most 76 characters."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 2045,
+          "title": "Multipurpose Internet Mail Extensions (MIME) Part One: Format of Internet Message Bodies",
+          "section": "6.8"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.httpBasic",
+      "title": {
+        "es": "Base64 en HTTP: autenticación Basic",
+        "en": "Base64 in HTTP: Basic authentication"
+      },
+      "body": {
+        "es": "En el esquema Basic, el cliente une usuario y contraseña con dos puntos (`usuario:clave`), codifica el resultado en Base64 y lo envía en la cabecera `Authorization: Basic dXN1YXJpbzpjbGF2ZQ==`.",
+        "en": "In the Basic scheme, the client joins user name and password with a colon (`usuario:clave`), encodes the result in Base64 and sends it in the header `Authorization: Basic dXN1YXJpbzpjbGF2ZQ==`."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 7617,
+          "title": "The 'Basic' HTTP Authentication Scheme",
+          "section": "2"
+        }
+      ]
+    },
+    {
+      "id": "base64Converter.notEncryption",
+      "title": {
+        "es": "Codificar no es cifrar",
+        "en": "Encoding is not encrypting"
+      },
+      "body": {
+        "es": "Base64 no usa clave: cualquiera que vea la cadena puede decodificarla, como hace esta herramienta. Sirve para que los datos atraviesen canales pensados para texto, no para ocultarlos. Las credenciales de una cabecera Basic solo quedan protegidas si la conexión va cifrada con TLS.",
+        "en": "Base64 uses no key: anyone who sees the string can decode it, as this tool does. It lets data cross channels built for text; it does not hide it. The credentials of a Basic header are only protected when the connection is encrypted with TLS."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "12"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 7617,
+          "title": "The 'Basic' HTTP Authentication Scheme",
+          "section": "4"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Calculator.mask",
+      "title": {
+        "es": "Máscara: red y host",
+        "en": "Mask: network and host"
+      },
+      "body": {
+        "es": "La máscara `/n` indica que los n primeros bits de la dirección identifican la red y el resto, el host. La dirección de red sale de un AND bit a bit entre la IP y la máscara; la de broadcast, de poner en 1 todos los bits de host. Esas dos no se asignan a equipos, por eso una red `/n` tiene 2^(32 − n) − 2 hosts utilizables.",
+        "en": "The mask `/n` says the first n bits of the address identify the network and the rest, the host. The network address is a bitwise AND of the IP and the mask; the broadcast address sets every host bit to 1. Those two are not given to devices, which is why a `/n` network has 2^(32 − n) − 2 usable hosts."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4632,
+          "title": "Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 950,
+          "title": "Internet Standard Subnetting Procedure",
+          "section": "2.1",
+          "page": 4
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1122,
+          "title": "Requirements for Internet Hosts -- Communication Layers",
+          "section": "3.2.1.3",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "ipv4Calculator.classes",
+      "title": {
+        "es": "Clases A a E",
+        "en": "Classes A to E"
+      },
+      "body": {
+        "es": "Antes de CIDR, los primeros bits de la dirección fijaban el tamaño de la red: la clase A empieza por `0` (/8), la B por `10` (/16) y la C por `110` (/24); la D (`1110`) es multicast y la E (`1111`) está reservada. Hoy las redes se reparten con cualquier prefijo, y la clase es solo una referencia histórica que ayuda a ubicar el rango.",
+        "en": "Before CIDR, the first bits of the address fixed the size of the network: class A starts with `0` (/8), B with `10` (/16) and C with `110` (/24); D (`1110`) is multicast and E (`1111`) is reserved. Today networks are handed out with any prefix, and the class is only a historical reference that helps place the range."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.2"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1112,
+          "title": "Host Extensions for IP Multicasting",
+          "section": "4"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4632,
+          "title": "Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+          "section": "2"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Calculator.subnets",
+      "title": {
+        "es": "Subredes: bits prestados al host",
+        "en": "Subnets: bits borrowed from the host"
+      },
+      "body": {
+        "es": "La máscara de subred toma s bits de la parte de host para crear 2ˢ subredes más pequeñas. La regla clásica del RFC 950 no asigna la primera subred (todo ceros, se confunde con la red) ni la última (todo unos, se confunde con el broadcast). El RFC 1878 y el RFC 1812 dejan constancia de que esa restricción quedó obsoleta con CIDR: activa «Usar subred cero» si tu curso sigue la práctica actual.",
+        "en": "The subnet mask takes s bits from the host part to create 2ˢ smaller subnets. The classic rule of RFC 950 does not assign the first subnet (all zeros, mistaken for the network) or the last one (all ones, mistaken for the broadcast). RFC 1878 and RFC 1812 record that this restriction became obsolete with CIDR: turn \"Use subnet zero\" on if your course follows current practice."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 950,
+          "title": "Internet Standard Subnetting Procedure",
+          "section": "2.1",
+          "page": 6
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1878,
+          "title": "Variable Length Subnet Table For IPv4",
+          "page": 3
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1812,
+          "title": "Requirements for IP Version 4 Routers",
+          "section": "4.2.2.11",
+          "page": 49
+        }
+      ]
+    },
+    {
+      "id": "ipv4Calculator.fixedLength",
+      "title": {
+        "es": "Longitud fija (FLSM): los bits desde el requisito",
+        "en": "Fixed length (FLSM): the bits from the requirement"
+      },
+      "body": {
+        "es": "Todas las subredes tienen la misma máscara. Si te piden **n subredes**, busca el menor s tal que 2ˢ − 2 ≥ n (o 2ˢ ≥ n usando la subred cero). Si te piden **h hosts por subred**, busca el menor número de bits de host b tal que 2ᵇ − 2 ≥ h: los bits añadidos son 32 − máscara − b. Cada subred conserva al menos 2 bits de host, porque una /31 o una /32 no deja direcciones asignables.",
+        "en": "Every subnet has the same mask. If you are asked for **n subnets**, find the smallest s with 2ˢ − 2 ≥ n (or 2ˢ ≥ n using subnet zero). If you are asked for **h hosts per subnet**, find the fewest host bits b with 2ᵇ − 2 ≥ h: the added bits are 32 − mask − b. Every subnet keeps at least 2 host bits, because a /31 or a /32 leaves no assignable address."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 950,
+          "title": "Internet Standard Subnetting Procedure",
+          "section": "2.1",
+          "page": 4
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1878,
+          "title": "Variable Length Subnet Table For IPv4",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "ipv4Calculator.variableLength",
+      "title": {
+        "es": "Longitud variable (VLSM): un bloque a la medida",
+        "en": "Variable length (VLSM): a block cut to size"
+      },
+      "body": {
+        "es": "Cada segmento recibe el bloque de potencia de 2 más pequeño que contiene sus hosts más la red y el broadcast. Se asignan **de mayor a menor**: así cada bloque empieza en un múltiplo de su tamaño, como exige CIDR, sin dejar huecos entre ellos. Lo que sobra queda como bloques libres para crecer. VLSM usa la subred cero, como recogen el RFC 1878 y el RFC 1812.",
+        "en": "Each segment gets the smallest power-of-two block that holds its hosts plus the network and the broadcast. They are allocated **largest first**: that way every block starts at a multiple of its size, as CIDR requires, with no gaps between them. What is left over stays as free blocks to grow into. VLSM uses subnet zero, as RFC 1878 and RFC 1812 record."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1878,
+          "title": "Variable Length Subnet Table For IPv4",
+          "page": 3
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4632,
+          "title": "Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1812,
+          "title": "Requirements for IP Version 4 Routers",
+          "section": "4.2.2.11",
+          "page": 49
+        }
+      ]
+    },
+    {
+      "id": "ipv4Calculator.otherForms",
+      "title": {
+        "es": "Wildcard, in-addr.arpa e IPv6 mapeada",
+        "en": "Wildcard, in-addr.arpa and IPv4-mapped IPv6"
+      },
+      "body": {
+        "es": "- **Máscara wildcard:** el complemento de la máscara (`0.0.0.255` para `/24`). La usan las listas de acceso de los routers y no la define un RFC.\n- **in-addr.arpa:** el nombre DNS para la búsqueda inversa, con los octetos al revés (`10.1.168.192.in-addr.arpa`).\n- **IPv6 mapeada:** `::ffff:192.168.1.10` representa una dirección IPv4 dentro del espacio IPv6.",
+        "en": "- **Wildcard mask:** the complement of the mask (`0.0.0.255` for `/24`). Router access lists use it; no RFC defines it.\n- **in-addr.arpa:** the DNS name for reverse lookup, with the octets reversed (`10.1.168.192.in-addr.arpa`).\n- **IPv4-mapped IPv6:** `::ffff:192.168.1.10` represents an IPv4 address inside the IPv6 space."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1035,
+          "title": "Domain Names - Implementation and Specification",
+          "section": "3.5"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4291,
+          "title": "IP Version 6 Addressing Architecture",
+          "section": "2.5.5.2"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Fragmentation.when",
+      "title": {
+        "es": "Cuándo se fragmenta",
+        "en": "When a datagram is fragmented"
+      },
+      "body": {
+        "es": "Cada enlace tiene un MTU: el datagrama más grande que puede transportar. Si la longitud total supera el MTU del enlace de salida, IP parte el datagrama en fragmentos que sí caben, salvo que la bandera DF lo prohíba. Todo enlace debe aceptar al menos 68 bytes: 60 de la cabecera más larga y 8 del fragmento mínimo.",
+        "en": "Every link has an MTU: the largest datagram it can carry. If the total length exceeds the MTU of the outgoing link, IP splits the datagram into fragments that fit, unless the DF flag forbids it. Every link must take at least 68 bytes: 60 for the longest header and 8 for the smallest fragment."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "2.3"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.2"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Fragmentation.offset",
+      "title": {
+        "es": "Desplazamiento en bloques de 8 bytes",
+        "en": "Offset in 8-byte blocks"
+      },
+      "body": {
+        "es": "Fragment Offset ocupa 13 bits y cuenta en unidades de 8 bytes, así 13 bits alcanzan para cubrir los 65 535 bytes de un datagrama. Por eso los datos de cada fragmento, salvo el último, deben ser múltiplo de 8: con cabecera de 20 bytes cada fragmento lleva como máximo MTU − 20 bytes de datos, y la herramienta exige que ese número sea múltiplo de 8. El desplazamiento de un fragmento es la suma de los datos anteriores dividida entre 8.",
+        "en": "Fragment Offset takes 13 bits and counts in units of 8 bytes, so 13 bits are enough to cover the 65,535 bytes of a datagram. That is why every fragment except the last must carry a multiple of 8 data bytes: with a 20-byte header each fragment carries at most MTU − 20 data bytes, and the tool requires that number to be a multiple of 8. A fragment's offset is the data before it divided by 8."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.2"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Fragmentation.copied",
+      "title": {
+        "es": "Qué cambia en cada fragmento",
+        "en": "What changes in each fragment"
+      },
+      "body": {
+        "es": "Cada fragmento copia la cabecera original. Solo cambian Total Length (cabecera más los datos del fragmento), la bandera MF (1 en todos menos el último) y Fragment Offset; el checksum se recalcula porque la cabecera cambió. Identification se mantiene igual: es lo que le permite al destino saber qué fragmentos son del mismo datagrama.",
+        "en": "Every fragment copies the original header. Only Total Length (header plus the fragment's data), the MF flag (1 in all but the last) and Fragment Offset change; the checksum is recomputed because the header changed. Identification stays the same: it is how the destination knows which fragments belong to the same datagram."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.2"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Fragmentation.avoided",
+      "title": {
+        "es": "Reensamblado y por qué se evita",
+        "en": "Reassembly, and why it is avoided"
+      },
+      "body": {
+        "es": "Solo el destino final reensambla. Si se pierde un fragmento se pierde el datagrama entero, y los firewalls y NAT tropiezan con fragmentos que no traen los puertos. Por eso los equipos suelen enviar con DF = 1 y descubrir el MTU del camino (*Path MTU Discovery*) para no tener que fragmentar.",
+        "en": "Only the final destination reassembles. Losing one fragment loses the whole datagram, and firewalls and NATs stumble on fragments that do not carry the ports. That is why hosts usually send with DF = 1 and discover the path MTU (*Path MTU Discovery*) so they never need to fragment."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1191,
+          "title": "Path MTU Discovery",
+          "section": "2"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 8900,
+          "title": "IP Fragmentation Considered Fragile",
+          "section": "3"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Checksum.sum",
+      "title": {
+        "es": "Suma en complemento a uno",
+        "en": "One's complement sum"
+      },
+      "body": {
+        "es": "Los 20 bytes de la cabecera se agrupan en 10 palabras de 16 bits y se suman. Cada acarreo que sale del bit 16 se vuelve a sumar al resultado (*end-around carry*) en vez de descartarse. El checksum es el complemento a uno (invertir todos los bits) de esa suma, calculada con el campo Checksum en `0000`.",
+        "en": "The 20 header bytes are grouped into 10 words of 16 bits and added. Every carry out of bit 16 is added back into the result (*end-around carry*) instead of being dropped. The checksum is the one's complement (every bit inverted) of that sum, computed with the Checksum field at `0000`."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1071,
+          "title": "Computing the Internet Checksum",
+          "section": "1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Checksum.verify",
+      "title": {
+        "es": "Cómo verifica el receptor",
+        "en": "How the receiver checks it"
+      },
+      "body": {
+        "es": "El receptor suma las 10 palabras tal como llegaron, checksum incluido. Si nada cambió en el camino la suma da `FFFF` (todos los bits en 1), y su complemento, que es lo que muestra la herramienta, da `0000`. Cualquier otro valor indica que la cabecera se alteró, y el datagrama se descarta.",
+        "en": "The receiver adds the 10 words as they arrived, checksum included. If nothing changed on the way the sum is `FFFF` (every bit set), and its complement, which is what the tool shows, is `0000`. Any other value means the header was altered, and the datagram is discarded."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1071,
+          "title": "Computing the Internet Checksum",
+          "section": "1"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Checksum.properties",
+      "title": {
+        "es": "Por qué se calcula así",
+        "en": "Why it is computed this way"
+      },
+      "body": {
+        "es": "La suma en complemento a uno es conmutativa y asociativa, y no depende del orden de los bytes: un equipo *little-endian* y uno *big-endian* obtienen el mismo checksum. A cambio, no detecta palabras que cambiaron de lugar ni errores que se compensan entre sí.",
+        "en": "The one's complement sum is commutative and associative, and does not depend on byte order: a *little-endian* and a *big-endian* host get the same checksum. The trade-off is that it misses words that swapped places and errors that cancel each other out."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1071,
+          "title": "Computing the Internet Checksum",
+          "section": "2",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "ipv4Checksum.headerOnly",
+      "title": {
+        "es": "Solo cubre la cabecera",
+        "en": "It covers the header only"
+      },
+      "body": {
+        "es": "El checksum de IPv4 protege solo la cabecera, no los datos: de los datos se encargan TCP y UDP con su propio checksum. Como el TTL baja en cada salto, cada router verifica el checksum y lo recalcula antes de reenviar el datagrama.",
+        "en": "The IPv4 checksum protects only the header, not the data: TCP and UDP cover the data with their own checksum. Since TTL drops at every hop, each router checks the checksum and recomputes it before forwarding the datagram."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "ipv4Checksum.diffServ",
+      "title": {
+        "es": "El octeto DiffServ",
+        "en": "The DiffServ octet"
+      },
+      "body": {
+        "es": "El segundo byte de la cabecera se llamaba Type of Service en el RFC 791. Hoy sus 6 bits altos son el DSCP, que marca la prioridad del tráfico, y los 2 bajos son ECN, que avisa de congestión sin descartar paquetes. Para el checksum es un byte más de la primera palabra, junto a Version e IHL.",
+        "en": "The header's second byte was called Type of Service in RFC 791. Today its 6 high bits are the DSCP, which marks the traffic's priority, and the 2 low bits are ECN, which signals congestion without dropping packets. For the checksum it is one more byte of the first word, next to Version and IHL."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 2474,
+          "title": "Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers",
+          "section": "3"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 3168,
+          "title": "The Addition of Explicit Congestion Notification (ECN) to IP",
+          "section": "5"
+        }
+      ]
+    },
+    {
+      "id": "hashCalculator.digest",
+      "title": {
+        "es": "Qué es un resumen (hash)",
+        "en": "What a digest (hash) is"
+      },
+      "body": {
+        "es": "Una función hash toma bytes de cualquier longitud y produce un resumen de longitud fija. Es determinista (el mismo texto da siempre el mismo resumen), un cambio mínimo cambia el resumen por completo (efecto avalancha) y no hay forma práctica de volver del resumen al texto. Por eso sirve para comprobar que un archivo no cambió.",
+        "en": "A hash function takes bytes of any length and produces a fixed-length digest. It is deterministic (the same text always gives the same digest), the smallest change alters the whole digest (avalanche effect) and there is no practical way back from the digest to the text. That is why it can prove a file did not change."
+      },
+      "references": [
+        {
+          "kind": "document",
+          "title": "FIPS 180-4: Secure Hash Standard (SHS)",
+          "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 6234,
+          "title": "US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)",
+          "section": "1"
+        }
+      ]
+    },
+    {
+      "id": "hashCalculator.bytes",
+      "title": {
+        "es": "Se resumen bytes, no letras",
+        "en": "Bytes are hashed, not letters"
+      },
+      "body": {
+        "es": "Antes de calcular, el texto se convierte a bytes con UTF-8. Por eso `é` (2 bytes) y `e` (1 byte) dan resúmenes distintos, y un espacio o un salto de línea de más cambia el resultado. Si tu hash no coincide con el de otra herramienta, revisa primero la codificación y los espacios.",
+        "en": "Before hashing, the text is turned into bytes with UTF-8. That is why `é` (2 bytes) and `e` (1 byte) give different digests, and an extra space or line break changes the result. If your hash does not match another tool's, check the encoding and the whitespace first."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 3629,
+          "title": "UTF-8, a transformation format of ISO 10646",
+          "section": "3"
+        }
+      ]
+    },
+    {
+      "id": "hashCalculator.blocks",
+      "title": {
+        "es": "Bloques y longitud fija",
+        "en": "Blocks and fixed length"
+      },
+      "body": {
+        "es": "SHA-1 y SHA-256 procesan el mensaje en bloques de 512 bits; SHA-384 y SHA-512, en bloques de 1024. Antes se rellena el mensaje con un bit `1`, ceros y su longitud, hasta completar el último bloque. El resumen mide siempre lo mismo, 160, 256, 384 o 512 bits, sin importar el tamaño de la entrada.",
+        "en": "SHA-1 and SHA-256 process the message in 512-bit blocks; SHA-384 and SHA-512, in 1024-bit blocks. First the message is padded with a `1` bit, zeros and its length, until the last block is full. The digest always has the same size, 160, 256, 384 or 512 bits, whatever the size of the input."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 6234,
+          "title": "US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)",
+          "section": "4"
+        },
+        {
+          "kind": "document",
+          "title": "FIPS 180-4: Secure Hash Standard (SHS)",
+          "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+        }
+      ]
+    },
+    {
+      "id": "hashCalculator.encodings",
+      "title": {
+        "es": "Hexadecimal y Base64",
+        "en": "Hexadecimal and Base64"
+      },
+      "body": {
+        "es": "Son dos formas de escribir los mismos bytes. Hexadecimal usa 2 caracteres por byte; Base64 usa 4 caracteres por cada 3 bytes y rellena con `=` el último grupo si está incompleto. Por eso un SHA-256 (32 bytes) ocupa 64 caracteres en hexadecimal y 44 en Base64.",
+        "en": "They are two ways to write the same bytes. Hexadecimal uses 2 characters per byte; Base64 uses 4 characters for every 3 bytes and pads the last group with `=` when it is incomplete. That is why a SHA-256 (32 bytes) takes 64 characters in hexadecimal and 44 in Base64."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "8"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "4"
+        }
+      ]
+    },
+    {
+      "id": "hashCalculator.sha1",
+      "title": {
+        "es": "SHA-1 ya no es seguro",
+        "en": "SHA-1 is no longer secure"
+      },
+      "body": {
+        "es": "Se conocen ataques que encuentran colisiones de SHA-1 (dos entradas distintas con el mismo resumen) mucho antes de lo que su tamaño prometía, y en 2017 se publicó la primera colisión real. No debe usarse donde importe la resistencia a colisiones, como firmas digitales o certificados: SHA-256 o superiores son la opción actual.",
+        "en": "Known attacks find SHA-1 collisions (two different inputs with the same digest) far sooner than its size promised, and the first real collision was published in 2017. It must not be used where collision resistance matters, such as digital signatures or certificates: SHA-256 or stronger is the current choice."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 6194,
+          "title": "Security Considerations for the SHA-0 and SHA-1 Message-Digest Algorithms",
+          "section": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "protocolTools.diagram",
+      "title": {
+        "es": "Cómo se lee un diagrama de cabecera",
+        "en": "How to read a header diagram"
+      },
+      "body": {
+        "es": "Los RFC dibujan las cabeceras en filas de 32 bits, con una regla numerada de 0 a 31 encima. Cada campo ocupa un ancho fijo en bits y se lee de izquierda a derecha y de arriba abajo, que es el orden en que se transmite. El bit 0 de un campo es el más significativo: es el orden de red, o *big-endian*.",
+        "en": "RFCs draw headers in rows of 32 bits, with a ruler numbered 0 to 31 on top. Each field takes a fixed width in bits and is read left to right and top to bottom, which is the order it is transmitted in. Bit 0 of a field is the most significant: that is network order, or *big-endian*."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "appendix": "B",
+          "page": 39
+        }
+      ]
+    },
+    {
+      "id": "protocolTools.fieldTypes",
+      "title": {
+        "es": "Números, banderas y códigos",
+        "en": "Numbers, flags and codes"
+      },
+      "body": {
+        "es": "- **Entero sin signo:** con n bits va de 0 a 2ⁿ − 1 (TTL, 8 bits: 0–255).\n- **Bandera:** un solo bit que activa o desactiva algo, como DF o MF.\n- **Enumeración:** cada valor tiene un significado asignado; en Protocol, `6` = TCP y `17` = UDP, según el registro de IANA.\n- **Reservado:** bits sin uso que deben enviarse en 0.\n- **Checksum:** se calcula sobre el resto de la cabecera para detectar errores.",
+        "en": "- **Unsigned integer:** with n bits it goes from 0 to 2ⁿ − 1 (TTL, 8 bits: 0–255).\n- **Flag:** a single bit that turns something on or off, like DF or MF.\n- **Enumeration:** each value has an assigned meaning; in Protocol, `6` = TCP and `17` = UDP, per the IANA registry.\n- **Reserved:** unused bits that must be sent as 0.\n- **Checksum:** computed over the rest of the header to detect errors."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        },
+        {
+          "kind": "document",
+          "title": "IANA: Assigned Internet Protocol Numbers",
+          "url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 1071,
+          "title": "Computing the Internet Checksum",
+          "section": "1"
+        }
+      ]
+    },
+    {
+      "id": "protocolTools.addresses",
+      "title": {
+        "es": "Direcciones y puertos",
+        "en": "Addresses and ports"
+      },
+      "body": {
+        "es": "Algunos tipos tienen un ancho fijo porque el estándar lo impone: una **dirección MAC** mide 48 bits (6 bytes en hexadecimal), una **dirección IPv4** 32 bits (cuatro octetos en decimal) y un **puerto** 16 bits (de 0 a 65 535). Los puertos 0–1023 son los del sistema (bien conocidos), 1024–49151 los registrados y 49152–65535 los dinámicos.",
+        "en": "Some types have a fixed width because the standard sets it: a **MAC address** is 48 bits (6 bytes in hexadecimal), an **IPv4 address** 32 bits (four octets in decimal) and a **port** 16 bits (0 to 65,535). Ports 0–1023 are the system (well-known) ports, 1024–49151 the registered ones and 49152–65535 the dynamic ones."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 9542,
+          "title": "IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters",
+          "section": "2.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.2"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 9293,
+          "title": "Transmission Control Protocol (TCP)",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 6335,
+          "title": "Internet Assigned Numbers Authority (IANA) Procedures for the Management of the Service Name and Transport Protocol Port Number Registry",
+          "section": "6"
+        }
+      ]
+    },
+    {
+      "id": "protocolTools.padding",
+      "title": {
+        "es": "Relleno hasta completar el byte",
+        "en": "Padding up to the byte"
+      },
+      "body": {
+        "es": "Una cabecera viaja en bytes completos, y la de IPv4 además termina en un múltiplo de 32 bits: si las opciones no completan la fila, se añade relleno (*padding*) en ceros. Cuando la suma de tus campos no es múltiplo de 8, la herramienta agrega los bits de relleno que faltan para cerrar el último byte.",
+        "en": "A header travels in whole bytes, and the IPv4 one also ends on a multiple of 32 bits: if the options do not fill the row, zero *padding* is added. When your fields do not add up to a multiple of 8, the tool adds the padding bits needed to close the last byte."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "8"
+        }
+      ]
+    },
+    {
+      "id": "headerEncoder.encoding",
+      "title": {
+        "es": "Codificar: del valor a los bits",
+        "en": "Encoding: from values to bits"
+      },
+      "body": {
+        "es": "Codificar es escribir cada valor en binario con exactamente los bits de su campo, con ceros a la izquierda, y poner los campos uno tras otro en el orden del diagrama. La secuencia resultante se muestra en hexadecimal, dos dígitos por byte, tal como aparece en un analizador de paquetes.",
+        "en": "Encoding writes each value in binary using exactly its field's bits, with leading zeros, and lays the fields one after another in diagram order. The resulting sequence is shown in hexadecimal, two digits per byte, the way a packet analyzer shows it."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "appendix": "B",
+          "page": 39
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "8"
+        }
+      ]
+    },
+    {
+      "id": "headerDecoder.decoding",
+      "title": {
+        "es": "Decodificar: de los bits a los valores",
+        "en": "Decoding: from bits to values"
+      },
+      "body": {
+        "es": "Decodificar es el camino inverso: la secuencia hexadecimal se pasa a bits (4 por dígito) y se corta en el orden y con los anchos del diagrama. Cada trozo se interpreta según el tipo de su campo: un número, una dirección, un código. Si faltan bits para el último campo, la secuencia no encaja en el protocolo.",
+        "en": "Decoding is the way back: the hexadecimal sequence becomes bits (4 per digit) and is cut in diagram order and widths. Each piece is read according to its field's type: a number, an address, a code. If bits are missing for the last field, the sequence does not fit the protocol."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "appendix": "B",
+          "page": 39
+        },
+        {
+          "kind": "rfc",
+          "rfc": 4648,
+          "title": "The Base16, Base32, and Base64 Data Encodings",
+          "section": "8"
+        }
+      ]
+    },
+    {
+      "id": "headerDecoder.validation",
+      "title": {
+        "es": "Errores y advertencias",
+        "en": "Errors and warnings"
+      },
+      "body": {
+        "es": "Un código de enumeración que el esquema no define es un error: el receptor no sabría qué significa. Un campo reservado distinto de 0 es solo una advertencia: el estándar pide enviarlo en 0, pero el principio de robustez dice «sé conservador en lo que envías y liberal en lo que aceptas».",
+        "en": "An enumeration code the schema does not define is an error: the receiver would not know what it means. A reserved field other than 0 is only a warning: the standard asks for it to be sent as 0, but the robustness principle says “be conservative in what you send and liberal in what you accept”."
+      },
+      "references": [
+        {
+          "kind": "rfc",
+          "rfc": 1122,
+          "title": "Requirements for Internet Hosts -- Communication Layers",
+          "section": "1.2.2",
+          "page": 12
+        },
+        {
+          "kind": "rfc",
+          "rfc": 791,
+          "title": "Internet Protocol",
+          "section": "3.1"
+        },
+        {
+          "kind": "document",
+          "title": "IANA: Assigned Internet Protocol Numbers",
+          "url": "https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml"
+        }
+      ]
+    }
+  ],
+  "tools": {
+    "number-base-converter": [
+      "numberBaseConverter.positional",
+      "numberBaseConverter.hexadecimal",
+      "numberBaseConverter.octets",
+      "numberBaseConverter.fieldWidth"
+    ],
+    "ascii-converter": [
+      "asciiConverter.ascii",
+      "asciiConverter.eightBit",
+      "asciiConverter.utf8",
+      "asciiConverter.network"
+    ],
+    "base64-converter": [
+      "base64Converter.alphabet",
+      "base64Converter.padding",
+      "base64Converter.nonAlphabet",
+      "base64Converter.utf8",
+      "base64Converter.mime",
+      "base64Converter.httpBasic",
+      "base64Converter.notEncryption"
+    ],
+    "ipv4-calculator": [
+      "ipv4Calculator.mask",
+      "ipv4Calculator.classes",
+      "ipv4Calculator.subnets",
+      "ipv4Calculator.fixedLength",
+      "ipv4Calculator.variableLength",
+      "ipv4Calculator.otherForms"
+    ],
+    "ipv4-fragmentation": [
+      "ipv4Fragmentation.when",
+      "ipv4Fragmentation.offset",
+      "ipv4Fragmentation.copied",
+      "ipv4Fragmentation.avoided"
+    ],
+    "ipv4-checksum": [
+      "ipv4Checksum.sum",
+      "ipv4Checksum.verify",
+      "ipv4Checksum.properties",
+      "ipv4Checksum.headerOnly",
+      "ipv4Checksum.diffServ"
+    ],
+    "hash-calculator": [
+      "hashCalculator.digest",
+      "hashCalculator.bytes",
+      "hashCalculator.blocks",
+      "hashCalculator.encodings",
+      "hashCalculator.sha1"
+    ],
+    "protocol-builder": [
+      "protocolTools.diagram",
+      "protocolTools.fieldTypes",
+      "protocolTools.addresses",
+      "protocolTools.padding"
+    ],
+    "header-encoder": [
+      "headerEncoder.encoding",
+      "protocolTools.diagram",
+      "protocolTools.fieldTypes",
+      "protocolTools.addresses"
+    ],
+    "header-decoder": [
+      "headerDecoder.decoding",
+      "headerDecoder.validation",
+      "protocolTools.diagram",
+      "protocolTools.fieldTypes",
+      "protocolTools.addresses"
+    ]
+  }
+}

@@ -404,4 +404,38 @@ export const SCHEMA_STATEMENTS: readonly string[] = [
     copied_at       TEXT NOT NULL,
     UNIQUE (user_id, source_share_id)
   );`,
+
+  /**
+   * The theoretical foundation of every tool, as published: one row per
+   * version, the whole `FoundationDocument` (topic library + per-tool
+   * assignments) frozen as JSON. Tools read the highest `version`.
+   *
+   * - Append-only. Reverting publishes a **new** version with an old one's
+   *   document (`reverted_from` names it), so the history is never rewritten.
+   * - `published_by` is the Clerk id of the admin (or `system` for the content
+   *   the app ships with); `published_by_name` is a snapshot, like the byline
+   *   of a published presentation.
+   */
+  `CREATE TABLE IF NOT EXISTS foundation_versions (
+    version           INTEGER PRIMARY KEY CHECK (version > 0),
+    document          TEXT NOT NULL CHECK (json_valid(document)),
+    published_by      TEXT NOT NULL,
+    published_by_name TEXT NOT NULL,
+    published_at      TEXT NOT NULL,
+    reverted_from     INTEGER REFERENCES foundation_versions (version)
+  );`,
+
+  /**
+   * The administrators' shared draft of the next version — a single row.
+   * `revision` grows on every save, and a save names the revision it started
+   * from: two admins editing at once get a conflict instead of overwriting
+   * each other (`UPDATE … WHERE revision = $revision`).
+   */
+  `CREATE TABLE IF NOT EXISTS foundation_draft (
+    id         INTEGER PRIMARY KEY CHECK (id = 1),
+    document   TEXT NOT NULL CHECK (json_valid(document)),
+    revision   INTEGER NOT NULL CHECK (revision >= 0),
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );`,
 ];
